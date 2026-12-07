@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clube de Desbravadores Selva - Portal</title>
-  <!-- SDK EmailJS para disparo automático de e-mail de aniversário -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clube de Desbravadores Selva - Portal Oficial</title>
+
+  <!-- Bibliotecas para Geração de PDF (Planejamento) e Envio de E-mail (Aniversariantes) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <!-- jsPDF + AutoTable para geração do PDF de Planejamento do Instrutor -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
   <style>
     :root {
       --azul-escuro: #071930;
@@ -16,385 +17,459 @@
       --ciano: #009fe3;
       --amarelo: #f5a623;
       --creme: #fdf8e7;
-      --branco: #ffffff;
-      --cinza-claro: #f0f4f8;
+      --bg: #f0f4f8;
+      --card: #ffffff;
       --texto: #1e293b;
       --verde: #16a34a;
       --vermelho: #dc2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: var(--cinza-claro); color: var(--texto); padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--texto); }
 
-    /* Cabeçalho */
     header {
-      background: linear-gradient(135deg, var(--azul-escuro), var(--azul-medio));
-      color: var(--branco);
-      padding: 15px 30px;
+      background: linear-gradient(135deg, var(--azul-escuro) 0%, var(--azul-medio) 100%);
+      color: white;
+      padding: 14px 24px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       border-bottom: 4px solid var(--amarelo);
-      flex-wrap: wrap;
-      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
     }
-    .brand { display: flex; align-items: center; gap: 15px; }
-    .logo-box {
-      width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
-      border: 2px solid var(--amarelo); background: #041020;
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .logo-wrap {
+      width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--amarelo); background: var(--azul-escuro);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .logo-box img, .logo-box svg { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
-    .brand span { font-size: 0.85rem; color: var(--ciano); font-weight: bold; }
+    .logo-wrap img, .logo-wrap svg { width: 100%; height: 100%; object-fit: cover; }
+    header h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
+    header span { font-size: 0.85rem; color: #bae6fd; display: block; margin-top: 2px; }
 
-    /* Tela de Login / Autocadastro / Aguardando Aprovação */
-    .auth-card {
-      max-width: 440px; margin: 40px auto; background: var(--branco);
-      padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      text-align: center; border-top: 5px solid var(--ciano);
-    }
-    .login-logo {
-      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 15px;
-      background: #041020; border: 3px solid var(--amarelo); overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .login-logo img, .login-logo svg { width: 100%; height: 100%; object-fit: cover; }
-    .auth-switch {
-      display: flex; background: #e2e8f0; border-radius: 8px; padding: 4px; margin-bottom: 18px;
-    }
-    .auth-switch button {
-      flex: 1; background: transparent; color: var(--azul-escuro); padding: 8px; border-radius: 6px;
-    }
-    .auth-switch button.active {
-      background: var(--azul-escuro); color: var(--amarelo);
-    }
-
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; margin: 6px 0 14px;
-      border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;
-    }
-    label { font-size: 0.85rem; font-weight: 600; color: var(--azul-escuro); display: block; text-align: left; }
-    button {
-      background-color: var(--azul-medio); color: var(--branco); border: none;
-      padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold;
-      transition: 0.2s; font-size: 0.9rem;
-    }
-    button:hover { background-color: var(--ciano); }
-    .btn-amarelo { background-color: var(--amarelo); color: var(--azul-escuro); }
-    .btn-amarelo:hover { background-color: #e09212; }
-    .btn-verde { background-color: var(--verde); color: #fff; }
-    .btn-verde:hover { background-color: #15803d; }
-    .btn-vermelho { background-color: var(--vermelho); color: #fff; }
-    .btn-vermelho:hover { background-color: #b91c1c; }
-
-    /* Navegação por Cargos */
-    #app-screen { display: none; max-width: 1300px; margin: 25px auto; padding: 0 20px; }
-    .role-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .role-tab {
-      padding: 11px 22px; border-radius: 8px; background: #cbd5e1; color: var(--azul-escuro);
-      font-weight: bold; cursor: pointer; border: none;
-    }
-    .role-tab.active { background: var(--azul-escuro); color: var(--amarelo); border-bottom: 3px solid var(--ciano); }
-
-    /* Banner de Aniversariantes */
-    .bday-banner {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, #fffbeb, #fef3c7);
-      border: 2px solid var(--amarelo);
-      border-left: 8px solid var(--amarelo);
-      border-radius: 10px;
-      padding: 16px 20px;
-      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.18);
-      display: none;
-    }
-    .bday-banner h3 { color: var(--azul-escuro); margin-bottom: 10px; font-size: 1.08rem; }
-    .bday-item {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-      gap: 10px; background: var(--branco); padding: 10px 14px; border-radius: 8px;
-      margin-bottom: 8px; border: 1px solid #fde68a;
-    }
-
-    /* Grid e Cards */
-    .panel { display: none; }
-    .panel.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
     .card {
-      background: var(--branco); padding: 20px; border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-top: 4px solid var(--azul-medio);
+      background: var(--card); border-radius: 12px; padding: 20px;
+      margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--ciano);
     }
-    .card-full { grid-column: 1 / -1; }
-    .card-destaque { border-top: 4px solid var(--amarelo); }
-    .card h2 { font-size: 1.1rem; color: var(--azul-escuro); margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .card.destaque-amarelo { border-top-color: var(--amarelo); }
+    h2 {
+      color: var(--azul-escuro); margin-bottom: 14px; font-size: 1.15rem;
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    label { font-size: 0.85rem; font-weight: 600; color: #334155; display: block; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; margin: 5px 0 12px;
+      border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.93rem;
+    }
+    button {
+      background: var(--azul-medio); color: white; border: none;
+      padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;
+      transition: 0.2s;
+    }
+    button:hover { background: var(--azul-escuro); }
+    .btn-ciano { background: var(--ciano); color: #fff; }
+    .btn-ciano:hover { background: #0284c7; }
+    .btn-amarelo { background: var(--amarelo); color: var(--azul-escuro); font-weight: 700; }
+    .btn-amarelo:hover { background: #d97706; color: #fff; }
+    .btn-verde { background: var(--verde); }
+    .btn-verde:hover { background: #15803d; }
+    .btn-vermelho { background: var(--vermelho); }
+    .btn-vermelho:hover { background: #b91c1c; }
 
-    /* Barra de Progresso */
-    .progress-bg { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 10px 0; }
-    .progress-fill {
-      background: linear-gradient(90deg, var(--ciano), var(--azul-medio));
-      height: 100%; color: #fff; font-size: 0.8rem; font-weight: bold;
-      display: flex; align-items: center; justify-content: center; transition: width 0.4s;
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tab {
+      flex: 1; padding: 9px; text-align: center; border-radius: 6px;
+      background: #e2e8f0; color: #334155; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--azul-escuro); color: var(--amarelo); }
+
+    .role-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .role-tab {
+      background: #e2e8f0; color: #334155; padding: 10px 18px;
+      border-radius: 8px; font-weight: 700; border-bottom: 3px solid transparent;
+    }
+    .role-tab.active { background: var(--azul-escuro); color: var(--amarelo); border-bottom-color: var(--ciano); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .progress-bar-bg { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 10px 0; }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--ciano), var(--verde));
+      height: 100%; width: 0%; color: white; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center; font-weight: bold; transition: width 0.4s;
     }
 
-    /* Checklist de Requisitos com Rolagem e Seções */
-    .checklist-scroll {
-      max-height: 430px; overflow-y: auto; border: 1px solid #e2e8f0;
-      border-radius: 8px; padding: 6px 10px; background: #fcfcfd;
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f8fafc; color: var(--azul-escuro); }
+
+    .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; display: inline-block; margin: 2px; }
+    .badge-pendente { background: #fef3c7; color: #92400e; }
+    .badge-aprovado { background: #dcfce7; color: #166534; }
+    .badge-esp { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .badge-cls { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .badge-cargo { background: #0d3b66; color: #fdf8e7; }
+
+    .comunicado-item { border-left: 4px solid var(--amarelo); background: var(--creme); padding: 12px; margin-bottom: 10px; border-radius: 6px; }
+    .chk-group { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 14px; }
+    .chk-group label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; font-weight: 500; }
+    .chk-group input { width: auto; margin: 0; }
+
+    .req-box { max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; background: #f8fafc; }
     .req-sec-title {
       background: var(--azul-escuro); color: var(--amarelo); font-size: 0.78rem;
-      font-weight: bold; padding: 5px 10px; border-radius: 5px; margin: 10px 0 4px;
-      letter-spacing: 0.4px;
+      font-weight: 800; padding: 6px 10px; border-radius: 4px; margin: 8px 0 4px; letter-spacing: 0.4px;
     }
-    .req-item {
-      display: flex; align-items: flex-start; gap: 10px; padding: 7px 4px;
-      border-bottom: 1px solid #f1f5f9; font-size: 0.87rem; line-height: 1.35;
-    }
-    .req-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
-    .req-done { text-decoration: line-through; color: #64748b; }
+    .req-sec-title:first-child { margin-top: 0; }
+    .req-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 6px; border-bottom: 1px solid #e2e8f0; font-size: 0.87rem; line-height: 1.35; }
+    .req-item:last-child { border-bottom: none; }
+    .req-item input[type="checkbox"] { width: 17px; height: 17px; margin: 2px 0 0; cursor: pointer; flex-shrink: 0; }
+    .req-done { color: var(--verde); font-weight: 600; }
+    .sub-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 
-    /* Tabelas e Badges */
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 0.86rem; vertical-align: top; }
-    th { background: var(--cinza-claro); color: var(--azul-escuro); }
-    .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin: 2px 3px 2px 0; }
-    .badge-pendente { background: #fef3c7; color: #b45309; }
-    .badge-aprovado { background: #dcfce7; color: #15803d; }
-    .badge-esp { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-    .badge-cls { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
-    .comunicado-item { background: var(--creme); border-left: 4px solid var(--amarelo); padding: 10px; margin-bottom: 10px; border-radius: 4px; }
-    .chk-group { display: flex; gap: 12px; margin: 8px 0 15px; flex-wrap: wrap; }
-    .chk-group label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
-    .chk-group input { width: auto; margin: 0; }
-    .sub-box { background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .bday-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid var(--amarelo); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .bday-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed #f59e0b; gap: 10px; flex-wrap: wrap;
+    }
+    .bday-item:last-child { border-bottom: none; }
+
+    /* ESTILOS DA ABA MEU PERFIL */
+    .profile-hero {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      background: linear-gradient(135deg, var(--azul-escuro) 0%, var(--azul-medio) 100%);
+      color: #fff; padding: 22px; border-radius: 12px; margin-bottom: 20px;
+      border-bottom: 4px solid var(--amarelo);
+    }
+    .profile-avatar {
+      width: 74px; height: 74px; border-radius: 50%; background: var(--amarelo);
+      color: var(--azul-escuro); font-size: 1.75rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 3px solid var(--creme);
+    }
+    .classe-trilha {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px; margin: 14px 0;
+    }
+    .classe-step {
+      border: 2px solid #cbd5e1; border-radius: 10px; padding: 10px;
+      text-align: center; background: #f8fafc; transition: 0.2s;
+    }
+    .classe-step.concluida { border-color: var(--verde); background: #f0fdf4; }
+    .classe-step.atual { border-color: var(--ciano); background: #f0f9ff; box-shadow: 0 2px 8px rgba(0,159,227,0.18); }
+    .classe-step-titulo { display: block; font-weight: 800; font-size: 0.92rem; color: var(--azul-escuro); margin-top: 4px; }
+    .classe-step-sub { display: block; font-size: 0.75rem; color: #475569; margin-top: 2px; }
+
+    .esp-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px; margin-top: 12px;
+    }
+    .esp-card-item {
+      border: 1px solid #bae6fd; border-left: 5px solid var(--ciano);
+      background: #f8fafc; border-radius: 8px; padding: 12px;
+    }
+    .esp-card-item.mestrado {
+      border-color: #fde047; border-left: 5px solid var(--amarelo); background: #fefce8;
+    }
+
+    #login-screen, #pending-screen { max-width: 460px; margin: 45px auto; }
+    #app-screen, #pending-screen { display: none; }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand">
-      <div class="logo-box" id="header-logo-container"></div>
+    <div class="brand-box">
+      <div class="logo-wrap" id="header-logo-container"></div>
       <div>
-        <h1>CLUBE DE DESBRAVADORES SELVA</h1>
+        <h1>Clube de Desbravadores Selva</h1>
         <span id="user-header-info">Portal de Classes, Unidades e Especialidades</span>
       </div>
     </div>
-    <button id="btn-logout" style="display:none;" class="btn-amarelo" onclick="logout()">Sair</button>
+    <button id="btn-logout" style="display:none; background:var(--vermelho);" onclick="logout()">Sair</button>
   </header>
 
   <!-- TELA DE LOGIN E AUTOCADASTRO -->
-  <div id="login-screen" class="auth-card">
-    <div class="login-logo" id="login-logo-container"></div>
-
-    <div class="auth-switch">
-      <button id="tab-btn-login" class="active" onclick="alternarModoAuth('login')">Entrar</button>
-      <button id="tab-btn-cadastro" onclick="alternarModoAuth('cadastro')">Cadastrar-se</button>
-    </div>
-
-    <!-- FORMULÁRIO DE ENTRADA -->
-    <div id="form-login">
-      <h2 style="margin-bottom: 12px; color: var(--azul-escuro);">Acesso ao Clube</h2>
-      <label>Usuário:</label>
-      <input type="text" id="login-usuario" placeholder="Ex: Mauro.Gabriel" autocomplete="username">
-      <label>Senha:</label>
-      <input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password">
-      <button style="width:100%;" onclick="login()">Entrar no Portal</button>
-    </div>
-
-    <!-- FORMULÁRIO DE AUTOCADASTRO DO DESBRAVADOR -->
-    <div id="form-autocadastro" style="display:none;">
-      <h2 style="margin-bottom: 6px; color: var(--azul-escuro);">Cadastro de Desbravador</h2>
-      <p style="font-size:0.82rem; color:#475569; margin-bottom:12px;">Após enviar, o Diretor liberará o seu acesso.</p>
-
-      <label>Nome Completo:</label>
-      <input type="text" id="auto-nome" placeholder="Seu nome e sobrenome">
-
-      <div class="grid-2">
-        <div>
-          <label>Data de Nascimento:</label>
-          <input type="date" id="auto-nascimento">
-        </div>
-        <div>
-          <label>Sua Unidade:</label>
-          <input type="text" id="auto-unidade" placeholder="Ex: Águia, Harpia...">
-        </div>
+  <div id="login-screen" class="container">
+    <div class="card destaque-amarelo">
+      <div style="text-align:center; margin-bottom:14px;">
+        <div class="logo-wrap" id="login-logo-container" style="width:96px; height:96px; margin:0 auto 10px;"></div>
+        <h2 style="justify-content:center; border:none; margin-bottom:2px;">Portal Clube Selva</h2>
+        <p style="font-size:0.85rem; color:#64748b;">Acesse sua conta ou solicite seu cadastro</p>
       </div>
 
-      <label>E-mail (para avisos e parabéns):</label>
-      <input type="email" id="auto-email" placeholder="seuemail@exemplo.com">
-
-      <div class="grid-2">
-        <div>
-          <label>Usuário de Login:</label>
-          <input type="text" id="auto-usuario" placeholder="Ex: Lucas.Alves">
-        </div>
-        <div>
-          <label>Senha (mín. 6 dígitos):</label>
-          <input type="password" id="auto-senha" placeholder="Mín. 6 caracteres">
-        </div>
+      <div class="auth-tabs">
+        <div id="tab-btn-login" class="auth-tab active" onclick="alternarModoAuth('login')">Entrar</div>
+        <div id="tab-btn-cadastro" class="auth-tab" onclick="alternarModoAuth('cadastro')">Criar Conta (Desbravador)</div>
       </div>
 
-      <label>Classe que vai fazer no ano:</label>
-      <select id="auto-classe">
-        <option value="Amigo">Amigo (10 anos)</option>
-        <option value="Companheiro">Companheiro (11 anos)</option>
-        <option value="Pesquisador">Pesquisador (12 anos)</option>
-        <option value="Pioneiro">Pioneiro (13 anos)</option>
-        <option value="Excursionista">Excursionista (14 anos)</option>
-        <option value="Guia">Guia (15 anos)</option>
-      </select>
+      <div id="form-login">
+        <label>Usuário:</label>
+        <input type="text" id="login-usuario" placeholder="Ex: Mauro.Gabriel" />
+        <label>Senha:</label>
+        <input type="password" id="login-senha" placeholder="Digite sua senha" />
+        <button style="width:100%;" onclick="login()">Entrar no Portal</button>
+      </div>
 
-      <button class="btn-verde" style="width:100%;" onclick="solicitarAutocadastro()">Enviar Cadastro para Aprovação</button>
+      <div id="form-autocadastro" style="display:none;">
+        <label>Nome Completo:</label>
+        <input type="text" id="auto-nome" placeholder="Ex: João Pedro Silva" />
+
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label>Data de Nascimento:</label>
+            <input type="date" id="auto-nascimento" />
+          </div>
+          <div>
+            <label>Sua Unidade:</label>
+            <input type="text" id="auto-unidade" placeholder="Ex: Águia, Leão..." />
+          </div>
+        </div>
+
+        <label>E-mail (para avisos e parabéns):</label>
+        <input type="email" id="auto-email" placeholder="seuemail@exemplo.com" />
+
+        <label>Escolha um Usuário de Login:</label>
+        <input type="text" id="auto-usuario" placeholder="Ex: Joao.Pedro" />
+
+        <label>Crie uma Senha (mínimo 6 caracteres):</label>
+        <input type="password" id="auto-senha" placeholder="Mínimo 6 caracteres" />
+
+        <label>Sua Classe Atual:</label>
+        <select id="auto-classe">
+          <option value="Amigo">Amigo (10 anos)</option>
+          <option value="Companheiro">Companheiro (11 anos)</option>
+          <option value="Pesquisador">Pesquisador (12 anos)</option>
+          <option value="Pioneiro">Pioneiro (13 anos)</option>
+          <option value="Excursionista">Excursionista (14 anos)</option>
+          <option value="Guia">Guia (15+ anos)</option>
+        </select>
+
+        <button class="btn-verde" style="width:100%;" onclick="solicitarAutocadastro()">Enviar Cadastro para Aprovação</button>
+      </div>
+
+      <p id="login-erro" style="color:var(--vermelho); margin-top:12px; font-size:0.88rem; text-align:center; font-weight:600;"></p>
     </div>
-
-    <p id="login-erro" style="color:#dc2626; font-size:0.85rem; margin-top:12px;"></p>
   </div>
 
-  <!-- TELA DE AGUARDANDO APROVAÇÃO DO DIRETOR -->
-  <div id="pending-screen" class="auth-card" style="display:none;">
-    <div class="login-logo" id="pending-logo-container"></div>
-    <span class="badge badge-pendente" style="font-size:0.85rem; padding:5px 12px;">AGUARDANDO APROVAÇÃO</span>
-    <h2 style="margin: 14px 0 8px; color: var(--azul-escuro);">Cadastro em Análise</h2>
-    <p id="pending-info-texto" style="font-size:0.92rem; color:#475569; line-height:1.5; margin-bottom:18px;"></p>
-    <p style="font-size:0.82rem; color:#64748b; margin-bottom:18px;">Assim que o Diretor aprovar seu cadastro, esta tela será liberada automaticamente.</p>
-    <button class="btn-amarelo" style="width:100%;" onclick="logout()">Sair / Voltar ao Login</button>
+  <!-- TELA DE AGUARDANDO APROVAÇÃO -->
+  <div id="pending-screen" class="container">
+    <div class="card destaque-amarelo" style="text-align:center;">
+      <div class="logo-wrap" id="pending-logo-container" style="width:84px; height:84px; margin:0 auto 12px;"></div>
+      <h2 style="justify-content:center; border:none;">Cadastro Aguardando Aprovação</h2>
+      <p id="pending-info-texto" style="font-size:0.93rem; color:#334155; margin-bottom:14px;"></p>
+      <div style="background:#fef3c7; color:#92400e; padding:12px; border-radius:8px; font-size:0.88rem; margin-bottom:16px;">
+        Assim que o Diretor aprovar seu acesso, esta tela será liberada automaticamente!
+      </div>
+      <button class="btn-vermelho" onclick="logout()">Sair / Voltar ao Login</button>
+    </div>
   </div>
 
-  <!-- PAINEL PRINCIPAL -->
-  <div id="app-screen">
+  <!-- TELA PRINCIPAL DO PORTAL -->
+  <div id="app-screen" class="container">
     <div class="role-tabs" id="role-tabs-container"></div>
+
+    <!-- ==================== PAINEL 0: MEU PERFIL ==================== -->
+    <div id="panel-perfil" class="panel">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="perfil-avatar">DBV</div>
+        <div style="flex:1; min-width:220px;">
+          <h2 id="perfil-nome" style="color:var(--creme); border:none; margin-bottom:2px; padding:0; font-size:1.35rem;">Nome do Membro</h2>
+          <div id="perfil-usuario" style="color:#bae6fd; font-size:0.9rem; margin-bottom:6px;">@usuario</div>
+          <div id="perfil-cargos"></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.12); padding:12px 18px; border-radius:10px; text-align:center;">
+          <div style="font-size:0.78rem; color:#bae6fd; text-transform:uppercase;">Pontuação Total</div>
+          <div id="perfil-pontos" style="font-size:1.4rem; font-weight:900; color:var(--amarelo);">0 pts</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Dados do Desbravador</h2>
+        <div class="grid-3">
+          <div class="sub-box" style="margin:0;">
+            <span style="font-size:0.78rem; color:#64748b;">Unidade</span><br>
+            <strong id="perfil-unidade" style="font-size:1rem; color:var(--azul-escuro);">-</strong>
+          </div>
+          <div class="sub-box" style="margin:0;">
+            <span style="font-size:0.78rem; color:#64748b;">Data de Nascimento</span><br>
+            <strong id="perfil-nascimento" style="font-size:1rem; color:var(--azul-escuro);">-</strong>
+          </div>
+          <div class="sub-box" style="margin:0;">
+            <span style="font-size:0.78rem; color:#64748b;">E-mail de Contato</span><br>
+            <strong id="perfil-email" style="font-size:0.95rem; color:var(--azul-escuro);">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card destaque-amarelo">
+        <h2>
+          <span>Minhas Classes & Progresso</span>
+          <span id="perfil-req-contagem" class="badge badge-cls">0 / 0 requisitos</span>
+        </h2>
+        <p style="font-size:0.95rem;">Classe Atual em Andamento: <strong id="perfil-classe-atual" style="color:var(--azul-medio);">-</strong></p>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="perfil-progresso-bar">0%</div></div>
+
+        <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin:16px 0 6px;">Trilha Oficial de Classes:</h3>
+        <div class="classe-trilha" id="perfil-trilha-classes"></div>
+
+        <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin:16px 0 8px;">Histórico de Classes Concluídas (Regulares e Avançadas):</h3>
+        <div id="perfil-lista-classes"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Minhas Especialidades & Mestrados</span>
+          <span class="badge badge-esp">Total: <span id="perfil-total-esps">0</span></span>
+        </h2>
+
+        <input type="text" id="perfil-busca-esp" placeholder="🔍 Filtrar minhas especialidades pelo nome..." oninput="renderizarEspecialidadesPerfil()" />
+
+        <div id="perfil-box-pendentes" style="display:none; margin-bottom:14px;" class="sub-box">
+          <strong style="font-size:0.85rem; color:#92400e;">⏳ Especialidades Enviadas Aguardando Aprovação:</strong>
+          <div id="perfil-esps-pendentes" style="margin-top:6px;"></div>
+        </div>
+
+        <p style="font-size:0.83rem; color:#64748b; margin-bottom:6px;">Exibindo <strong id="perfil-qtd-esps-resumo">0</strong> especialidade(s) conquistada(s):</p>
+        <div class="esp-grid" id="perfil-grid-esps"></div>
+      </div>
+    </div>
 
     <!-- ==================== PAINEL 1: DESBRAVADOR ==================== -->
     <div id="panel-desbravador" class="panel">
-      <div class="card">
-        <h2>Minha Classe do Ano & Pontuação</h2>
-        <p><strong>Classe Liberada:</strong> <span id="dbv-classe" style="color:var(--azul-medio); font-weight:bold;">Aguardando Diretor</span></p>
-        <div class="progress-bg">
-          <div class="progress-fill" id="dbv-progresso-bar" style="width: 0%;">0%</div>
-        </div>
-        <p style="margin:10px 0; font-size:1.05rem;"><strong>Pontuação Individual:</strong> <span id="dbv-pontos" style="color:var(--ciano); font-weight:bold;">0</span> pts</p>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Minha Classe & Progresso</h2>
+          <p><strong>Classe Atual:</strong> <span id="dbv-classe">-</span></p>
+          <p><strong>Pontos Individuais:</strong> <span id="dbv-pontos">0</span> pts</p>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="dbv-progresso-bar">0%</div></div>
 
-        <div class="sub-box">
-          <strong style="font-size:0.85rem; color:var(--azul-escuro);">Minhas Classes Concluídas / Lançadas:</strong>
-          <div id="dbv-minhas-classes" style="margin-top:5px;"></div>
-          <strong style="font-size:0.85rem; color:var(--azul-escuro); display:block; margin-top:8px;">Minhas Especialidades Conquistadas:</strong>
-          <div id="dbv-minhas-especialidades" style="margin-top:5px;"></div>
+          <h3 style="font-size:0.9rem; margin:12px 0 6px; color:var(--azul-escuro);">Classes Concluídas:</h3>
+          <div id="dbv-minhas-classes" style="margin-bottom:10px;"></div>
+
+          <h3 style="font-size:0.9rem; margin:10px 0 6px; color:var(--azul-escuro);">Minhas Especialidades:</h3>
+          <div id="dbv-minhas-especialidades" style="margin-bottom:12px; max-height:110px; overflow-y:auto;"></div>
+
+          <h3 style="font-size:0.92rem; margin:10px 0 6px; color:var(--azul-escuro);">Requisitos da Minha Classe Atual:</h3>
+          <div class="req-box" id="dbv-lista-requisitos"></div>
         </div>
 
-        <h3 style="font-size:0.95rem; margin: 12px 0 6px; color:var(--azul-escuro);">Requisitos da Minha Classe:</h3>
-        <div id="dbv-lista-requisitos" class="checklist-scroll"></div>
+        <div class="card">
+          <h2>Enviar Comprovação (Foto)</h2>
+          <label>Tipo de Envio:</label>
+          <select id="envio-tipo" onchange="alternarCampoAtividade()">
+            <option value="atividade">Atividade do Clube</option>
+            <option value="especialidade">Especialidade Concluída</option>
+          </select>
+
+          <div id="box-select-atividade">
+            <label>Selecione a Atividade:</label>
+            <select id="envio-atividade-select"></select>
+          </div>
+
+          <div id="box-input-especialidade" style="display:none;">
+            <label>Nome da Especialidade:</label>
+            <input type="text" id="envio-especialidade-nome" placeholder="Ex: Primeiros Socorros" />
+          </div>
+
+          <label>Foto Comprovante:</label>
+          <input type="file" id="envio-foto" accept="image/*" />
+          <button onclick="enviarComprovacao()">Enviar para Aprovação</button>
+
+          <h3 style="margin-top:18px; font-size:0.95rem; color:var(--azul-escuro);">Minhas Solicitações:</h3>
+          <div id="minhas-solicitacoes"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Ranking Geral das Unidades</h2>
-        <table>
-          <thead><tr><th>Pos.</th><th>Unidade</th><th>Pontos</th></tr></thead>
-          <tbody id="tabela-ranking-geral"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <h2>Enviar Atividade ou Especialidade</h2>
-        <label>O que deseja comprovar?</label>
-        <select id="envio-tipo" onchange="alternarCampoAtividade()">
-          <option value="atividade">Atividade Criada pelo Diretor</option>
-          <option value="especialidade">Solicitação de Especialidade</option>
-        </select>
-
-        <div id="box-select-atividade">
-          <label>Selecione a Atividade:</label>
-          <select id="envio-atividade-select"></select>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Ranking Geral das Unidades</h2>
+          <table>
+            <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
+            <tbody id="tabela-ranking-geral"></tbody>
+          </table>
         </div>
-
-        <div id="box-input-especialidade" style="display:none;">
-          <label>Nome da Especialidade:</label>
-          <input type="text" id="envio-especialidade-nome" placeholder="Ex: Especialidade de Nós e Amarras">
+        <div class="card">
+          <h2>Mural de Comunicados</h2>
+          <div id="lista-comunicados"></div>
         </div>
-
-        <label>Foto de Comprovação:</label>
-        <input type="file" id="envio-foto" accept="image/*">
-        <button class="btn-amarelo" style="width:100%;" onclick="enviarComprovacao()">Enviar Comprovação</button>
-
-        <h3 style="font-size:0.95rem; margin: 18px 0 8px; color:var(--azul-escuro);">Meus Envios:</h3>
-        <div id="minhas-solicitacoes"></div>
-      </div>
-
-      <div class="card">
-        <h2>Comunicados do Clube</h2>
-        <div id="lista-comunicados"></div>
       </div>
     </div>
 
     <!-- ==================== PAINEL 2: INSTRUTOR DE CLASSE ==================== -->
     <div id="panel-instrutor" class="panel">
-      <div class="card">
-        <h2>Turma da Classe: <span id="inst-nome-classe" style="color:var(--ciano);"></span></h2>
-        <p style="font-size:0.85rem; color:#475569; margin-bottom:10px;">Desbravadores ativos nesta classe em todo o clube:</p>
-        <table>
-          <thead><tr><th>Nome</th><th>Unidade</th><th>Progresso</th><th>Pts</th></tr></thead>
-          <tbody id="tabela-membros-classe"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <h2>Lançar Requisitos & Atividades da Classe</h2>
-        <label>Selecione o Desbravador da Classe:</label>
-        <select id="inst-select-dbv" onchange="carregarChecklistInstrutor()"></select>
-        
-        <h3 style="font-size:0.9rem; margin: 10px 0 6px; color:var(--azul-escuro);">Requisitos Concluídos:</h3>
-        <div id="inst-checklist-container" class="checklist-scroll" style="margin-bottom: 16px;"></div>
-
-        <div class="sub-box">
-          <h3 style="font-size:0.9rem; margin-bottom: 8px; color:var(--azul-escuro);">Lançar Atividade Feita pelo Desbravador</h3>
-          <label>Descrição da Atividade Realizada:</label>
-          <input type="text" id="inst-ativ-desc" placeholder="Ex: Prática de nós / Leitura do livro">
-          <label>Pontos a Creditar:</label>
-          <input type="number" id="inst-ativ-pts" value="25">
-          <button class="btn-verde" style="width:100%;" onclick="lancarAtividadeMembro('instrutor')">Registrar Atividade e Pontuar</button>
-        </div>
-      </div>
-
-      <!-- PLANEJAMENTO DA CLASSE + GERAR PDF -->
-      <div class="card card-full card-destaque">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
-          <h2 style="border:none; margin:0; padding:0;">Planejamento Anual da Classe (<span id="plan-titulo-classe" style="color:var(--ciano);"></span>)</h2>
-          <button class="btn-amarelo" onclick="gerarPDFPlanejamento()">📄 Gerar PDF do Planejamento</button>
-        </div>
-
-        <div class="grid-3">
-          <div style="grid-column: span 2;">
-            <label>Requisito da Classe:</label>
-            <select id="plan-requisito"></select>
-          </div>
-          <div>
-            <label>Data Prevista:</label>
-            <input type="date" id="plan-data">
-          </div>
-        </div>
-
+      <div class="card destaque-amarelo">
+        <h2>Instrutor da Classe: <span id="inst-nome-classe" style="color:var(--ciano);">-</span></h2>
         <div class="grid-2">
           <div>
-            <label>Onde será realizado:</label>
-            <input type="text" id="plan-onde" placeholder="Ex: Sede do Clube / Acampamento / Igreja">
+            <label>Selecionar Desbravador da Classe:</label>
+            <select id="inst-select-dbv" onchange="carregarChecklistInstrutor()"></select>
+            <div class="req-box" id="inst-checklist-container"></div>
           </div>
+
           <div>
-            <label>Como fazer (Metodologia / Materiais):</label>
-            <input type="text" id="plan-como" placeholder="Ex: Aula prática com cordas, dinâmica em grupo...">
+            <h3 style="font-size:0.98rem; margin-bottom:8px; color:var(--azul-escuro);">Lançar Pontuação de Atividade da Classe</h3>
+            <label>Descrição da Atividade:</label>
+            <input type="text" id="inst-ativ-desc" placeholder="Ex: Prova de Nós e Amarras" />
+            <label>Pontos:</label>
+            <input type="number" id="inst-ativ-pts" value="30" />
+            <button onclick="lancarAtividadeMembro('instrutor')">Registrar Atividade</button>
+
+            <h3 style="font-size:0.98rem; margin:18px 0 8px; color:var(--azul-escuro);">Desbravadores Nesta Classe</h3>
+            <table>
+              <thead><tr><th>Nome</th><th>Unidade</th><th>Progresso</th><th>Pontos</th></tr></thead>
+              <tbody id="tabela-membros-classe"></tbody>
+            </table>
           </div>
         </div>
+      </div>
 
-        <button class="btn-verde" onclick="adicionarItemPlanejamento()">+ Adicionar Item ao Planejamento</button>
+      <div class="card">
+        <h2>
+          <span>Planejamento Anual da Classe (<span id="plan-titulo-classe">-</span>)</span>
+          <button class="btn-amarelo" onclick="gerarPDFPlanejamento()">📄 Gerar PDF do Planejamento</button>
+        </h2>
+        <div class="sub-box">
+          <div class="grid-2">
+            <div>
+              <label>Requisito da Classe (Regular ou Avançada):</label>
+              <select id="plan-requisito"></select>
+            </div>
+            <div>
+              <label>Data Prevista:</label>
+              <input type="date" id="plan-data" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Onde será realizado:</label>
+              <input type="text" id="plan-onde" placeholder="Ex: Sede do Clube / Parque Municipal" />
+            </div>
+            <div>
+              <label>Como fazer (Metodologia / Materiais):</label>
+              <input type="text" id="plan-como" placeholder="Ex: Aula prática com cordas e demonstração em duplas" />
+            </div>
+          </div>
+          <button class="btn-verde" onclick="adicionarItemPlanejamento()">+ Adicionar ao Planejamento</button>
+        </div>
 
-        <div style="overflow-x:auto; margin-top:14px;">
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th style="width:110px;">Data</th>
                 <th>Requisito</th>
-                <th style="width:20%;">Onde</th>
-                <th style="width:28%;">Como Fazer</th>
-                <th style="width:60px;">Ação</th>
+                <th style="width:170px;">Onde</th>
+                <th>Como Fazer</th>
+                <th style="width:80px;">Ação</th>
               </tr>
             </thead>
             <tbody id="tabela-planejamento-instrutor"></tbody>
@@ -405,100 +480,195 @@
 
     <!-- ==================== PAINEL 3: CONSELHEIRO ==================== -->
     <div id="panel-conselheiro" class="panel">
-      <!-- BANNER DE ANIVERSARIANTES DA UNIDADE -->
-      <div id="banner-aniversario-conselheiro" class="bday-banner">
-        <h3>🎂 Aniversariantes de Hoje na Sua Unidade!</h3>
+      <div id="banner-aniversario-conselheiro" class="bday-banner" style="display:none;">
+        <h3 style="color:#92400e; margin-bottom:8px;">🎂 Aniversariante(s) de Hoje na Sua Unidade!</h3>
         <div id="lista-aniversario-conselheiro"></div>
       </div>
 
       <div class="card">
-        <h2>Desbravadores da Unidade (<span id="cons-nome-unidade"></span>)</h2>
+        <h2>Minha Unidade: <span id="cons-nome-unidade" style="color:var(--ciano);">-</span></h2>
         <table>
-          <thead><tr><th>Nome</th><th>Nasc.</th><th>Classe</th><th>Prog.</th><th>Pts</th></tr></thead>
+          <thead><tr><th>Membro</th><th>Nascimento</th><th>Classe</th><th>Progresso</th><th>Pontos</th></tr></thead>
           <tbody id="tabela-membros-unidade"></tbody>
         </table>
       </div>
 
-      <div class="card">
-        <h2>Lançar Requisitos & Atividades da Unidade</h2>
-        <label>Selecione o Desbravador da Unidade:</label>
-        <select id="cons-select-dbv" onchange="carregarChecklistConselheiro()"></select>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Requisitos & Atividades da Unidade</h2>
+          <label>Selecionar Desbravador da Unidade:</label>
+          <select id="cons-select-dbv" onchange="carregarChecklistConselheiro()"></select>
+          <div class="req-box" id="cons-checklist-container" style="margin-bottom:14px;"></div>
 
-        <h3 style="font-size:0.9rem; margin: 10px 0 6px; color:var(--azul-escuro);">Requisitos da Classe:</h3>
-        <div id="cons-checklist-container" class="checklist-scroll" style="margin-bottom: 16px;"></div>
-
-        <div class="sub-box">
-          <h3 style="font-size:0.9rem; margin-bottom: 8px; color:var(--azul-escuro);">Lançar Atividade Feita pelo Desbravador</h3>
-          <label>Descrição da Atividade Realizada:</label>
-          <input type="text" id="cons-ativ-desc" placeholder="Ex: Ordem unida / Inspeção de uniforme">
-          <label>Pontos a Creditar:</label>
-          <input type="number" id="cons-ativ-pts" value="25">
-          <button class="btn-verde" style="width:100%;" onclick="lancarAtividadeMembro('conselheiro')">Registrar Atividade e Pontuar</button>
+          <label>Atividade / Pontuação Extra na Unidade:</label>
+          <input type="text" id="cons-ativ-desc" placeholder="Ex: Uniforme impecável / Presença" />
+          <input type="number" id="cons-ativ-pts" value="20" />
+          <button onclick="lancarAtividadeMembro('conselheiro')">Lançar Pontuação</button>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>Ranking Interno da Unidade</h2>
-        <label>Desbravador:</label>
-        <input type="text" id="rank-int-nome" placeholder="Nome do Desbravador">
-        <label>Pontuação Interna:</label>
-        <input type="number" id="rank-int-pts" placeholder="Ex: 120">
-        <button onclick="salvarRankingInterno()">Salvar no Ranking Interno</button>
-        <table>
-          <thead><tr><th>Pos.</th><th>Desbravador</th><th>Pontos Internos</th></tr></thead>
-          <tbody id="tabela-ranking-interno"></tbody>
-        </table>
-      </div>
+        <div class="card">
+          <h2>Ranking Interno da Unidade</h2>
+          <input type="text" id="rank-int-nome" placeholder="Nome do desbravador" />
+          <input type="number" id="rank-int-pts" placeholder="Pontuação na unidade" />
+          <button onclick="salvarRankingInterno()">Salvar no Ranking Interno</button>
+          <table>
+            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
+            <tbody id="tabela-ranking-interno"></tbody>
+          </table>
 
-      <div class="card">
-        <h2>Ranking Geral do Clube</h2>
-        <table>
-          <thead><tr><th>Pos.</th><th>Unidade</th><th>Pontos</th></tr></thead>
-          <tbody id="tabela-ranking-conselheiro"></tbody>
-        </table>
+          <h3 style="margin-top:20px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
+          <table>
+            <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
+            <tbody id="tabela-ranking-conselheiro"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- ==================== PAINEL 4: DIRETOR ==================== -->
+    <!-- ==================== PAINEL 4: DIRETORIA (ADMIN) ==================== -->
     <div id="panel-diretor" class="panel">
-      <!-- BANNER DE ANIVERSARIANTES DO CLUBE -->
-      <div id="banner-aniversario-diretor" class="bday-banner">
-        <h3>🎂 Aniversariantes de Hoje no Clube Selva!</h3>
+      <div id="banner-aniversario-diretor" class="bday-banner" style="display:none;">
+        <h3 style="color:#92400e; margin-bottom:8px;">🎂 Aniversariante(s) de Hoje no Clube Selva!</h3>
         <div id="lista-aniversario-diretor"></div>
       </div>
 
-      <!-- LANÇAR ESPECIALIDADES E CLASSES PARA TODOS OU INDIVIDUAL -->
-      <div class="card card-full card-destaque">
-        <h2>Lançar Especialidades e Classes para Todos ou Individual</h2>
-        <label>Selecionar Destinatário (Todos, Unidade ou Membro Individual):</label>
+      <div class="card destaque-amarelo">
+        <h2>
+          <span>Cadastros Pendentes de Aprovação</span>
+          <span id="badge-qtd-pendentes" class="badge badge-pendente">0</span>
+        </h2>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">
+          Desbravadores que criaram conta na tela inicial e aguardam sua liberação:
+        </p>
+        <div id="lista-cadastros-pendentes"></div>
+
+        <details style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
+          <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--azul-medio);">
+            🔧 Resgatar Cadastro Preso no Firebase Authentication (por UID)
+          </summary>
+          <p style="font-size:0.8rem; color:#475569; margin:6px 0 10px;">
+            Se um membro já aparece no Firebase Authentication mas não apareceu acima, copie o <strong>UID</strong> dele no console do Firebase e libere aqui:
+          </p>
+          <div class="grid-2" style="gap:8px;">
+            <input type="text" id="resgate-uid" placeholder="UID do Firebase Authentication" style="margin:2px 0;" />
+            <input type="text" id="resgate-nome" placeholder="Nome Completo do Membro" style="margin:2px 0;" />
+            <input type="text" id="resgate-usuario" placeholder="Usuário (ex: rafaelabatista)" style="margin:2px 0;" />
+            <input type="text" id="resgate-unidade" placeholder="Unidade (ex: Águia)" style="margin:2px 0;" />
+          </div>
+          <select id="resgate-classe" style="margin:6px 0 10px;">
+            <option value="Amigo">Amigo</option>
+            <option value="Companheiro">Companheiro</option>
+            <option value="Pesquisador">Pesquisador</option>
+            <option value="Pioneiro">Pioneiro</option>
+            <option value="Excursionista">Excursionista</option>
+            <option value="Guia">Guia</option>
+          </select>
+          <button class="btn-ciano" style="width:100%;" onclick="resgatarCadastroPorUID()">Criar Registro & Aprovar Membro</button>
+        </details>
+      </div>
+
+      <!-- LANÇAR ESPECIALIDADES E CLASSES -->
+      <div class="card">
+        <h2>Lançar Especialidades, Mestrados e Classes</h2>
+        <label>Aplicar para:</label>
         <select id="dir-lancar-alvo"></select>
 
         <div class="grid-2">
-          <!-- COLUNA ESPECIALIDADE -->
           <div class="sub-box">
-            <h3 style="font-size:0.95rem; margin-bottom:8px; color:var(--azul-escuro);">🎖️ Lançar Especialidade / Mestrado</h3>
-            <label>Filtrar Especialidade (digite para buscar):</label>
-            <input type="text" id="dir-esp-busca" placeholder="Ex: Nós, Acampamento, Cães, Mestrado..." oninput="filtrarEspecialidades()" style="margin-bottom:6px;">
-            <label>Selecione a Especialidade:</label>
+            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">🎖️ Lançar Especialidade ou Mestrado</h3>
+            <label>Pesquisar Especialidade:</label>
+            <input type="text" id="dir-esp-busca" placeholder="Digite para filtrar (ex: Acampamento, Cães, Mestrado...)" oninput="filtrarEspecialidades()" />
+            <label>Selecionar Especialidade:</label>
             <select id="dir-esp-select"></select>
             <div class="grid-2">
               <div>
                 <label>Data de Conclusão:</label>
-                <input type="date" id="dir-esp-data">
+                <input type="date" id="dir-esp-data" />
               </div>
               <div>
-                <label>Pontos a Creditar:</label>
-                <input type="number" id="dir-esp-pts" value="100">
+                <label>Pontos Bônus:</label>
+                <input type="number" id="dir-esp-pts" value="100" />
               </div>
             </div>
-            <button class="btn-verde" style="width:100%;" onclick="lancarEspecialidadeDiretor()">Lançar Especialidade</button>
+            <button class="btn-ciano" style="width:100%;" onclick="lancarEspecialidadeDiretor()">Lançar Especialidade</button>
           </div>
 
-          <!-- COLUNA CLASSE -->
           <div class="sub-box">
-            <h3 style="font-size:0.95rem; margin-bottom:8px; color:var(--azul-escuro);">🏅 Lançar / Definir Classe</h3>
-            <label>Selecione a Classe:</label>
+            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">🏅 Lançar Classe Regular ou Avançada</h3>
+            <label>Classe:</label>
             <select id="dir-cls-nome">
+              <option value="Amigo">Amigo / Amigo da Natureza</option>
+              <option value="Companheiro">Companheiro / Companheiro de Excursionismo</option>
+              <option value="Pesquisador">Pesquisador / Pesquisador de Campo e Bosque</option>
+              <option value="Pioneiro">Pioneiro / Pioneiro de Novas Fronteiras</option>
+              <option value="Excursionista">Excursionista / Excursionista na Mata</option>
+              <option value="Guia">Guia / Guia de Exploração</option>
+            </select>
+            <label>Tipo de Lançamento:</label>
+            <select id="dir-cls-tipo">
+              <option value="regular">Classe Regular Concluída</option>
+              <option value="avancada">Classe Avançada Concluída</option>
+              <option value="atual">Definir como Classe Atual do Ano</option>
+            </select>
+            <label>Data:</label>
+            <input type="date" id="dir-cls-data" />
+            <button class="btn-amarelo" style="width:100%;" onclick="lancarClasseDiretor()">Lançar Classe</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cadastrar Novo Membro Diretamente</h2>
+          <label>Nome Completo:</label>
+          <input type="text" id="cad-nome" placeholder="Ex: Lucas Pereira" />
+
+          <div class="grid-2">
+            <div>
+              <label>Data de Nascimento:</label>
+              <input type="date" id="cad-nascimento" />
+            </div>
+            <div>
+              <label>Unidade:</label>
+              <input type="text" id="cad-unidade" placeholder="Ex: Águia, Leão, Falcão..." />
+            </div>
+          </div>
+
+          <label>E-mail do Membro (para parabéns):</label>
+          <input type="email" id="cad-email" placeholder="email@exemplo.com" />
+
+          <div class="grid-2">
+            <div>
+              <label>Usuário de Acesso:</label>
+              <input type="text" id="cad-usuario" placeholder="Ex: Lucas.Pereira" />
+            </div>
+            <div>
+              <label>Senha Inicial (mín. 6):</label>
+              <input type="password" id="cad-senha" placeholder="Mínimo 6 caracteres" />
+            </div>
+          </div>
+
+          <label>Classe do Ano (como Desbravador):</label>
+          <select id="cad-classe">
+            <option value="Amigo">Amigo</option>
+            <option value="Companheiro">Companheiro</option>
+            <option value="Pesquisador">Pesquisador</option>
+            <option value="Pioneiro">Pioneiro</option>
+            <option value="Excursionista">Excursionista</option>
+            <option value="Guia">Guia</option>
+          </select>
+
+          <label>Cargos Iniciais:</label>
+          <div class="chk-group">
+            <label><input type="checkbox" id="cad-chk-dbv" checked /> Desbravador</label>
+            <label><input type="checkbox" id="cad-chk-inst" onchange="toggleClasseInstrutor('cad')" /> Instrutor de Classe</label>
+            <label><input type="checkbox" id="cad-chk-cons" /> Conselheiro</label>
+            <label><input type="checkbox" id="cad-chk-dir" /> Diretor</label>
+          </div>
+
+          <div id="cad-box-classe-instrutor" style="display:none;" class="sub-box">
+            <label>Classe que vai Instruir:</label>
+            <select id="cad-classe-instrutor">
               <option value="Amigo">Amigo</option>
               <option value="Companheiro">Companheiro</option>
               <option value="Pesquisador">Pesquisador</option>
@@ -506,178 +676,101 @@
               <option value="Excursionista">Excursionista</option>
               <option value="Guia">Guia</option>
             </select>
-            <label>Tipo de Lançamento:</label>
-            <select id="dir-cls-tipo">
-              <option value="atual">Definir como Classe Atual do Ano (100% requisitos)</option>
-              <option value="regular">Registrar Classe Regular Concluída (Investidura)</option>
-              <option value="avancada">Registrar Classe Avançada Concluída</option>
+          </div>
+
+          <button class="btn-verde" style="width:100%;" onclick="cadastrarNovoMembro()">Cadastrar Membro</button>
+        </div>
+
+        <div class="card">
+          <h2>Gerenciar Cargos, Dados e Classes</h2>
+          <label>Selecionar Membro Aprovado:</label>
+          <select id="dir-select-membro" onchange="preencherDadosMembroDiretor()"></select>
+
+          <div class="grid-2">
+            <div>
+              <label>Data de Nascimento:</label>
+              <input type="date" id="dir-edit-nascimento" />
+            </div>
+            <div>
+              <label>Unidade:</label>
+              <input type="text" id="dir-edit-unidade" placeholder="Unidade do membro" />
+            </div>
+          </div>
+
+          <label>E-mail do Membro:</label>
+          <input type="email" id="dir-edit-email" placeholder="email@exemplo.com" />
+
+          <label>Liberar Classe do Ano (como Desbravador):</label>
+          <select id="dir-select-classe">
+            <option value="Amigo">Amigo</option>
+            <option value="Companheiro">Companheiro</option>
+            <option value="Pesquisador">Pesquisador</option>
+            <option value="Pioneiro">Pioneiro</option>
+            <option value="Excursionista">Excursionista</option>
+            <option value="Guia">Guia</option>
+          </select>
+
+          <label>Cargos Atribuídos (Múltiplos):</label>
+          <div class="chk-group">
+            <label><input type="checkbox" id="chk-desbravador" /> Desbravador</label>
+            <label><input type="checkbox" id="chk-instrutor" onchange="toggleClasseInstrutor('dir')" /> Instrutor de Classe</label>
+            <label><input type="checkbox" id="chk-conselheiro" /> Conselheiro</label>
+            <label><input type="checkbox" id="chk-diretor" /> Diretor</label>
+          </div>
+
+          <div id="dir-box-classe-instrutor" style="display:none;" class="sub-box">
+            <label>Classe em que atua como Instrutor:</label>
+            <select id="dir-classe-instrutor">
+              <option value="Amigo">Amigo</option>
+              <option value="Companheiro">Companheiro</option>
+              <option value="Pesquisador">Pesquisador</option>
+              <option value="Pioneiro">Pioneiro</option>
+              <option value="Excursionista">Excursionista</option>
+              <option value="Guia">Guia</option>
             </select>
-            <label>Data:</label>
-            <input type="date" id="dir-cls-data">
-            <button class="btn-amarelo" style="width:100%;" onclick="lancarClasseDiretor()">Lançar Classe</button>
           </div>
-        </div>
-      </div>
 
-      <!-- CARD DE APROVAÇÃO DE AUTOCADASTROS -->
-      <div class="card card-destaque">
-        <h2>Cadastros Pendentes de Aprovação <span id="badge-qtd-pendentes" class="badge badge-pendente">0</span></h2>
-        <p style="font-size:0.83rem; color:#475569; margin-bottom:10px;">Desbravadores que criaram conta na tela inicial e aguardam sua liberação:</p>
-        <div id="lista-cadastros-pendentes"></div>
-      </div>
-
-      <div class="card">
-        <h2>Cadastrar Novo Membro Diretamente</h2>
-        <label>Nome Completo:</label>
-        <input type="text" id="cad-nome" placeholder="Nome do desbravador/líder">
-
-        <div class="grid-2">
-          <div>
-            <label>Data de Nascimento:</label>
-            <input type="date" id="cad-nascimento">
-          </div>
-          <div>
-            <label>Unidade:</label>
-            <input type="text" id="cad-unidade" placeholder="Ex: Águia, Harpia...">
-          </div>
+          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados e Cargos</button>
         </div>
 
-        <label>E-mail do Membro:</label>
-        <input type="email" id="cad-email" placeholder="email@exemplo.com">
+        <div class="card">
+          <h2>Criar Atividade & Ranking Geral</h2>
+          <label>Título da Atividade:</label>
+          <input type="text" id="dir-ativ-titulo" placeholder="Ex: Fogueira Conselho / Caminhada 5km" />
+          <label>Pontuação da Atividade:</label>
+          <input type="number" id="dir-ativ-pts" placeholder="Ex: 50" value="50" />
+          <button onclick="criarAtividadeDiretor()">Disponibilizar Atividade</button>
 
-        <div class="grid-2">
-          <div>
-            <label>Usuário de Login:</label>
-            <input type="text" id="cad-usuario" placeholder="Ex: Joao.Silva">
-          </div>
-          <div>
-            <label>Senha Inicial (mín. 6):</label>
-            <input type="text" id="cad-senha" placeholder="Ex: Selva2026">
-          </div>
+          <hr style="margin: 18px 0; border:0; border-top:1px solid #e2e8f0;" />
+          <label>Nome da Unidade (Ranking Geral):</label>
+          <input type="text" id="dir-unidade-nome" placeholder="Ex: Águia" />
+          <label>Pontuação Geral:</label>
+          <input type="number" id="dir-unidade-pts" placeholder="Ex: 450" />
+          <button class="btn-amarelo" onclick="salvarRankingUnidade()">Atualizar Ranking Geral</button>
         </div>
 
-        <label>Classe do Ano (como Desbravador):</label>
-        <select id="cad-classe">
-          <option value="Amigo">Amigo</option>
-          <option value="Companheiro">Companheiro</option>
-          <option value="Pesquisador">Pesquisador</option>
-          <option value="Pioneiro">Pioneiro</option>
-          <option value="Excursionista">Excursionista</option>
-          <option value="Guia">Guia</option>
-        </select>
+        <div class="card">
+          <h2>Comunicados, Aprovações & E-mail</h2>
+          <label>Título do Comunicado:</label>
+          <input type="text" id="dir-com-titulo" placeholder="Ex: Reunião Especial Sábado" />
+          <label>Mensagem:</label>
+          <textarea id="dir-com-msg" rows="2" placeholder="Digite o comunicado..."></textarea>
+          <button onclick="lancarComunicado()">Publicar Comunicado</button>
 
-        <label>Cargos Iniciais:</label>
-        <div class="chk-group">
-          <label><input type="checkbox" id="cad-chk-dbv" checked> Desbravador</label>
-          <label><input type="checkbox" id="cad-chk-inst" onchange="toggleClasseInstrutor('cad')"> Instrutor de Classe</label>
-          <label><input type="checkbox" id="cad-chk-cons"> Conselheiro</label>
-          <label><input type="checkbox" id="cad-chk-dir"> Diretor</label>
+          <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;" />
+          <h3 style="font-size:0.95rem; margin-bottom:6px; color:var(--azul-escuro);">Envio Automático de Parabéns (EmailJS):</h3>
+          <input type="text" id="ejs-service-id" placeholder="Service ID (ex: service_xxxxxxx)" style="margin:4px 0 8px; padding:7px;" />
+          <input type="text" id="ejs-template-id" placeholder="Template ID (ex: template_xxxxxxx)" style="margin:4px 0 8px; padding:7px;" />
+          <input type="text" id="ejs-public-key" placeholder="Public Key (ex: user_xxxxxxx)" style="margin:4px 0 8px; padding:7px;" />
+          <button class="btn-verde" style="width:100%; padding:7px;" onclick="salvarConfigEmailJS()">Salvar Configuração de E-mail</button>
+
+          <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;" />
+          <label>Atualizar Imagem Oficial da Logo (opcional):</label>
+          <input type="file" id="dir-upload-logo" accept="image/*" onchange="atualizarLogoOficial()" />
+
+          <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Comprovações de Fotos Pendentes:</h3>
+          <div id="lista-aprovacoes-diretor"></div>
         </div>
-
-        <div id="cad-box-classe-instrutor" style="display:none;" class="sub-box">
-          <label>Classe que vai instruir:</label>
-          <select id="cad-classe-instrutor">
-            <option value="Amigo">Amigo</option>
-            <option value="Companheiro">Companheiro</option>
-            <option value="Pesquisador">Pesquisador</option>
-            <option value="Pioneiro">Pioneiro</option>
-            <option value="Excursionista">Excursionista</option>
-            <option value="Guia">Guia</option>
-          </select>
-        </div>
-
-        <button class="btn-verde" style="width:100%;" onclick="cadastrarNovoMembro()">Cadastrar Membro</button>
-      </div>
-
-      <div class="card">
-        <h2>Gerenciar Cargos, Dados e Classes</h2>
-        <label>Selecionar Membro Aprovado:</label>
-        <select id="dir-select-membro" onchange="preencherDadosMembroDiretor()"></select>
-
-        <div class="grid-2">
-          <div>
-            <label>Data de Nascimento:</label>
-            <input type="date" id="dir-edit-nascimento">
-          </div>
-          <div>
-            <label>Unidade:</label>
-            <input type="text" id="dir-edit-unidade" placeholder="Unidade do membro">
-          </div>
-        </div>
-
-        <label>E-mail do Membro:</label>
-        <input type="email" id="dir-edit-email" placeholder="email@exemplo.com">
-        
-        <label>Liberar Classe do Ano (como Desbravador):</label>
-        <select id="dir-select-classe">
-          <option value="Amigo">Amigo</option>
-          <option value="Companheiro">Companheiro</option>
-          <option value="Pesquisador">Pesquisador</option>
-          <option value="Pioneiro">Pioneiro</option>
-          <option value="Excursionista">Excursionista</option>
-          <option value="Guia">Guia</option>
-        </select>
-
-        <label>Cargos Atribuídos (Múltiplos):</label>
-        <div class="chk-group">
-          <label><input type="checkbox" id="chk-desbravador"> Desbravador</label>
-          <label><input type="checkbox" id="chk-instrutor" onchange="toggleClasseInstrutor('dir')"> Instrutor de Classe</label>
-          <label><input type="checkbox" id="chk-conselheiro"> Conselheiro</label>
-          <label><input type="checkbox" id="chk-diretor"> Diretor</label>
-        </div>
-
-        <div id="dir-box-classe-instrutor" style="display:none;" class="sub-box">
-          <label>Classe em que atua como Instrutor:</label>
-          <select id="dir-classe-instrutor">
-            <option value="Amigo">Amigo</option>
-            <option value="Companheiro">Companheiro</option>
-            <option value="Pesquisador">Pesquisador</option>
-            <option value="Pioneiro">Pioneiro</option>
-            <option value="Excursionista">Excursionista</option>
-            <option value="Guia">Guia</option>
-          </select>
-        </div>
-
-        <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados e Cargos</button>
-      </div>
-
-      <div class="card">
-        <h2>Criar Atividade & Ranking Geral</h2>
-        <label>Título da Atividade:</label>
-        <input type="text" id="dir-ativ-titulo" placeholder="Ex: Fogueira Conselho / Caminhada 5km">
-        <label>Pontuação da Atividade:</label>
-        <input type="number" id="dir-ativ-pts" placeholder="Ex: 50" value="50">
-        <button onclick="criarAtividadeDiretor()">Disponibilizar Atividade</button>
-
-        <hr style="margin: 18px 0; border:0; border-top:1px solid #e2e8f0;">
-        <label>Nome da Unidade (Ranking Geral):</label>
-        <input type="text" id="dir-unidade-nome" placeholder="Ex: Águia">
-        <label>Pontuação Geral:</label>
-        <input type="number" id="dir-unidade-pts" placeholder="Ex: 450">
-        <button class="btn-amarelo" onclick="salvarRankingUnidade()">Atualizar Ranking Geral</button>
-      </div>
-
-      <div class="card">
-        <h2>Comunicados, Aprovações & E-mail</h2>
-        <label>Título do Comunicado:</label>
-        <input type="text" id="dir-com-titulo" placeholder="Ex: Reunião Especial Sábado">
-        <label>Mensagem:</label>
-        <textarea id="dir-com-msg" rows="2" placeholder="Digite o comunicado..."></textarea>
-        <button onclick="lancarComunicado()">Publicar Comunicado</button>
-
-        <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;">
-        <h3 style="font-size:0.95rem; margin-bottom:6px; color:var(--azul-escuro);">Envio Automático de Parabéns (EmailJS):</h3>
-        <input type="text" id="ejs-service-id" placeholder="Service ID (ex: service_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
-        <input type="text" id="ejs-template-id" placeholder="Template ID (ex: template_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
-        <input type="text" id="ejs-public-key" placeholder="Public Key (ex: user_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
-        <button class="btn-verde" style="width:100%; padding:7px;" onclick="salvarConfigEmailJS()">Salvar Configuração de E-mail</button>
-
-        <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;">
-        <label>Atualizar Imagem Oficial da Logo (opcional):</label>
-        <input type="file" id="dir-upload-logo" accept="image/*" onchange="atualizarLogoOficial()">
-
-        <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Comprovações de Fotos Pendentes:</h3>
-        <div id="lista-aprovacoes-diretor"></div>
       </div>
     </div>
   </div>
@@ -757,6 +850,8 @@
 
   <!-- CURRÍCULO COMPLETO DAS CLASSES E LISTA OFICIAL DE ESPECIALIDADES -->
   <script>
+    const ORDEM_CLASSES = ["Amigo", "Companheiro", "Pesquisador", "Pioneiro", "Excursionista", "Guia"];
+
     const CLASSES_AVANCADAS_NOMES = {
       Amigo: "Amigo da Natureza",
       Companheiro: "Companheiro de Excursionismo",
@@ -774,110 +869,110 @@
         { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano." },
         { sec: "I. GERAIS", text: "5. Ler o livro Vaso de Barro." },
         { sec: "I. GERAIS", text: "6. Participar ativamente da Classe Bíblica do seu Clube." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) Criação: O que Deus criou em cada dia da Criação; b) 10 Pragas: Quais as pragas que caíram sobre o Egito; c) 12 Tribos: O nome de cada uma das 12 tribos de Israel; d) 39 livros do Antigo Testamento e demonstrar habilidade para encontrar qualquer um deles." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) João 3:16; b) Efésios 6:1-3; c) II Timóteo 3:16; d) Salmo 1." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: Gn 1, Gn 2, Gn 3, Gn 4:1-16, Gn 6:11-22, Gn 7, Gn 8, Gn 9:1-19, Gn 11:1-9, Gn 12:1-10, Gn 13, Gn 14:18-24, Gn 15, Gn 17:1-8; 15-22, Gn 18:1-15, Gn 18:16-33, Gn 19:1-29, Gn 21:1-21, Gn 22:1-19, Gn 23, Gn 24:1-46, 48, Gn 24:52-67, Gn 27, Gn 28, Gn 29, Gn 30:25-31; 31:2-3, 17-18, Gn 32, Gn 33, Gn 37, Gn 39, Gn 40, Gn 41, Gn 42, Gn 43, Gn 44, Gn 45, Gn 47, Gn 50, Êx 1, Êx 2, Êx 3, Êx 4:1-17; 27-31, Êx 5, Êx 7, Êx 8, Êx 9, Êx 10, 11, Êx 12, Êx 13:17-22; 14, Êx 15:22-27; 16, Êx 17, Êx 18, Êx 19, Êx 20, Êx 24, Êx 32, Êx 33, Êx 34:1-14; 29-35, Êx 35:4-29 e 40." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Dedicar duas horas ajudando alguém em sua comunidade, através de duas das seguintes atividades: a) Visitar alguém que precisa de amizade e orar com essa pessoa; b) Oferecer alimento a alguém carente; c) Participar de um projeto ecológico ou educativo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) Criação; b) 10 Pragas; c) 12 Tribos; d) 39 livros do Antigo Testamento." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: a) João 3:16; b) Efésios 6:1-3; c) II Timóteo 3:16; d) Salmo 1." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: Gênesis e Êxodo selecionados." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Dedicar duas horas ajudando alguém em sua comunidade." },
         { sec: "III. SERVINDO A OUTROS", text: "2. Escrever uma redação explicando como ser um bom cidadão no lar e na escola." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Mencionar dez qualidades de um bom amigo e apresentar quatro situações diárias onde você praticou a Regra Áurea de Mateus 7:12." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Saber cantar o Hino Nacional de seu país e conhecer sua história. Saber o nome do autor da letra e da música do hino." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Completar uma das seguintes especialidades: a) Natação principiante I; b) Cultura física; c) Nós e amarras; d) Segurança básica na água." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Utilizando a experiência de Daniel: a) Explicar os princípios de temperança que ele defendeu ou participar em uma apresentação ou encenação sobre Daniel 1; b) Memorizar e explicar Daniel 1:8; c) Escrever seu compromisso pessoal de seguir um estilo de vida saudável." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "3. Aprender os princípios de uma dieta saudável e ajudar a preparar um quadro com os grupos básicos de alimentos." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Através da observação, acompanhar todo o processo de planejamento até a execução de uma caminhada de 5 km." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Completar uma das seguintes especialidades: a) Felinos; b) Cães; c) Mamíferos; d) Sementes; e) Aves de estimação." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Aprender e demonstrar uma maneira para purificar a água e escrever um parágrafo destacando o significado de Jesus como a água da vida." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Mencionar dez qualidades de um bom amigo e quatro situações da Regra Áurea (Mateus 7:12)." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Saber cantar o Hino Nacional e conhecer sua história e autores." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Completar: Natação principiante I, Cultura física, Nós e amarras ou Segurança básica na água." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Experiência de Daniel (Daniel 1:8) e compromisso de estilo de vida saudável." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "3. Aprender os princípios de uma dieta saudável e grupos básicos de alimentos." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Acompanhar todo o processo de planejamento até a execução de uma caminhada de 5 km." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Completar: Felinos, Cães, Mamíferos, Sementes ou Aves de estimação." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Demonstrar como purificar a água e escrever sobre Jesus como a água da vida." },
         { sec: "VII. ESTUDO DA NATUREZA", text: "3. Aprender e montar uma barraca em local apropriado." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Demonstrar como cuidar corretamente de uma corda. Fazer e explicar o uso prático dos seguintes nós: a) Simples; b) Cego; c) Direito; d) Cirurgião; e) Laís de guia; f) Laís de guia duplo; g) Escota; h) Catau; i) Pescador; j) Fateixa; k) Volta do fiel; l) Nó de gancho; m) Volta da ribeira; n) Ordinário." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Cuidar de uma corda e fazer 14 nós básicos (Simples, Cego, Direito, Cirurgião, Laís de guia, etc.)." },
         { sec: "VIII. ARTE DE ACAMPAR", text: "2. Completar a especialidade de Acampamento I." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Apresentar dez regras para uma caminhada e explicar o que fazer quando estiver perdido." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "4. Aprender os sinais para seguir uma pista. Preparar e seguir uma pista de no mínimo 10 sinais, que também possa ser seguida por outros." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Apresentar dez regras para caminhada e o que fazer quando estiver perdido." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "4. Preparar e seguir uma pista de no mínimo 10 sinais." },
         { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade na área de Artes e habilidades manuais." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "1. Memorizar, cantar ou tocar o Hino dos Desbravadores e conhecer a história do hino." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "2. Em consulta com seu líder, escolher um dos seguintes personagens do Antigo Testamento e conversar com seu grupo sobre o amor e cuidado de Deus e o livramento demonstrado na vida do personagem escolhido: a) José; b) Jonas; c) Ester; d) Rute." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "3. Levar pelo menos dois amigos não adventistas à Escola Sabatina ou ao Clube de Desbravadores." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "4. Conhecer os princípios de higiene, de boas maneiras à mesa e como se comportar diante de pessoas que tenham diferentes idades. Demonstrar e explicar como estas boas maneiras podem ser úteis nas reuniões e acampamentos do Clube." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "1. Memorizar, cantar ou tocar o Hino dos Desbravadores e conhecer sua história." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "2. Estudar um personagem do Antigo Testamento (José, Jonas, Ester ou Rute)." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "3. Levar pelo menos dois amigos não adventistas à Escola Sabatina ou ao Clube." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "4. Conhecer princípios de higiene e boas maneiras à mesa." },
         { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "5. Completar a especialidade de Arte de acampar." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "6. Conhecer e identificar 10 flores silvestres e 10 insetos de sua região." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "7. Começar uma fogueira usando materiais naturais, e mantê-la acesa." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "8. Usar corretamente uma faca, facão ou uma machadinha e conhecer 10 regras para usá-los com segurança." },
-        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "9. Escolher e completar uma especialidade em uma das áreas abaixo: a) Atividades missionárias; b) Atividades agrícolas." }
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "6. Identificar 10 flores silvestres e 10 insetos de sua região." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "7. Começar uma fogueira usando materiais naturais e mantê-la acesa." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "8. Usar corretamente faca, facão ou machadinha e conhecer 10 regras de segurança." },
+        { sec: "CLASSE AVANÇADA – AMIGO DA NATUREZA", text: "9. Completar uma especialidade em Atividades missionárias ou Atividades agrícolas." }
       ],
       Companheiro: [
         { sec: "I. GERAIS", text: "1. Ter, no mínimo, 11 anos de idade." },
         { sec: "I. GERAIS", text: "2. Ser membro ativo do Clube de Desbravadores." },
         { sec: "I. GERAIS", text: "3. Ilustrar de forma criativa o significado do Voto do Desbravador." },
-        { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e escrever um parágrafo sobre o que mais lhe chamou atenção ou considerou importante." },
+        { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e escrever um parágrafo." },
         { sec: "I. GERAIS", text: "5. Ler o livro Um simples lanche." },
         { sec: "I. GERAIS", text: "6. Participar ativamente da Classe Bíblica do seu Clube." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) 10 Mandamentos: A Lei de Deus dada a Moisés; b) 27 livros do Novo Testamento e demonstrar habilidade para encontrar qualquer um deles." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) Isaías 41:9-10; b) Hebreus 13:5; c) Provérbios 22:6; d) I João 1:9; e) Salmo 8." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: Lv 11, Nm 9:15-23, 11, 12, 13, 14:1-38, 16, 17, 20:1-13; 22-29, 21:4-9, 22, 23; 24:1-10, Dt 1:1-17; 4:1-8, 32:1-43, 33, 34, Js 1, 2, 3, 4, 5:10; 6, 7, 9, 24:1-15; 29, Jz 6, 7, 13:1-18; 14, 15, 16, Rt 1, 2, 3, 4, 1 Sm 1, 2, 3, 4, 5, 6, 8, 9, 10, 11:12-15, 12, 13, 15, 16, 17, 18:1-19, 20, 21:1-7; 22, 24, 25, 26, 31, 2 Sm 1, 5, 6, 7, 9, 11; 12:1-25, 15, 18." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Em consulta com o seu conselheiro, escolher um dos seguintes temas (Uma parábola de Jesus, Um milagre de Jesus, O Sermão da Montanha, Um sermão sobre a Segunda Vinda de Cristo) e demonstrar seu conhecimento através de: a) Troca de ideias com o seu conselheiro; b) Atividade que integre todo o grupo; ou c) Redação." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Planejar e dedicar pelo menos duas horas servindo sua comunidade e demonstrando companheirismo a alguém, de maneira prática." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar os 10 Mandamentos e os 27 livros do Novo Testamento." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: Isaías 41:9-10; Hebreus 13:5; Provérbios 22:6; I João 1:9; Salmo 8." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: Levítico a 2 Samuel selecionados." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudar uma parábola, milagre de Jesus, Sermão da Montanha ou Segunda Vinda." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Dedicar pelo menos duas horas servindo sua comunidade." },
         { sec: "III. SERVINDO A OUTROS", text: "2. Participar de um projeto que beneficiará sua comunidade ou igreja." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Conversar com seu Conselheiro ou Unidade sobre como respeitar pessoas de diferentes culturas, raça e sexo." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Conversar sobre como respeitar pessoas de diferentes culturas, raça e sexo." },
         { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Memorizar e explicar I Coríntios 9:24-27." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Conversar com seu líder sobre a aptidão física e os exercícios físicos regulares que se relacionam com uma vida saudável." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "3. Aprender sobre os prejuízos que o cigarro causa à saúde e escrever seu compromisso de não fazer uso do fumo." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "4. Completar uma das seguintes especialidades: a) Natação principiante II; b) Acampamento II." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Conversar sobre aptidão física e exercícios regulares." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "3. Aprender sobre os prejuízos do cigarro e assinar compromisso contra o fumo." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "4. Completar Natação principiante II ou Acampamento II." },
         { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Dirigir ou colaborar em uma meditação criativa para sua Unidade ou Clube." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Ajudar no planejamento de uma excursão ou acampamento com sua Unidade ou Clube, envolvendo pelo menos um pernoite." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Participar de jogos na natureza ou caminhada ecológica, pelo período de uma hora." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar uma das seguintes especialidades: a) Anfíbios; b) Aves; c) Aves domésticas; d) Pecuária; e) Répteis; f) Moluscos; g) Árvores; h) Arbustos." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "3. Recapitular o estudo da Criação e fazer um diário por sete dias registrando suas observações do que foi criado em cada dia correspondente." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Descobrir os pontos cardeais sem a ajuda de uma bússola e desenhar a Rosa dos Ventos." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Participar de um acampamento de final de semana e fazer um relatório destacando o que mais lhe impressionou positivamente." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Aprender ou recapitular os seguintes nós: a) Oito; b) Volta do salteador; c) Duplo; d) Caminhoneiro; e) Direito; f) Volta do Fiel; g) Escota; h) Laís de Guia; i) Simples." },
-        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade não realizada anteriormente na seção de Artes e habilidades manuais." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "1. Aprender e demonstrar a composição, significado e uso correto da Bandeira Nacional." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "2. Ler a primeira visão de Ellen White e discutir como Deus usa os profetas para apresentar Sua mensagem à igreja (Primeiros Escritos, págs. 13 à 20)." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "3. Participar de uma atividade missionária ou comunitária, envolvendo também um amigo." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "4. Conversar com seu Conselheiro ou Unidade sobre como demonstrar respeito pelos seus pais ou responsáveis e fazer uma lista mostrando como cuidam de você." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "5. Participar de uma caminhada de 6 km, preparando, ao final, um relatório de uma página." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "6. Escolher um dos seguintes itens: a) Assistir a um 'Curso como deixar de fumar'; b) Assistir a dois filmes sobre saúde; c) Elaborar um cartaz sobre o prejuízo das drogas; d) Ajudar a preparar material para uma exposição ou passeata sobre saúde; e) Pesquisar na internet informações sobre saúde e escrever uma página sobre os resultados encontrados." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Ajudar no planejamento de uma excursão ou acampamento com pernoite." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Participar de jogos na natureza ou caminhada ecológica por uma hora." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar especialidade: Anfíbios, Aves, Répteis, Moluscos, Árvores ou Arbustos." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "3. Fazer um diário de sete dias sobre a Criação." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Descobrir os pontos cardeais sem bússola e desenhar a Rosa dos Ventos." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Participar de um acampamento de final de semana e fazer relatório." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Fazer os nós: Oito, Volta do salteador, Duplo, Caminhoneiro, Direito, Volta do Fiel, Escota, Laís de Guia, Simples." },
+        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade nova em Artes e habilidades manuais." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "1. Demonstrar composição, significado e uso correto da Bandeira Nacional." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "2. Ler a primeira visão de Ellen White (Primeiros Escritos, págs. 13-20)." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "3. Participar de uma atividade missionária ou comunitária com um amigo." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "4. Listar como seus pais ou responsáveis cuidam de você." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "5. Participar de uma caminhada de 6 km e preparar relatório de uma página." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "6. Realizar atividade educativa sobre saúde ou prevenção às drogas." },
         { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "7. Identificar e descrever 12 aves nativas e 12 árvores nativas." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "8. Participar de uma das seguintes cerimônias e sugerir ideias criativas de como realizá-las: a) Investidura; b) Admissão em lenço; c) Dia Mundial do Desbravador." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "9. Preparar uma refeição em uma fogueira durante um acampamento do Clube ou Unidade." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "8. Participar de Investidura, Admissão em lenço ou Dia Mundial do Desbravador." },
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "9. Preparar uma refeição em fogueira durante acampamento." },
         { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "10. Preparar um quadro com 15 nós diferentes." },
         { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "11. Completar a especialidade de Excursionismo pedestre com mochila." },
-        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "12. Completar uma especialidade não realizada anteriormente: a) Habilidades domésticas; b) Ciência e saúde; c) Atividades missionárias e comunitárias; d) Atividades agrícolas." }
+        { sec: "CLASSE AVANÇADA – COMPANHEIRO DE EXCURSIONISMO", text: "12. Completar especialidade em Habilidades domésticas, Ciência e saúde, Missionárias ou Agrícolas." }
       ],
       Pesquisador: [
         { sec: "I. GERAIS", text: "1. Ter, no mínimo, 12 anos de idade." },
         { sec: "I. GERAIS", text: "2. Ser membro ativo do Clube de Desbravadores." },
-        { sec: "I. GERAIS", text: "3. Demonstrar sua compreensão do significado da Lei do Desbravador através de uma das seguintes atividades: a) Representação; b) Debate; c) Redação." },
-        { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e escrever dois parágrafos sobre o que mais lhe chamou atenção ou considerou importante." },
+        { sec: "I. GERAIS", text: "3. Demonstrar compreensão da Lei do Desbravador (Representação, Debate ou Redação)." },
+        { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e escrever dois parágrafos." },
         { sec: "I. GERAIS", text: "5. Ler o livro Além da magia." },
         { sec: "I. GERAIS", text: "6. Participar ativamente da Classe Bíblica do seu Clube." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) Levítico 11: regras dos alimentos considerados comestíveis e não comestíveis." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) Eclesiastes 12:13-14; b) Romanos 6:23; c) Apocalipse 1:3; d) Isaías 43:1-2; e) Salmo 51:10; f) Salmo 16." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: 1 Rs 1:28-53, 3, 4:20-34, 5, 6, 8:12-60, 10, 11:6-43, 12, 16:29-33, 17:1-7, 17:8-24, 18, 19, 21, 2 Rs 2, 4:1-7, 4:8-41, 5, 6:1-23, 6:24-33, 7, 20, 22, 23:36-37, 24, 25:1-7, 2 Cr 24:1-14, 36, Ed 1, 3, 6:14-15, Ne 1, 2, 4, 8, Ester 1, 2, 3, 4, 5, 6, 7, 8, Jó 1, 2, 42, Sl 1, 15, 19, 23, 24, 27, 37, 39, 42, 46, 67, 90, 91, 92, 97, 98, 100, 117, 119:1-176, 121, 125, 150, Pv 1, 3, 4, 10, 15, 20, 25, Ec 1." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Conversar com seu líder e escolher uma das histórias (João 3 – Nicodemos, João 4 – A mulher samaritana, Lucas 10 – O bom samaritano, Lucas 15 – O filho pródigo, Lucas 19 – Zaqueu) e demonstrar como Jesus salva as pessoas usando: a) Conversa em grupo; b) Mensagem em reunião do Clube; c) Série de cartazes ou maquete; ou d) Poesia ou hino." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Conhecer os projetos comunitários desenvolvidos em sua cidade e participar de, pelo menos, um deles com sua Unidade ou Clube." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar Levítico 11 (alimentos comestíveis e não comestíveis)." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: Eclesiastes 12:13-14; Romanos 6:23; Apocalipse 1:3; Isaías 43:1-2; Salmo 51:10; Salmo 16." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Leitura bíblica: 1 Reis a Eclesiastes selecionados." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Demonstrar como Jesus salva através de Nicodemos, Mulher Samaritana, Bom Samaritano, Filho Pródigo ou Zaqueu." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Participar de um projeto comunitário em sua cidade." },
         { sec: "III. SERVINDO A OUTROS", text: "2. Participar em três atividades missionárias da igreja." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Participar de um debate ou representação sobre a pressão de grupo e identificar a influência que isso exerce sobre suas decisões." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Visitar um órgão público de sua cidade ou bairro e descobrir de que maneiras o Clube pode ser útil à sua comunidade." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Escolher uma das atividades abaixo e escrever um texto pessoal para um estilo de vida livre do álcool: a) Participar de uma discussão em classe sobre os efeitos do álcool no organismo; b) Assistir a um vídeo sobre o efeito do álcool ou outras drogas no corpo humano e conversar sobre o assunto." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Dirigir uma cerimônia de abertura da reunião semanal do seu Clube ou um programa da Escola Sabatina." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Debate ou representação sobre pressão de grupo." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Visitar um órgão público da cidade ou bairro." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Escrever texto pessoal para estilo de vida livre do álcool." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Dirigir cerimônia de abertura do Clube ou programa da Escola Sabatina." },
         { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Ajudar a organizar a Classe Bíblica do seu Clube." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Identificar a estrela Alfa da constelação de Centauro e a constelação de Órion. Conhecer o significado espiritual de Órion, como descrito no livro Primeiros Escritos, pág. 41." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar uma das especialidades abaixo: a) Astronomia; b) Cactos; c) Climatologia; d) Flores; e) Rastreio de animais." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Apresentar seis segredos para um bom acampamento. Participar de um acampamento de final de semana, planejando e cozinhando duas refeições." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Completar uma das seguintes especialidades: a) Acampamento III; b) Primeiros socorros – básico." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Aprender a usar uma bússola ou GPS (urbano ou de campo) e demonstrar sua habilidade encontrando endereços em uma zona urbana." },
-        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade, não realizada anteriormente, em Artes e habilidades manuais." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "1. Conhecer e saber usar de forma adequada a bandeira dos Desbravadores e o bandeirim de Unidade." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "2. Ler a história de J. N. Andrews ou de um pioneiro do seu país e discutir a importância do trabalho missionário e por que Cristo ordenou a grande comissão (Mateus 28:18-20)." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "3. Convidar uma pessoa para assistir um dos seguintes programas: a) Clube de Desbravadores; b) Classe Bíblica; c) Pequeno Grupo." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "4. Fazer uma das seguintes especialidades: a) Asseio e cortesia cristã; b) Vida familiar." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "5. Participar de uma caminhada de 10 km e fazer uma lista dos equipamentos necessários, incluindo roupa e calçado que devem ser usados." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "6. Participar na organização de um dos eventos especiais do Clube: a) Investidura; b) Admissão em lenço; c) Dia Mundial do Desbravador." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "7. Identificar seis pegadas de animais ou aves. Fazer um modelo em gesso, massa de modelar ou biscuit de três dessas pegadas." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "8. Aprender a fazer as quatro amarras básicas e construir um móvel de acampamento." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "9. Planejar um cardápio vegetariano para sua Unidade para um acampamento de três dias e apresentá-lo ao seu instrutor." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "10. Enviar e receber uma mensagem através de uma das formas de comunicação abaixo: a) Alfabeto com semáforos; b) Código Morse com lanterna; c) Alfabeto Libras (língua de sinais); d) Alfabeto Braille." },
-        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "11. Completar uma especialidade, não realizada anteriormente, em uma das áreas abaixo: a) Habilidades domésticas; b) Ciência e saúde; c) Atividades missionárias; d) Atividades agrícolas." }
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Identificar Alfa de Centauro e Órion (Primeiros Escritos, pág. 41)." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar: Astronomia, Cactos, Climatologia, Flores ou Rastreio de animais." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Seis segredos para um bom acampamento e cozinhar duas refeições em acampamento." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Completar Acampamento III ou Primeiros socorros – básico." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Usar bússola ou GPS encontrando endereços em zona urbana." },
+        { sec: "IX. ESTILO DE VIDA", text: "1. Completar especialidade nova em Artes e habilidades manuais." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "1. Saber usar a bandeira dos Desbravadores e o bandeirim de Unidade." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "2. Ler a história de J. N. Andrews ou pioneiro nacional (Mateus 28:18-20)." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "3. Convidar uma pessoa para Clube, Classe Bíblica ou Pequeno Grupo." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "4. Fazer Asseio e cortesia cristã ou Vida familiar." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "5. Caminhada de 10 km e lista de equipamentos necessários." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "6. Participar na organização de Investidura, Admissão em lenço ou Dia Mundial." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "7. Identificar seis pegadas de animais e fazer três modelos em gesso/biscuit." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "8. Fazer as quatro amarras básicas e construir um móvel de acampamento." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "9. Planejar cardápio vegetariano para acampamento de três dias." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "10. Enviar e receber mensagem em Semáforos, Código Morse, Libras ou Braille." },
+        { sec: "CLASSE AVANÇADA – PESQUISADOR DE CAMPO E BOSQUE", text: "11. Completar especialidade nova em Habilidades domésticas, Ciência e saúde, Missionárias ou Agrícolas." }
       ],
       Pioneiro: [
         { sec: "I. GERAIS", text: "1. Ter, no mínimo, 13 anos de idade." },
@@ -885,34 +980,34 @@
         { sec: "I. GERAIS", text: "3. Memorizar e entender o Alvo e o Lema JA." },
         { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e resumi-lo em uma página." },
         { sec: "I. GERAIS", text: "5. Ler o livro Expedição Galápagos." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) Bem-Aventuranças: o sermão da montanha." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) Isaías 26:3; b) Romanos 12:12; c) João 14:1-3; d) Salmo 37:5; e) Filipenses 3:12-14; f) Salmo 23; g) I Samuel 15:22." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Conversar em seu Clube ou Unidade sobre: a) O que é o cristianismo; b) Quais são as características de um verdadeiro discípulo; c) O que fazer para ser um cristão verdadeiro." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Participar de um estudo especial sobre a inspiração da Bíblia, com a ajuda de um pastor, trabalhando os conceitos de inspiração, revelação e iluminação." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Convidar três ou mais pessoas para assistirem a uma Classe Bíblica ou Pequeno Grupo." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: Ec 3, 5, 7, 11 e 12, Is 5, 11, 26:1-12, 35, 40, 43, 52:13-15, 53, 58, 60, 61, Jr 9:23-26, 10:1-16, 18:1-6, 26, 36, 52:1-11, Dn 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, Jl 2:12-31, Am 7:10-16, 8:4-11, Jn 1, 2, 3 e 4, Mq 4, Ag 2, Zc 4, Ml 3 e 4, Mt 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Participar em dois projetos missionários definidos por seu Clube." },
-        { sec: "III. SERVINDO A OUTROS", text: "2. Trabalhar em um projeto comunitário de sua igreja, escola ou comunidade." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Participar de um debate e fazer uma avaliação pessoal sobre suas atitudes em dois dos seguintes temas: a) Autoestima; b) Amizade; c) Relacionamentos; d) Otimismo e pessimismo." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Preparar um programa pessoal de exercícios físicos diários e conversar com seu líder ou conselheiro sobre os princípios de aptidão física. Fazer e assinar um compromisso pessoal de realizar exercícios físicos regularmente." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Discutir as vantagens do estilo de vida adventista de acordo com o que a Bíblia ensina." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Assistir a um seminário ou treinamento oferecido pela sua igreja ou distrito nos departamentos abaixo: a) Ministério Pessoal; b) Evangelismo." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Participar de uma atividade social de sua igreja." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Estudar a história do dilúvio e o processo de fossilização." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar uma especialidade não realizada anteriormente em Estudo da natureza." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar as Bem-Aventuranças." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: Isaías 26:3; Romanos 12:12; João 14:1-3; Salmo 37:5; Filipenses 3:12-14; Salmo 23; I Samuel 15:22." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Conversar sobre cristianismo e características de um verdadeiro discípulo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudo sobre inspiração, revelação e iluminação da Bíblia." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Convidar três ou mais pessoas para Classe Bíblica ou Pequeno Grupo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: Eclesiastes 3 a Mateus 23 selecionados." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Participar em dois projetos missionários definidos pelo Clube." },
+        { sec: "III. SERVINDO A OUTROS", text: "2. Trabalhar em um projeto comunitário." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Debate e avaliação pessoal sobre Autoestima, Amizade, Relacionamentos ou Otimismo." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Preparar programa pessoal de exercícios físicos diários." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Discutir as vantagens do estilo de vida adventista." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Assistir seminário de Ministério Pessoal e Evangelismo." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Participar de uma atividade social da igreja." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Estudar a história do dilúvio e fossilização." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar especialidade nova em Estudo da natureza." },
         { sec: "VIII. ARTE DE ACAMPAR", text: "1. Fazer um fogo refletor e demonstrar seu uso." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Participar de um acampamento de final de semana, arrumando de forma apropriada sua bolsa ou mochila com o equipamento pessoal necessário." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "2. Acampamento de final de semana com mochila arrumada corretamente." },
         { sec: "VIII. ARTE DE ACAMPAR", text: "3. Completar a especialidade de Resgate básico." },
-        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade não realizada anteriormente em uma das seguintes áreas: a) Atividades missionárias e comunitárias; b) Atividades profissionais; c) Atividades agrícolas e afins." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "1. Completar a especialidade de Cidadania cristã, caso não tenha sido realizada anteriormente." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "2. Encenar a história do bom samaritano, demonstrando como ajudar as pessoas e auxiliar de forma prática três pessoas ou mais." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "3. Participar de uma das seguintes atividades, apresentando ao final um relatório escrito contendo, no mínimo, duas páginas: a) Caminhar 10 km; b) Cavalgar 2 km; c) Viajar de canoa durante 2 horas; d) Praticar 15 km de ciclismo; e) Nadar 200 metros; f) Correr 1500 metros; g) Rodar 2 km de patins ou roller." },
+        { sec: "IX. ESTILO DE VIDA", text: "1. Completar especialidade nova em Missionárias, Profissionais ou Agrícolas." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "1. Completar a especialidade de Cidadania cristã." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "2. Encenar o Bom Samaritano e auxiliar três pessoas na prática." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "3. Caminhar 10 km, pedalar 15 km, nadar 200m ou correr 1500m com relatório." },
         { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "4. Completar a especialidade de Mapa e bússola." },
         { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "5. Demonstrar habilidade no uso correto de uma machadinha." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "6. Ser capaz de acender uma fogueira em dia de chuva, saber como conseguir lenha seca e manter o fogo aceso." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "7. Completar um dos seguintes itens: a) Pesquisar e identificar 10 variedades de plantas silvestres comestíveis; b) Enviar e receber 35 letras/min pelo código semafórico; c) Enviar e receber 35 letras/min pelo código náutico internacional; d) Apresentar e entender Mateus 24 em Libras; e) Preparar o Salmo 23 em braille." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "8. Completar uma especialidade, não realizada anteriormente, em Atividades recreativas." },
-        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "9. Pesquisar e identificar, através de fotografia, exposição ou ao vivo, um dos seguintes itens: a) 25 folhas de árvores; b) 25 rochas e minerais; c) 25 flores silvestres; d) 25 borboletas e mariposas; e) 25 conchas." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "6. Acender fogueira em dia de chuva e manter o fogo aceso." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "7. Identificar 10 plantas comestíveis, 35 letras/min semafórico/náutico, Mateus 24 em Libras ou Salmo 23 em braille." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "8. Completar especialidade nova em Atividades recreativas." },
+        { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "9. Identificar 25 folhas, rochas, flores, borboletas ou conchas." },
         { sec: "CLASSE AVANÇADA – PIONEIRO DE NOVAS FRONTEIRAS", text: "10. Completar a especialidade de Fogueiras e cozinha ao ar livre." }
       ],
       Excursionista: [
@@ -921,35 +1016,35 @@
         { sec: "I. GERAIS", text: "3. Memorizar e explicar o significado do Objetivo JA." },
         { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e resumi-lo em uma página." },
         { sec: "I. GERAIS", text: "5. Ler o livro O fim do começo." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) Apóstolos: O nome dos 12 apóstolos de Cristo; b) Fruto do Espírito: A relação de adjetivos do caráter do cristão." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) Romanos 8:28; b) Apocalipse 21:1-3; c) II Pedro 1:20-21; d) I João 2:14; e) II Crônicas 20:20; f) Salmo 46." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Estudar e entender a pessoa do Espírito Santo, como Ele se relaciona, e qual o Seu papel no crescimento espiritual de cada ser humano." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudar, com sua Unidade, os eventos finais e a segunda vinda de Cristo." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Através do estudo da Bíblia, descobrir o verdadeiro significado da observância do sábado." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: Mt 24, 25, 26:1-35, 26:36-75, 27:1-31, 27:32-56, 27:57-66, 28, Mc 7, 9, 10, 11, 12, 16, Lc 1:4-25, 1:26-66, 2:21-38, 2:39-52, 7:18-28, 8, 10:1-37, 10:38-42, 11:1-13, 12, 13, 14, 15, 16:1-17, 17, 18, 19, 21, 22, 23, 24, Jo 1, 2, 3, 4, 5, 6:1-21, 6:22-71, 8:1-38, 9, 10, 11:1-46, 12, 13, 14, 15, 17, 18, 19, 20, 21, At 1, 2, 3, 4, 5, 6, 7, 8." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Convidar um amigo para participar de uma atividade social de sua igreja ou da Associação/Missão." },
-        { sec: "III. SERVINDO A OUTROS", text: "2. Participar de um projeto comunitário desde o planejamento, organização até a execução." },
-        { sec: "III. SERVINDO A OUTROS", text: "3. Discutir como os jovens adventistas devem se relacionar com as pessoas nas diferentes situações do dia a dia, tais como: a) Vizinhos; b) Escola; c) Atividades sociais; d) Atividades recreativas." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Através de uma conversa em grupo ou avaliação pessoal, examinar suas atitudes em dois dos seguintes temas: a) Autoestima; b) Relacionamento familiar; c) Finanças pessoais; d) Pressão de grupo." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Preparar uma lista contendo cinco sugestões de atividades recreativas para ajudar pessoas com necessidades específicas e colaborar na organização de uma dessas atividades para essas pessoas." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar os 12 apóstolos e o Fruto do Espírito." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: Romanos 8:28; Apocalipse 21:1-3; II Pedro 1:20-21; I João 2:14; II Crônicas 20:20; Salmo 46." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Estudar a pessoa e obra do Espírito Santo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudar os eventos finais e a segunda vinda de Cristo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Descobrir o significado bíblico da observância do sábado." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: Mateus 24 a Atos 8 selecionados." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Convidar um amigo para atividade social da igreja ou Associação." },
+        { sec: "III. SERVINDO A OUTROS", text: "2. Participar de projeto comunitário do planejamento à execução." },
+        { sec: "III. SERVINDO A OUTROS", text: "3. Discutir relacionamento cristão com vizinhos, escola e lazer." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Avaliar atitudes em Autoestima, Família, Finanças pessoais ou Pressão de grupo." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "2. Organizar atividade recreativa para pessoas com necessidades específicas." },
         { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Completar a especialidade de Temperança." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Preparar um organograma da igreja local e relacionar as funções dos departamentos." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Participar de dois programas envolvendo diferentes departamentos da igreja local." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Preparar organograma da igreja local e funções dos departamentos." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Participar de dois programas de departamentos diferentes da igreja." },
         { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "3. Completar a especialidade de Aventuras com Cristo." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Recapitular a história de Nicodemos e relacioná-la com o ciclo de vida da lagarta ou borboleta, acrescentando um significado espiritual." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar uma especialidade em Estudo da natureza, não realizada anteriormente." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Com um grupo de, no mínimo, quatro pessoas e com a presença de um conselheiro adulto e experiente, andar pelo menos 20 km numa área rural ou deserta, incluindo uma noite ao ar livre ou em barraca. Planejar a expedição em detalhes antes da saída. Durante a caminhada, efetuar anotações sobre o terreno, flora e fauna observados. Depois, usando as anotações, participar de uma discussão em grupo, dirigida por seu conselheiro." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Relacionar Nicodemos com o ciclo da borboleta." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar especialidade nova em Estudo da natureza." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Caminhada de 20 km com pernoite, anotações de fauna/flora e discussão em grupo." },
         { sec: "VIII. ARTE DE ACAMPAR", text: "2. Completar a especialidade de Pioneirias." },
-        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade não realizada anteriormente em uma das seguintes áreas: a) Atividades missionárias e comunitárias; b) Atividades agrícolas e afins; c) Ciência e saúde; d) Habilidades domésticas." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "1. Fazer uma apresentação escrita ou falada sobre o respeito que devemos ter com a Lei de Deus e as autoridades civis, enumerando 10 princípios de comportamento moral." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "2. Acompanhar seu pastor ou ancião numa visita missionária ou estudo bíblico." },
+        { sec: "IX. ESTILO DE VIDA", text: "1. Completar especialidade nova em Missionárias, Agrícolas, Saúde ou Domésticas." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "1. Apresentar 10 princípios de respeito à Lei de Deus e autoridades civis." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "2. Acompanhar pastor ou ancião em visita missionária ou estudo bíblico." },
         { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "3. Completar a especialidade de Testemunho juvenil." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "4. Apresentar cinco atividades na natureza, para serem realizadas no sábado à tarde." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "5. Com sua Unidade, construir um móvel de acampamento e um portal para o Clube." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "6. Através da supervisão de seu líder ou conselheiro, conversar em sua Unidade ou Clube sobre um dos seguintes temas: a) Modéstia cristã; b) Recreação; c) Saúde; d) Observância do sábado." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "7. Demonstrar conhecimento para encontrar alimentos através de plantas silvestres de sua região e saber diferenciá-las de plantas tóxicas/venenosas." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "8. Demonstrar conhecimento quanto aos procedimentos necessários em caso de ferimentos por diferentes animais peçonhentos e não peçonhentos." },
-        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "9. Demonstrar técnicas para percorrer trilhas em diferentes tipos de terrenos, como: desertos, florestas, pântanos e rios." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "4. Apresentar cinco atividades na natureza para sábado à tarde." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "5. Construir móvel de acampamento e portal com sua Unidade." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "6. Conversar sobre Modéstia cristã, Recreação, Saúde ou Observância do sábado." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "7. Diferenciar plantas silvestres comestíveis de plantas tóxicas." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "8. Procedimentos em ferimentos por animais peçonhentos e não peçonhentos." },
+        { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "9. Técnicas para percorrer trilhas em desertos, florestas, pântanos e rios." },
         { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "10. Completar a especialidade de Ordem unida." },
         { sec: "CLASSE AVANÇADA – EXCURSIONISTA NA MATA", text: "11. Completar a especialidade de Vida silvestre." }
       ],
@@ -959,296 +1054,189 @@
         { sec: "I. GERAIS", text: "3. Memorizar e explicar o Voto de Fidelidade à Bíblia." },
         { sec: "I. GERAIS", text: "4. Ler o livro do Curso de Leitura do ano e resumi-lo em uma página." },
         { sec: "I. GERAIS", text: "5. Ler o livro O livro amargo." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar e demonstrar o seu conhecimento: a) 3 Mensagens Angélicas: Reveladas em Apocalipse 14:6-12; b) 7 Igrejas: O nome das igrejas do Apocalipse; c) Pedras preciosas: Os 12 fundamentos da Cidade Santa – A Nova Jerusalém." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar os versos abaixo: a) I Coríntios 13; b) II Crônicas 7:14; c) Apocalipse 22:18-20; d) II Timóteo 4:6-7; e) Romanos 8:38-39; f) Mateus 6:33-34." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Descrever os dons espirituais mencionados nos escritos de Paulo (Coríntios, Efésios, Filipenses) e para quais objetivos a igreja recebe esses dons." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudar a estrutura e serviço do santuário no Antigo Testamento e relacionar com o ministério pessoal de Jesus e a cruz." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Ler e resumir três histórias de pioneiros adventistas. Contar essas histórias na reunião do Clube, no culto JA ou na Escola Sabatina." },
-        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: At 9:1-31, 9:32-43, 10, 11, 12, 13, 14, 16, 17:1-15, 17:16-34, 18, 19:1-22, 19:23-41, 20, 21:17-40, 22:1-16, 23, 24, 25, 26, 27, 28, Rm 12, 13, 14, 1 Co 13, 2 Co 5:11-21, Co 11:16-33, 12:1-10, Gl 5:16-26, 6:1-10, Ef 5:1-21, 6, Fp 4, Cl 3, 1 Ts 4:13-18, 5, 2 Ts 2, 3, 1 Tm 4:6-16, Tm 5:1-16, 6:11-21, 2 Tm 2, 3, Fm, Hb 11, Tg 1, 3, 5:7-20, 1 Pe 1, 5:1-11, 2 Pe 3, 1 Jo 2, 3, 4, 5, Jd 17-25, Ap 1, 2, 3, 7:9-17, 12, 13, 14, 19, 20, 21." },
-        { sec: "III. SERVINDO A OUTROS", text: "1. Ajudar a organizar e participar de uma das seguintes atividades: a) Fazer uma visita de cortesia a uma pessoa doente; b) Adotar uma pessoa ou família em necessidade e ajudá-los; c) Um projeto de sua escolha aprovado por seu líder." },
-        { sec: "III. SERVINDO A OUTROS", text: "2. Discutir com sua Unidade os métodos de evangelismo pessoal e colocar alguns princípios em prática." },
-        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Assistir a uma palestra ou aula e examinar suas atitudes em relação a dois dos seguintes temas: a) A importância da escolha profissional; b) Como se relacionar com os pais; c) A escolha da pessoa certa para namorar; d) O plano de Deus para o sexo." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Fazer uma apresentação, para o seu Clube ou Unidade, sobre os oito remédios naturais dados por Deus." },
-        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Completar uma das seguintes atividades: a) Escrever uma poesia ou artigo sobre saúde para ser divulgado em uma revista, boletim ou jornal da igreja; b) Individualmente ou em grupo, organizar e participar de uma corrida ou atividade similar e apresentar com antecedência um programa de treinamento físico para este evento; c) Ler as páginas 102-125 do livro Temperança, de Ellen White, e apresentar em uma página ou mais, 10 textos selecionados da leitura; d) Completar a especialidade de Nutrição ou liderar um grupo para a especialidade de Cultura física." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Preparar um organograma da estrutura administrativa da Igreja Adventista em sua Divisão." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Participar em um dos itens abaixo: a) Curso para conselheiros; b) Convenção de liderança da Associação/Missão; c) Duas reuniões de diretoria do seu Clube." },
-        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "3. Planejar e ensinar, no mínimo, dois requisitos de uma especialidade para um grupo ou Unidade de Desbravadores." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Ler o capítulo 7 do livro O Desejado de Todas as Nações sobre a infância de Jesus. Apresentar para um grupo, Clube ou Unidade as lições encontradas, demonstrando a importância que o estudo da natureza exerceu na educação e ministério de Jesus." },
-        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar uma das seguintes especialidades: a) Ecologia; b) Conservação ambiental." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Participar com sua Unidade de um acampamento com estrutura de pioneiria, planejar o que deve ser levado e o que vai acontecer neste acampamento." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "1. Memorizar as 3 Mensagens Angélicas, 7 Igrejas do Apocalipse e 12 Pedras da Nova Jerusalém." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "2. Ler e explicar: I Coríntios 13; II Crônicas 7:14; Apocalipse 22:18-20; II Timóteo 4:6-7; Romanos 8:38-39; Mateus 6:33-34." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "3. Descrever os dons espirituais nos escritos de Paulo." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "4. Estudar o santuário do Antigo Testamento e sua relação com Jesus." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "5. Ler, resumir e contar três histórias de pioneiros adventistas." },
+        { sec: "II. DESCOBERTA ESPIRITUAL", text: "6. Leitura bíblica: Atos 9 a Apocalipse 21 selecionados." },
+        { sec: "III. SERVINDO A OUTROS", text: "1. Visita de cortesia a doente, adotar família carente ou projeto aprovado." },
+        { sec: "III. SERVINDO A OUTROS", text: "2. Discutir e praticar métodos de evangelismo pessoal." },
+        { sec: "IV. DESENVOLVENDO AMIZADE", text: "1. Examinar atitudes sobre Escolha profissional, Relacionamento com pais, Namoro ou Plano de Deus para o sexo." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "1. Apresentação sobre os oito remédios naturais." },
+        { sec: "V. SAÚDE E APTIDÃO FÍSICA", text: "2. Artigo de saúde, organizar corrida, ler Temperança ou completar Nutrição." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "1. Organograma da Igreja Adventista em sua Divisão." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "2. Curso de conselheiros, convenção de liderança ou duas reuniões de diretoria." },
+        { sec: "VI. ORGANIZAÇÃO E LIDERANÇA", text: "3. Planejar e ensinar dois requisitos de uma especialidade." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "1. Ler cap. 7 de O Desejado de Todas as Nações e apresentar lições da natureza." },
+        { sec: "VII. ESTUDO DA NATUREZA", text: "2. Completar Ecologia ou Conservação ambiental." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "1. Acampamento com estrutura de pioneiria." },
         { sec: "VIII. ARTE DE ACAMPAR", text: "2. Planejar, preparar e cozinhar três refeições ao ar livre." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Construir e utilizar um móvel de acampamento em tamanho real, com nós e amarras." },
-        { sec: "VIII. ARTE DE ACAMPAR", text: "4. Completar uma especialidade, não realizada anteriormente, que possa ser contada para um dos mestrados abaixo: a) Aquática; b) Esportes; c) Atividades recreativas; d) Vida campestre." },
-        { sec: "IX. ESTILO DE VIDA", text: "1. Completar uma especialidade, não realizada anteriormente, em uma das seguintes áreas: a) Atividades recreativas; b) Ciência e saúde; c) Habilidades domésticas; d) Atividades profissionais." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "3. Construir e utilizar móvel de acampamento em tamanho real." },
+        { sec: "VIII. ARTE DE ACAMPAR", text: "4. Completar especialidade para mestrado em Aquática, Esportes, Recreativas ou Vida campestre." },
+        { sec: "IX. ESTILO DE VIDA", text: "1. Completar especialidade nova em Recreativas, Saúde, Domésticas ou Profissionais." },
         { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "1. Completar a especialidade de Mordomia." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "2. Ler o livro O maior discurso de Cristo e escrever uma página sobre o efeito da leitura em sua vida." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "3. Cumprir um dos seguintes itens: a) Trazer dois amigos para assistir a duas diferentes reuniões da igreja; b) Ajudar a planejar e participar de, no mínimo, quatro domingos em uma série de evangelismo jovem." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "4. Escrever uma página ou apresentar uma palestra sobre como influenciar amigos para Cristo." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "5. Observar durante o período de dois meses o trabalho dos diáconos, apresentando um relatório detalhado de suas atividades, contendo: a) Cuidado da propriedade da igreja; b) Cerimônia de lava-pés; c) Cerimônia de batismo; d) Recolhimento dos dízimos e ofertas." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "6. Completar uma especialidade, não realizada anteriormente, para o mestrado em Vida campestre." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "7. Projetar três tipos diferentes de abrigo, explicar seu uso e utilizar um deles em um acampamento." },
-        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "8. Assistir a um seminário ou apresentar uma palestra sobre dois dos seguintes temas: a) Aborto; b) Bullying; c) Violência; d) Drogas; e) Infecções sexualmente transmissíveis." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "2. Ler O maior discurso de Cristo e escrever uma página." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "3. Trazer dois amigos a reuniões da igreja ou participar de evangelismo jovem." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "4. Escrever página ou palestra sobre como influenciar amigos para Cristo." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "5. Observar o trabalho dos diáconos por dois meses e apresentar relatório." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "6. Completar especialidade nova para o mestrado em Vida campestre." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "7. Projetar três tipos de abrigo e utilizar um em acampamento." },
+        { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "8. Palestra ou seminário sobre Aborto, Bullying, Violência, Drogas ou ISTs." },
         { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "9. Completar a especialidade de Liderança campestre." },
         { sec: "CLASSE AVANÇADA – GUIA DE EXPLORAÇÃO", text: "10. Completar a especialidade de Orçamento familiar." }
       ]
     };
 
     const LISTA_ESPECIALIDADES = [
-      "ADRA", "Artes e Habilidades Manuais", "Artes Manuais", "Atividades Agrícolas", "Atividades Espirituais",
-      "Atividades Missionárias e Comunitárias", "Atividades Missionárias e Comunitárias - Ensinos Biblicos",
-      "Atividades Profissionais", "Atividades Recreativas", "Atividades Recreativas (aventureiros)", "Ciência e Saúde",
+      "ADRA", "Artes e Habilidades Manuais", "Atividades Agrícolas", "Atividades Espirituais",
+      "Atividades Missionárias e Comunitárias", "Atividades Profissionais", "Atividades Recreativas", "Ciência e Saúde",
       "Especialidade de Abelhas e Vespas", "Especialidade de Acampamento Consciente",
       "Especialidade de Acampamento em Baixas Temperaturas", "Especialidade de Acampamento I",
       "Especialidade de Acampamento II", "Especialidade de Acampamento III", "Especialidade de Acampamento IV",
       "Especialidade de Acampamento Seguro", "Especialidade de Acampamento Seguro - avançado",
-      "Especialidade de Acampante", "Especialidade de Acolchoamento", "Especialidade de Administração",
-      "Especialidade de Adoração Cristã", "Especialidade de Aeromodelismo", "Especialidade de Agricultura",
-      "Especialidade de Agricultura Familiar de Subsistência", "Especialidade de Ajudante do Lar",
-      "Especialidade de Alerta Vermelho", "Especialidade de Alfabetização", "Especialidade de Algas",
-      "Especialidade de Alívio da Fome", "Especialidade de Alvenaria", "Especialidade de Amigo Atencioso",
-      "Especialidade de Amigo da Natureza", "Especialidade de Amigo de Jesus", "Especialidade de Amigo dos Animais",
-      "Especialidade de Amigurumi", "Especialidade de Anatomia Humana Básica", "Especialidade de Anfíbios",
-      "Especialidade de Anfíbios - avançado", "Especialidade de Animais Ameaçados de Extinção",
-      "Especialidade de Animais Migratórios", "Especialidade de Animais Nocivos", "Especialidade de Animais Noturnos",
-      "Especialidade de Animais Peçonhentos", "Especialidade de Apicultura", "Especialidade de Apitos",
-      "Especialidade de Apitos - avançado", "Especialidade de Apocalipse", "Especialidade de Aquarismo",
-      "Especialidade de Aranhas", "Especialidade de Araras, Papagaios e Periquitos", "Especialidade de Arbustos",
-      "Especialidade de Arbustos - avançado", "Especialidade de Arco e Flecha", "Especialidade de Arco e Flecha - avançado",
-      "Especialidade de Areia", "Especialidade de Arqueologia Bíblica", "Especialidade de Arte com Barbante",
-      "Especialidade de Arte Culinária", "Especialidade de Arte Culinária - avançado",
-      "Especialidade de Arte da Pregação Cristã", "Especialidade de Arte da Pregação Cristã - avançado",
-      "Especialidade de Arte de Acampar", "Especialidade de Arte de Acampar e Pioneirismo",
-      "Especialidade de Arte de Contar Histórias Cristãs", "Especialidade de Arte de Fazer Esteiras",
-      "Especialidade de Arte de Oleiro", "Especialidade de Arte de Trançar", "Especialidade de Arte de Trançar - avançado",
-      "Especialidade de Arte Digital", "Especialidade de Arte em Fantoches", "Especialidade de Arte em Fantoches - avançado",
-      "Especialidade de Artes", "Especialidade de Artes Manuais", "Especialidade de Artes Mateiras",
-      "Especialidade de Artesanato Caseiro", "Especialidade de Artesanato Indígena", "Especialidade de Artista",
-      "Especialidade de Árvores", "Especialidade de Árvores - avançado", "Especialidade de Árvores (aventureiros)",
-      "Especialidade de Árvores e Arbustos", "Especialidade de Asseio e Cortesia Cristã", "Especialidade de Astronomia",
-      "Especialidade de Astronomia - avançado", "Especialidade de Astrônomo", "Especialidade de Atleta",
-      "Especialidade de Atletismo", "Especialidade de Automodelismo", "Especialidade de Auxiliar de Primeiros Socorros",
-      "Especialidade de Avaliação da Comunidade", "Especialidade de Aventuras com Cristo",
-      "Especialidade de Aventuras com Cristo - avançado", "Especialidade de Aves", "Especialidade de Aves - avançado",
-      "Especialidade de Aves (aventureiros)", "Especialidade de Aves de Estimação", "Especialidade de Aves de Rapina",
-      "Especialidade de Aves Domésticas", "Especialidade de Avicultura", "Especialidade de Bactérias",
-      "Especialidade de Balões de Ar Quente", "Especialidade de Bandeiras Náuticas", "Especialidade de Barbearia",
-      "Especialidade de Barco a Motor", "Especialidade de Basquete", "Especialidade de Batismo",
-      "Especialidade de Bíblia I", "Especialidade de Bíblia II", "Especialidade de Biblioteconomia",
-      "Especialidade de Bioquímica", "Especialidade de Bioquímica - avançado", "Especialidade de Biossegurança",
-      "Especialidade de Biscuit", "Especialidade de Blogs", "Especialidade de Boa Conduta Escolar",
-      "Especialidade de Boliche", "Especialidade de Bolinha de Gude", "Especialidade de Bordado em Ponto Cruz",
-      "Especialidade de Braile", "Especialidade de Briófitas", "Especialidade de Bromélias",
-      "Especialidade de Cabeleireiro", "Especialidade de Cactos", "Especialidade de Cactos - avançado",
-      "Especialidade de Cães", "Especialidade de Cães - Cuidado e Treinamento", "Especialidade de Caiaque",
-      "Especialidade de Camelos", "Especialidade de Campori Seguro", "Especialidade de Canoagem",
-      "Especialidade de Carpintaria", "Especialidade de Carpinteiro", "Especialidade de Carrinho de Rolimã",
-      "Especialidade de Ceia do Senhor", "Especialidade de Cerâmica", "Especialidade de Cerimônias",
-      "Especialidade de Cestaria", "Especialidade de Cesteiro", "Especialidade de Cetáceos",
-      "Especialidade de Ciclismo", "Especialidade de Ciclismo - avançado", "Especialidade de Ciclista",
-      "Especialidade de Cidadania Cristã", "Especialidade de Ciência Planetária", "Especialidade de Cientistas Cristãos",
-      "Especialidade de Cigarras", "Especialidade de Citologia", "Especialidade de Climatologia",
-      "Especialidade de Climatologia - avançado", "Especialidade de Código Morse", "Especialidade de Código Semafórico",
-      "Especialidade de Colecionador", "Especialidade de Colecionador (aventureiros)",
-      "Especialidade de Colocação de Papel de Parede", "Especialidade de Colportagem",
-      "Especialidade de Comida Mateira", "Especialidade de Comidas Típicas", "Especialidade de Compostagem Doméstica",
-      "Especialidade de Computação I - básico", "Especialidade de Computação II - médio",
-      "Especialidade de Computação III - regular", "Especialidade de Computação IV - avançado",
-      "Especialidade de Computação V - especialista", "Especialidade de Computadores", "Especialidade de Comunicações",
-      "Especialidade de Conduta Cristã", "Especialidade de Conferência Bíblica",
-      "Especialidade de Congelamento de Alimentos", "Especialidade de Conserto de Sapatos",
-      "Especialidade de Conservação Ambiental", "Especialidade de Construção de Canoas",
-      "Especialidade de Construção Nativa", "Especialidade de Construções Rústicas de Grande Porte",
-      "Especialidade de Contabilidade", "Especialidade de Contabilidade II", "Especialidade de Coração e Circulação",
-      "Especialidade de Corrida de Carrinhos de Madeira", "Especialidade de Corrida de Carrinhos de Madeira - avançado",
-      "Especialidade de Corte e Costura", "Especialidade de Corte e Costura - avançado", "Especialidade de Cortesia",
-      "Especialidade de Costura Básica", "Especialidade de Cozinha com Forno Holandês",
-      "Especialidade de Cozinha Segura", "Especialidade de Crescimento em Cristo", "Especialidade de Criação de Animais",
-      "Especialidade de Criação de Cabras", "Especialidade de Criação de Cavalos",
-      "Especialidade de Criação de Gado Leiteiro", "Especialidade de Criação de Ovelhas",
-      "Especialidade de Criação de Pombos", "Especialidade de Criação do Mundo", "Especialidade de Criacionismo",
-      "Especialidade de Criacionismo - avançado", "Especialidade de Crítico de Mídia",
-      "Especialidade de Crítico de Mídia (aventureiros)", "Especialidade de Crochê", "Especialidade de Crochê - avançado",
-      "Especialidade de Crustáceos", "Especialidade de Cubo Mágico", "Especialidade de Cuidado de Bebês",
-      "Especialidade de Cuidados da Casa", "Especialidade de Cuidados e Manutenção de Violões",
-      "Especialidade de Cultura Física", "Especialidade de Cultura Física (aventureiros)",
-      "Especialidade de Cultura Indígena", "Especialidade de Cultura Indígena - avançado",
-      "Especialidade de Cultura Sul Americana", "Especialidade de Datilografia", "Especialidade de Decoração de Bolos",
+      "Especialidade de Administração", "Especialidade de Adoração Cristã", "Especialidade de Aeromodelismo",
+      "Especialidade de Agricultura", "Especialidade de Alerta Vermelho", "Especialidade de Alfabetização",
+      "Especialidade de Alívio da Fome", "Especialidade de Alvenaria", "Especialidade de Amigurumi",
+      "Especialidade de Anatomia Humana Básica", "Especialidade de Anfíbios", "Especialidade de Animais Ameaçados de Extinção",
+      "Especialidade de Animais Noturnos", "Especialidade de Animais Peçonhentos", "Especialidade de Apicultura",
+      "Especialidade de Apocalipse", "Especialidade de Aquarismo", "Especialidade de Aranhas",
+      "Especialidade de Araras, Papagaios e Periquitos", "Especialidade de Arbustos", "Especialidade de Arco e Flecha",
+      "Especialidade de Arqueologia Bíblica", "Especialidade de Arte Culinária", "Especialidade de Arte Culinária - avançado",
+      "Especialidade de Arte da Pregação Cristã", "Especialidade de Arte de Acampar",
+      "Especialidade de Arte de Contar Histórias Cristãs", "Especialidade de Arte de Oleiro",
+      "Especialidade de Arte de Trançar", "Especialidade de Arte Digital", "Especialidade de Arte em Fantoches",
+      "Especialidade de Artes Manuais", "Especialidade de Artes Mateiras", "Especialidade de Árvores",
+      "Especialidade de Asseio e Cortesia Cristã", "Especialidade de Astronomia", "Especialidade de Atletismo",
+      "Especialidade de Aventuras com Cristo", "Especialidade de Aves", "Especialidade de Aves de Estimação",
+      "Especialidade de Aves de Rapina", "Especialidade de Aves Domésticas", "Especialidade de Bactérias",
+      "Especialidade de Bandeiras Náuticas", "Especialidade de Barbearia", "Especialidade de Basquete",
+      "Especialidade de Batismo", "Especialidade de Bíblia I", "Especialidade de Bíblia II",
+      "Especialidade de Bioquímica", "Especialidade de Biossegurança", "Especialidade de Biscuit",
+      "Especialidade de Bordado em Ponto Cruz", "Especialidade de Braile", "Especialidade de Cabeleireiro",
+      "Especialidade de Cactos", "Especialidade de Cães", "Especialidade de Cães - Cuidado e Treinamento",
+      "Especialidade de Caiaque", "Especialidade de Campori Seguro", "Especialidade de Canoagem",
+      "Especialidade de Carpintaria", "Especialidade de Carrinho de Rolimã", "Especialidade de Ceia do Senhor",
+      "Especialidade de Cerâmica", "Especialidade de Cestaria", "Especialidade de Cetáceos",
+      "Especialidade de Ciclismo", "Especialidade de Cidadania Cristã", "Especialidade de Citologia",
+      "Especialidade de Climatologia", "Especialidade de Código Morse", "Especialidade de Código Semafórico",
+      "Especialidade de Colecionador", "Especialidade de Colportagem", "Especialidade de Comida Mateira",
+      "Especialidade de Comidas Típicas", "Especialidade de Computação I - básico",
+      "Especialidade de Computação II - médio", "Especialidade de Computação III - regular",
+      "Especialidade de Computação IV - avançado", "Especialidade de Computação V - especialista",
+      "Especialidade de Comunicações", "Especialidade de Conduta Cristã", "Especialidade de Conservação Ambiental",
+      "Especialidade de Construções Rústicas de Grande Porte", "Especialidade de Contabilidade",
+      "Especialidade de Coração e Circulação", "Especialidade de Corte e Costura", "Especialidade de Costura Básica",
+      "Especialidade de Criacionismo", "Especialidade de Crochê", "Especialidade de Crustáceos",
+      "Especialidade de Cubo Mágico", "Especialidade de Cuidado de Bebês", "Especialidade de Cuidados da Casa",
+      "Especialidade de Cultura Física", "Especialidade de Cultura Indígena", "Especialidade de Decoração de Bolos",
       "Especialidade de Decoupage", "Especialidade de Desenho e Pintura", "Especialidade de Desenho vetorial",
       "Especialidade de Desenvolvimento Comunitário", "Especialidade de Desenvolvimento de Software",
-      "Especialidade de Desfile com Carros Alegóricos", "Especialidade de Desfile com Carros Alegóricos - avançado",
-      "Especialidade de Desidratação de Alimentos", "Especialidade de Deus Espírito Santo",
-      "Especialidade de Deus Filho", "Especialidade de Deus Pai", "Especialidade de Digestão",
-      "Especialidade de Dinossauros", "Especialidade de Doenças Contagiosas", "Especialidade de Dom de Profecia",
-      "Especialidade de Dons e Ministérios Espirituais", "Especialidade de Dramatização Cristã",
-      "Especialidade de E.V.A.", "Especialidade de Ecologia", "Especialidade de Ecologia - avançado",
-      "Especialidade de Ecologia (aventureiros)", "Especialidade de Educação Inclusiva", "Especialidade de Eletricidade",
-      "Especialidade de Eletrônica", "Especialidade de Embalagem", "Especialidade de Encadernação",
-      "Especialidade de Energias Renováveis", "Especialidade de Enfermagem Básica", "Especialidade de Entalhe em Madeira",
-      "Especialidade de Equinodermos", "Especialidade de Equitação", "Especialidade de Equitação - avançado",
-      "Especialidade de Ervas", "Especialidade de Escalada", "Especialidade de Escalada - avançado",
-      "Especialidade de Escalada em Árvores", "Especialidade de Escatologia", "Especialidade de Escrituras Sagradas",
-      "Especialidade de Escultura", "Especialidade de Esmaltado em Cobre", "Especialidade de Esmaltado em Cobre - avançado",
-      "Especialidade de Espaçomodelismo", "Especialidade de Espaçomodelismo - avançado",
-      "Especialidade de Espírito de Profecia", "Especialidade de Esportes Adaptados",
-      "Especialidade de Esqui Aquático", "Especialidade de Esqui Aquático - avançado",
-      "Especialidade de Esqui Cross Country", "Especialidade de Esqui Downhill", "Especialidade de Estofamento",
-      "Especialidade de Estuário", "Especialidade de Estudo das Flores", "Especialidade de Estudo de Línguas",
-      "Especialidade de Estudo de Línguas - Avançado", "Especialidade de Etnologia Missionária",
-      "Especialidade de Eucaliptos", "Especialidade de Evangelismo", "Especialidade de Evangelismo Pessoal",
-      "Especialidade de Evangelismo Web", "Especialidade de Evangelismo Web - avançado",
-      "Especialidade de Evolução em Ordem Unida", "Especialidade de Excelência na Leitura",
-      "Especialidade de Excursionismo Pedestre", "Especialidade de Excursionismo Pedestre - avançado",
-      "Especialidade de Excursionismo Pedestre (aventureiros)", "Especialidade de Excursionismo Pedestre com Mochila",
-      "Especialidade de Excursionismo Pedestre com Mochila - avançado",
-      "Especialidade de Excursionismo Pedestre na Neve", "Especialidade de Excursionismo Pedestre na Neve - avançado",
-      "Especialidade de Experiência da Salvação", "Especialidade de Experimentos Científicos",
-      "Especialidade de Exploração de Cavernas", "Especialidade de Exploração de Cavernas - avançado",
-      "Especialidade de Fabricação de Velas", "Especialidade de Fanfarra", "Especialidade de Faróis",
-      "Especialidade de Faróis - avançado", "Especialidade de Fauna Marinha", "Especialidade de Felinos",
-      "Especialidade de Felinos - avançado", "Especialidade de Ferreomodelismo", "Especialidade de Filatelia",
-      "Especialidade de Filatelia - avançado", "Especialidade de Física", "Especialidade de Fisiologia Vegetal",
-      "Especialidade de Flores", "Especialidade de Flores - avançado", "Especialidade de Flores (aventureiros)",
-      "Especialidade de Floricultura", "Especialidade de Fogueiras e Cozinha ao Ar Livre", "Especialidade de Formigas",
-      "Especialidade de Fósseis", "Especialidade de Fotografia", "Especialidade de Fotografia Digital",
-      "Especialidade de Fungos", "Especialidade de Futebol", "Especialidade de Futebol de Botão",
-      "Especialidade de Futsal", "Especialidade de Fuxico", "Especialidade de Genealogia",
-      "Especialidade de Geocaching", "Especialidade de Geocaching - avançado", "Especialidade de Geologia",
-      "Especialidade de Geologia - avançado", "Especialidade de Geólogo", "Especialidade de Ginasta",
-      "Especialidade de Ginástica Acrobática", "Especialidade de Ginástica Acrobática - avançado",
-      "Especialidade de Gramíneas", "Especialidade de Grande Conflito", "Especialidade de Gravuras em Vidro",
-      "Especialidade de Guia", "Especialidade de Habilidades em Matemática I",
-      "Especialidade de Habilidades em Matemática II", "Especialidade de Habilidades em Matemática III",
-      "Especialidade de Habilidades em Matemática IV", "Especialidade de Handebol", "Especialidade de Herança Cultural",
-      "Especialidade de Hereditariedade", "Especialidade de Hidráulica", "Especialidade de Higiene",
-      "Especialidade de Higiene Oral", "Especialidade de Higiene Oral - avançado", "Especialidade de História em Quadrinhos",
-      "Especialidade de Historiador Eclesiástico", "Especialidade de Igreja", "Especialidade de Informática",
-      "Especialidade de Informática Programável", "Especialidade de Insetos", "Especialidade de Insetos - avançado",
-      "Especialidade de Insetos (aventureiros)", "Especialidade de Inteligência Emocional", "Especialidade de Intercessor",
-      "Especialidade de Internet", "Especialidade de Internet - avançado", "Especialidade de Interpretação Bíblica",
-      "Especialidade de Intérprete de Língua de Sinais", "Especialidade de Investigador Bíblico I",
-      "Especialidade de Jardinagem e Horticultura", "Especialidade de Jardineiro", "Especialidade de Jornalismo",
-      "Especialidade de Laminação", "Especialidade de Lapidação", "Especialidade de Laticínios",
-      "Especialidade de Lazer com Costura", "Especialidade de Lazer com Pipas", "Especialidade de Lei de Deus",
-      "Especialidade de Letreiros e Cartazes", "Especialidade de Letterboxing", "Especialidade de Letterboxing - avançado",
-      "Especialidade de Lettering", "Especialidade de Liderança Campestre",
-      "Especialidade de Liderança Campestre - avançado", "Especialidade de Liderança Juvenil",
-      "Especialidade de Liderança na Selva", "Especialidade de Liderança na Selva - avançado",
-      "Especialidade de Língua de Sinais", "Especialidade de Língua de sinais - avançado",
-      "Especialidade de Língua de Sinais (aventureiros)", "Especialidade de Liquens",
-      "Especialidade de Lives - Transmissão de Cultos Online", "Especialidade de Livro de Daniel",
-      "Especialidade de Logística", "Especialidade de Macramê", "Especialidade de Magistério",
-      "Especialidade de Mamíferos", "Especialidade de Mamíferos - avançado", "Especialidade de Mamíferos Marinhos",
-      "Especialidade de Manutenção de Bicicletas", "Especialidade de Mapa e Bússola", "Especialidade de Marcação Bíblica",
-      "Especialidade de Marcação Bíblica - avançado", "Especialidade de Marcenaria",
-      "Especialidade de Mariposas e Borboletas", "Especialidade de Marketing", "Especialidade de Marketing - avançado",
-      "Especialidade de Marsupiais", "Especialidade de Matrimônio e Família", "Especialidade de Mecânica Automotiva",
-      "Especialidade de Mecânica Automotiva - avançado", "Especialidade de Mecânica de Pequenos Motores",
-      "Especialidade de Mensageira de Deus", "Especialidade de Mergulho Autônomo",
-      "Especialidade de Mergulho Autônomo - avançado", "Especialidade de Mergulho Livre", "Especialidade de Mestre Cuca",
-      "Especialidade de Metodologia de Estudo", "Especialidade de Microscopia", "Especialidade de Milênio e Fim do Pecado",
+      "Especialidade de Deus Espírito Santo", "Especialidade de Deus Filho", "Especialidade de Deus Pai",
+      "Especialidade de Digestão", "Especialidade de Dinossauros", "Especialidade de Doenças Contagiosas",
+      "Especialidade de Dom de Profecia", "Especialidade de Dons e Ministérios Espirituais",
+      "Especialidade de Dramatização Cristã", "Especialidade de E.V.A.", "Especialidade de Ecologia",
+      "Especialidade de Ecologia - avançado", "Especialidade de Educação Inclusiva", "Especialidade de Eletricidade",
+      "Especialidade de Eletrônica", "Especialidade de Encadernação", "Especialidade de Energias Renováveis",
+      "Especialidade de Enfermagem Básica", "Especialidade de Entalhe em Madeira", "Especialidade de Equitação",
+      "Especialidade de Ervas", "Especialidade de Escalada", "Especialidade de Escatologia",
+      "Especialidade de Escrituras Sagradas", "Especialidade de Escultura", "Especialidade de Espírito de Profecia",
+      "Especialidade de Estudo de Línguas", "Especialidade de Evangelismo", "Especialidade de Evangelismo Pessoal",
+      "Especialidade de Evangelismo Web", "Especialidade de Evolução em Ordem Unida",
+      "Especialidade de Excelência na Leitura", "Especialidade de Excursionismo Pedestre",
+      "Especialidade de Excursionismo Pedestre com Mochila", "Especialidade de Experiência da Salvação",
+      "Especialidade de Experimentos Científicos", "Especialidade de Exploração de Cavernas",
+      "Especialidade de Fanfarra", "Especialidade de Felinos", "Especialidade de Filatelia",
+      "Especialidade de Física", "Especialidade de Flores", "Especialidade de Floricultura",
+      "Especialidade de Fogueiras e Cozinha ao Ar Livre", "Especialidade de Formigas", "Especialidade de Fósseis",
+      "Especialidade de Fotografia", "Especialidade de Fotografia Digital", "Especialidade de Fungos",
+      "Especialidade de Futebol", "Especialidade de Futsal", "Especialidade de Genealogia",
+      "Especialidade de Geocaching", "Especialidade de Geologia", "Especialidade de Ginástica Acrobática",
+      "Especialidade de Grande Conflito", "Especialidade de Habilidades em Matemática I",
+      "Especialidade de Habilidades em Matemática II", "Especialidade de Handebol", "Especialidade de Herança Cultural",
+      "Especialidade de Hidráulica", "Especialidade de Higiene", "Especialidade de Higiene Oral",
+      "Especialidade de História em Quadrinhos", "Especialidade de Historiador Eclesiástico", "Especialidade de Igreja",
+      "Especialidade de Informática", "Especialidade de Informática Programável", "Especialidade de Insetos",
+      "Especialidade de Inteligência Emocional", "Especialidade de Internet", "Especialidade de Interpretação Bíblica",
+      "Especialidade de Jardinagem e Horticultura", "Especialidade de Jornalismo", "Especialidade de Lazer com Pipas",
+      "Especialidade de Lei de Deus", "Especialidade de Letreiros e Cartazes", "Especialidade de Lettering",
+      "Especialidade de Liderança Campestre", "Especialidade de Liderança Campestre - avançado",
+      "Especialidade de Liderança Juvenil", "Especialidade de Liderança na Selva",
+      "Especialidade de Língua de Sinais", "Especialidade de Lives - Transmissão de Cultos Online",
+      "Especialidade de Livro de Daniel", "Especialidade de Logística", "Especialidade de Macramê",
+      "Especialidade de Magistério", "Especialidade de Mamíferos", "Especialidade de Manutenção de Bicicletas",
+      "Especialidade de Mapa e Bússola", "Especialidade de Marcação Bíblica", "Especialidade de Marcenaria",
+      "Especialidade de Mariposas e Borboletas", "Especialidade de Marketing", "Especialidade de Matrimônio e Família",
+      "Especialidade de Mecânica Automotiva", "Especialidade de Mecânica de Pequenos Motores",
+      "Especialidade de Mergulho Autônomo", "Especialidade de Mergulho Livre", "Especialidade de Metodologia de Estudo",
+      "Especialidade de Microscopia", "Especialidade de Milênio e Fim do Pecado",
       "Especialidade de Mimetismo e Camuflagem", "Especialidade de Ministério de Cristo no Santuário Celestial",
-      "Especialidade de Modelagem e Fabricação de Sabão", "Especialidade de Modelagem e Fabricação de Sabão - avançado",
-      "Especialidade de Modelagem em Gesso", "Especialidade de Modelagem Têxtil", "Especialidade de Moluscos",
-      "Especialidade de Moluscos - avançado", "Especialidade de Monociclo",
-      "Especialidade de Montagem e Manutenção de Computadores", "Especialidade de Morcegos",
-      "Especialidade de Morcegos - avançado", "Especialidade de Mordomia", "Especialidade de Morte e Ressurreição",
-      "Especialidade de Mountain Biking", "Especialidade de Música - avançado", "Especialidade de Música - básico",
-      "Especialidade de Música - intermediário", "Especialidade de Musicista", "Especialidade de Natação - avançado",
-      "Especialidade de Natação I", "Especialidade de Natação II", "Especialidade de Natação Intermediário I",
-      "Especialidade de Natação Intermediário II", "Especialidade de Natação Principiante I",
-      "Especialidade de Natação Principiante II", "Especialidade de Natureza da Humanidade",
-      "Especialidade de Nautimodelismo", "Especialidade de Navegação", "Especialidade de Noções de Direito",
-      "Especialidade de Noções de Economia", "Especialidade de Nós e Amarras", "Especialidade de Nós e Amarras - avançado",
-      "Especialidade de Nova Terra", "Especialidade de Numismática", "Especialidade de Numismática - avançado",
-      "Especialidade de Nutrição", "Especialidade de Nutrição - avançado", "Especialidade de Observador",
-      "Especialidade de Odonata", "Especialidade de Ofício de Alfaiate",
-      "Especialidade de Operação e Manutenção de Impressoras", "Especialidade de Orçamento Familiar",
-      "Especialidade de Ordem Unida", "Especialidade de Ordem Unida - avançado", "Especialidade de Ordem Unida - instrutor",
-      "Especialidade de Orientação com GPS", "Especialidade de Origami", "Especialidade de Origami - avançado",
-      "Especialidade de Ornamentação", "Especialidade de Ornamentação com Flores", "Especialidade de Orquídeas",
-      "Especialidade de Orquídeas - avançado", "Especialidade de Ossos Músculos e Articulações", "Especialidade de Ótica",
-      "Especialidade de Pacificador", "Especialidade de Pacificador - avançado", "Especialidade de Paisagismo",
-      "Especialidade de Palmeiras", "Especialidade de Panificação", "Especialidade de Papel Machê",
-      "Especialidade de Papercraft", "Especialidade de Parábolas de Jesus", "Especialidade de Patchwork",
-      "Especialidade de Patinação", "Especialidade de Patins", "Especialidade de Patrimônio Histórico",
-      "Especialidade de Patriotismo", "Especialidade de Pecuária", "Especialidade de Pedreiro",
-      "Especialidade de Peixes", "Especialidade de Peixes Ornamentais", "Especialidade de Pequenos Mamíferos de Estimação",
-      "Especialidade de Pescaria", "Especialidade de Pião", "Especialidade de Pintura da Casa e Papel de Parede",
-      "Especialidade de Pintura de Paredes Exteriores", "Especialidade de Pintura de Paredes Interiores",
+      "Especialidade de Modelagem e Fabricação de Sabão", "Especialidade de Modelagem em Gesso",
+      "Especialidade de Moluscos", "Especialidade de Montagem e Manutenção de Computadores",
+      "Especialidade de Morcegos", "Especialidade de Mordomia", "Especialidade de Morte e Ressurreição",
+      "Especialidade de Mountain Biking", "Especialidade de Música - básico", "Especialidade de Música - intermediário",
+      "Especialidade de Música - avançado", "Especialidade de Natação Principiante I",
+      "Especialidade de Natação Principiante II", "Especialidade de Natação Intermediário I",
+      "Especialidade de Natação Intermediário II", "Especialidade de Natação - avançado",
+      "Especialidade de Navegação", "Especialidade de Noções de Direito", "Especialidade de Noções de Economia",
+      "Especialidade de Nós e Amarras", "Especialidade de Nós e Amarras - avançado", "Especialidade de Nova Terra",
+      "Especialidade de Numismática", "Especialidade de Nutrição", "Especialidade de Nutrição - avançado",
+      "Especialidade de Orçamento Familiar", "Especialidade de Ordem Unida", "Especialidade de Ordem Unida - avançado",
+      "Especialidade de Ordem Unida - instrutor", "Especialidade de Orientação com GPS", "Especialidade de Origami",
+      "Especialidade de Ornamentação", "Especialidade de Orquídeas", "Especialidade de Ossos Músculos e Articulações",
+      "Especialidade de Ótica", "Especialidade de Pacificador", "Especialidade de Paisagismo",
+      "Especialidade de Panificação", "Especialidade de Papel Machê", "Especialidade de Papercraft",
+      "Especialidade de Parábolas de Jesus", "Especialidade de Patchwork", "Especialidade de Patinação",
+      "Especialidade de Patrimônio Histórico", "Especialidade de Patriotismo", "Especialidade de Pecuária",
+      "Especialidade de Peixes", "Especialidade de Peixes Ornamentais", "Especialidade de Pescaria",
       "Especialidade de Pintura em Tecido", "Especialidade de Pintura em Vidro", "Especialidade de Pioneirias",
       "Especialidade de Pioneirias - avançado", "Especialidade de Pioneirismo", "Especialidade de Pioneiros Adventistas",
-      "Especialidade de Pioneiros da Igreja I", "Especialidade de Pioneiros da Igreja II", "Especialidade de Pipas",
       "Especialidade de Pirografia", "Especialidade de Plantas Carnívoras", "Especialidade de Plantas Caseiras",
       "Especialidade de Plantas Medicinais", "Especialidade de Plantas Silvestres Comestíveis",
-      "Especialidade de Plástico Canvas", "Especialidade de Plastimodelismo", "Especialidade de Pomicultura",
-      "Especialidade de Pomicultura II - Frutas Pequenas", "Especialidade de Poríferos e Cnidários",
-      "Especialidade de Pregador Evangelista", "Especialidade de Pregador Evangelista - avançado",
+      "Especialidade de Plastimodelismo", "Especialidade de Pomicultura", "Especialidade de Pregador Evangelista",
       "Especialidade de Preservação de Recursos Hídricos", "Especialidade de Prevenção de Doenças Tropicais",
-      "Especialidade de Primatas", "Especialidade de Primeiros Socorros - avançado",
-      "Especialidade de Primeiros Socorros - básico", "Especialidade de Primeiros Socorros - intermediário",
+      "Especialidade de Primatas", "Especialidade de Primeiros Socorros - básico",
+      "Especialidade de Primeiros Socorros - intermediário", "Especialidade de Primeiros Socorros - avançado",
       "Especialidade de Produção de Pizza", "Especialidade de Produção de Vídeo", "Especialidade de Promessas Bíblicas",
       "Especialidade de Protozoários", "Especialidade de Quedas d'água", "Especialidade de Quelônios",
-      "Especialidade de Quilling", "Especialidade de Quilling - avançado", "Especialidade de Química",
-      "Especialidade de Radioamadorismo", "Especialidade de Radioamadorismo - avançado",
-      "Especialidade de Radioeletrônica", "Especialidade de Rafting", "Especialidade de Rapel",
-      "Especialidade de Rapel - avançado", "Especialidade de Rapel - instrutor", "Especialidade de Rastreio de Animais",
-      "Especialidade de Rastreio de Animais - avançado", "Especialidade de Reanimação Cardiopulmonar",
-      "Especialidade de Reassentamento de Refugiados", "Especialidade de Rebanhos Domésticos",
-      "Especialidade de Reciclagem e Sustentabilidade", "Especialidade de Reciclagem e Sustentabilidade - avançado",
-      "Especialidade de Relacionamentos Saudáveis", "Especialidade de Remanescente e sua Missão",
-      "Especialidade de Remédios da Natureza", "Especialidade de Remo", "Especialidade de Repórter",
-      "Especialidade de Répteis", "Especialidade de Répteis - avançado", "Especialidade de Resgate Básico",
+      "Especialidade de Quilling", "Especialidade de Química", "Especialidade de Radioamadorismo",
+      "Especialidade de Rafting", "Especialidade de Rapel", "Especialidade de Rapel - avançado",
+      "Especialidade de Rastreio de Animais", "Especialidade de Reanimação Cardiopulmonar",
+      "Especialidade de Reciclagem e Sustentabilidade", "Especialidade de Relacionamentos Saudáveis",
+      "Especialidade de Remanescente e sua Missão", "Especialidade de Remédios da Natureza", "Especialidade de Remo",
+      "Especialidade de Repórter", "Especialidade de Répteis", "Especialidade de Resgate Básico",
       "Especialidade de Resolução de Conflitos", "Especialidade de Resposta a Emergências e Desastres",
-      "Especialidade de Resposta a Emergências e Desastres - avançado",
-      "Especialidade de Restauro e Conservação Documental", "Especialidade de Reuniões em Chalés",
-      "Especialidade de Rochas e minerais", "Especialidade de Rochas e Minerais - avançado", "Especialidade de Sábado",
-      "Especialidade de Sábio Mordomo", "Especialidade de Saltos Ornamentais",
-      "Especialidade de Saltos Ornamentais - avançado", "Especialidade de Salvamento de Afogados",
-      "Especialidade de Salvamento de Afogados - avançado", "Especialidade de Samambaias",
-      "Especialidade de Sangue e Defesas do Corpo", "Especialidade de Santuário", "Especialidade de Sapataria",
-      "Especialidade de Saúde", "Especialidade de Saúde e Cultura", "Especialidade de Saúde e Cura",
-      "Especialidade de Saúde Mental", "Especialidade de Scrapbooking", "Especialidade de Scrapbooking - avançado",
+      "Especialidade de Rochas e minerais", "Especialidade de Sábado", "Especialidade de Salvamento de Afogados",
+      "Especialidade de Samambaias", "Especialidade de Sangue e Defesas do Corpo", "Especialidade de Santuário",
+      "Especialidade de Saúde", "Especialidade de Saúde Mental", "Especialidade de Scrapbooking",
       "Especialidade de Secretariado", "Especialidade de Segunda Vinda de Cristo", "Especialidade de Segurança",
       "Especialidade de Segurança Básica na Água", "Especialidade de Segurança Contra Incêndios",
       "Especialidade de Segurança nas Estradas", "Especialidade de Segurança Nas Redes Sociais",
-      "Especialidade de Sementes", "Especialidade de Sementes - avançado", "Especialidade de Serigrafia",
-      "Especialidade de Serigrafia - avançado", "Especialidade de Serviço Comunitário",
-      "Especialidade de Serviço Rádio do Cidadão", "Especialidade de Sexualidade Humana",
-      "Especialidade de Silvicultura", "Especialidade de Sistema Nervoso", "Especialidade de Sistema Respiratório",
-      "Especialidade de Skate", "Especialidade de Slackline", "Especialidade de Softbol", "Especialidade de Soldagem",
-      "Especialidade de Solos", "Especialidade de Sonoplastia", "Especialidade de Sonoplastia - avançado",
-      "Especialidade de Taquigrafia", "Especialidade de Tecelagem", "Especialidade de Técnicas de Fazer Conserva",
-      "Especialidade de Técnicas de Lavanderia", "Especialidade de Telecartofilia",
-      "Especialidade de Telecartofilia - avançado", "Especialidade de Telhados", "Especialidade de Temperança",
-      "Especialidade de Temperança (aventureiros)", "Especialidade de Tênis de Mesa",
-      "Especialidade de Testemunho Juvenil", "Especialidade de Tie-dye", "Especialidade de Tipografia",
-      "Especialidade de Torno Mecânico", "Especialidade de Trabalhos com Agulha",
-      "Especialidade de Trabalhos em Acrílico", "Especialidade de Trabalhos em Cera",
-      "Especialidade de Trabalhos em Couro", "Especialidade de Trabalhos em Couro - avançado",
+      "Especialidade de Sementes", "Especialidade de Serigrafia", "Especialidade de Serviço Comunitário",
+      "Especialidade de Sexualidade Humana", "Especialidade de Silvicultura", "Especialidade de Sistema Nervoso",
+      "Especialidade de Sistema Respiratório", "Especialidade de Skate", "Especialidade de Slackline",
+      "Especialidade de Softbol", "Especialidade de Soldagem", "Especialidade de Solos",
+      "Especialidade de Sonoplastia", "Especialidade de Tecelagem", "Especialidade de Temperança",
+      "Especialidade de Tênis de Mesa", "Especialidade de Testemunho Juvenil", "Especialidade de Tie-dye",
+      "Especialidade de Tipografia", "Especialidade de Trabalhos com Agulha", "Especialidade de Trabalhos em Couro",
       "Especialidade de Trabalhos em Feltro", "Especialidade de Trabalhos em Madeira",
-      "Especialidade de Trabalhos em Metal", "Especialidade de Trabalhos em Vidro",
-      "Especialidade de Trânsito Seguro", "Especialidade de Triathlon", "Especialidade de Triathlon - avançado",
-      "Especialidade de Tricô", "Especialidade de Tricô - avançado", "Especialidade de Trilha de Sinais",
+      "Especialidade de Trabalhos em Metal", "Especialidade de Trabalhos em Vidro", "Especialidade de Trânsito Seguro",
+      "Especialidade de Triathlon", "Especialidade de Tricô", "Especialidade de Trilha de Sinais",
       "Especialidade de Trindade", "Especialidade de Troca de Pins", "Especialidade de Tubarões",
       "Especialidade de Unidade no Corpo de Cristo", "Especialidade de Vacinas", "Especialidade de Vela",
-      "Especialidade de Velejar e Navegação", "Especialidade de Vendas", "Especialidade de Vermes",
-      "Especialidade de Vermes - avançado", "Especialidade de Viagem e Turismo",
-      "Especialidade de Viagem e Turismo - avançado", "Especialidade de Vida Familiar",
-      "Especialidade de Vida Silvestre", "Especialidade de Vida, Morte e Ressurreição de Cristo",
-      "Especialidade de Violão", "Especialidade de Violão - avançado", "Especialidade de Vírus",
-      "Especialidade de Vôlei", "Especialidade de Volta de Jesus", "Especialidade de Vulcões",
-      "Especialidade de Wakeboard", "Especialidade de Waveboarding", "Especialidade de Web designer",
-      "Especialidade de Web designer - avançado", "Especialidade de Windsurf", "Especialidade de Xilogravura",
-      "Especialidade de Zoonoses", "Especialidades Extintas", "Estudos da Natureza",
-      "Estudos da Natureza (aventureiros)", "Filosofia das Especialidades", "Habilidades Domésticas",
-      "Habilidades Domésticas (aventureiros)", "História das Especialidades", "Mestrado em ADRA",
-      "Mestrado em Aquática", "Mestrado em Artes e Habilidades Manuais", "Mestrado em Atividades Agrícolas",
-      "Mestrado em Atividades Profissionais", "Mestrado em Atividades Recreativas", "Mestrado em Botânica",
-      "Mestrado em Ciência e Tecnologia", "Mestrado em Conservação", "Mestrado em Ecologia",
-      "Mestrado em Ensinos Bíblicos", "Mestrado em Esportes", "Mestrado em Estruturação",
-      "Mestrado em Habilidades Domésticas", "Mestrado em Natureza", "Mestrado em Saúde",
-      "Mestrado em Testificação", "Mestrado em Vida Campestre", "Mestrado em Vida no Deserto",
-      "Mestrado em Zoologia"
+      "Especialidade de Vendas", "Especialidade de Vermes", "Especialidade de Viagem e Turismo",
+      "Especialidade de Vida Familiar", "Especialidade de Vida Silvestre",
+      "Especialidade de Vida, Morte e Ressurreição de Cristo", "Especialidade de Violão",
+      "Especialidade de Violão - avançado", "Especialidade de Vírus", "Especialidade de Vôlei",
+      "Especialidade de Volta de Jesus", "Especialidade de Vulcões", "Especialidade de Web designer",
+      "Especialidade de Xilogravura", "Especialidade de Zoonoses",
+      "Mestrado em ADRA", "Mestrado em Aquática", "Mestrado em Artes e Habilidades Manuais",
+      "Mestrado em Atividades Agrícolas", "Mestrado em Atividades Profissionais", "Mestrado em Atividades Recreativas",
+      "Mestrado em Botânica", "Mestrado em Ciência e Tecnologia", "Mestrado em Conservação",
+      "Mestrado em Ecologia", "Mestrado em Ensinos Bíblicos", "Mestrado em Esportes",
+      "Mestrado em Estruturação", "Mestrado em Habilidades Domésticas", "Mestrado em Natureza",
+      "Mestrado em Saúde", "Mestrado em Testificação", "Mestrado em Vida Campestre",
+      "Mestrado em Vida no Deserto", "Mestrado em Zoologia"
     ];
 
     window.filtrarEspecialidades = () => {
@@ -1303,6 +1291,16 @@
       return `${dia}/${mes}/${ano}`;
     }
 
+    function calcularIdade(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return null;
+      const hoje = new Date();
+      const [ano, mes, dia] = isoDate.split("-").map(Number);
+      let idade = hoje.getFullYear() - ano;
+      const m = hoje.getMonth() + 1 - mes;
+      if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
+      return idade;
+    }
+
     onValue(dbRef(db, "config/logoUrl"), (snap) => {
       if (snap.exists() && snap.val()) aplicarLogoNaTela(snap.val());
     });
@@ -1346,7 +1344,7 @@
       }
     };
 
-    // AUTOCADASTRO DO DESBRAVADOR
+    // AUTOCADASTRO DO DESBRAVADOR (COM RECUPERAÇÃO CASO JÁ EXISTA NO AUTH)
     window.solicitarAutocadastro = async () => {
       const nome = document.getElementById("auto-nome").value.trim();
       const dataNascimento = document.getElementById("auto-nascimento").value;
@@ -1367,29 +1365,39 @@
         return;
       }
 
+      const authId = usuarioParaAuthId(usuarioRaw);
+      const payloadUsuario = {
+        nome,
+        dataNascimento,
+        emailContato,
+        usuario: usuarioRaw,
+        unidade,
+        cargos: ["desbravador"],
+        classeAtual,
+        classeInstrutor: "",
+        requisitosConcluidos: [],
+        especialidadesConcluidas: [],
+        classesConcluidas: [],
+        progressoClasse: 0,
+        pontosIndividuais: 0,
+        statusCadastro: "pendente",
+        dataCadastro: new Date().toISOString()
+      };
+
       try {
-        const authId = usuarioParaAuthId(usuarioRaw);
         const cred = await createUserWithEmailAndPassword(auth, authId, senha);
-        await set(dbRef(db, `usuarios/${cred.user.uid}`), {
-          nome,
-          dataNascimento,
-          emailContato,
-          usuario: usuarioRaw,
-          unidade,
-          cargos: ["desbravador"],
-          classeAtual,
-          classeInstrutor: "",
-          requisitosConcluidos: [],
-          especialidadesConcluidas: [],
-          classesConcluidas: [],
-          progressoClasse: 0,
-          pontosIndividuais: 0,
-          statusCadastro: "pendente",
-          dataCadastro: new Date().toISOString()
-        });
+        await set(dbRef(db, `usuarios/${cred.user.uid}`), payloadUsuario);
       } catch (e) {
         if (e.code === "auth/email-already-in-use") {
-          erroEl.innerText = "Este nome de usuário já está em uso. Escolha outro.";
+          try {
+            const credExistente = await signInWithEmailAndPassword(auth, authId, senha);
+            const snapExistente = await get(dbRef(db, `usuarios/${credExistente.user.uid}`));
+            if (!snapExistente.exists()) {
+              await set(dbRef(db, `usuarios/${credExistente.user.uid}`), payloadUsuario);
+            }
+          } catch (_) {
+            erroEl.innerText = "Este nome de usuário já está em uso. Escolha outro ou faça login na aba Entrar.";
+          }
         } else {
           erroEl.innerText = "Erro ao cadastrar: " + e.message;
         }
@@ -1412,15 +1420,6 @@
       try {
         await signInWithEmailAndPassword(auth, authId, senha);
       } catch (e) {
-        if (e.code === "auth/configuration-not-found" || e.code === "auth/operation-not-allowed") {
-          erroEl.innerText = "Ative o Authentication e o provedor 'E-mail/senha' no console do Firebase primeiro.";
-          return;
-        }
-        if (e.code === "auth/unauthorized-domain") {
-          erroEl.innerText = "Domínio não autorizado no Firebase Authentication.";
-          return;
-        }
-
         if (userRaw.toLowerCase() === "mauro.gabriel" && senha.toLowerCase() === "mauro.gabriel") {
           try {
             const cred = await createUserWithEmailAndPassword(auth, authId, senha);
@@ -1442,15 +1441,10 @@
             });
             return;
           } catch (createErr) {
-            if (createErr.code === "auth/email-already-in-use") {
-              erroEl.innerText = "A conta Mauro.Gabriel já existe com outra senha. Verifique maiúsculas/minúsculas ou exclua-a no Firebase Auth.";
-            } else {
-              erroEl.innerText = "Erro ao criar Diretor (" + createErr.code + "): " + createErr.message;
-            }
+            erroEl.innerText = "Erro ao criar Diretor: " + createErr.message;
             return;
           }
         }
-
         erroEl.innerText = "Usuário ou senha incorretos (" + e.code + ").";
       }
     };
@@ -1460,10 +1454,36 @@
       signOut(auth);
     };
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
         usuarioAtual = user;
-        onValue(dbRef(db, `usuarios/${user.uid}`), (snap) => {
+        const userNodeRef = dbRef(db, `usuarios/${user.uid}`);
+
+        // Recupera automaticamente contas que existem no Authentication mas não tinham nó no Realtime Database
+        const checkSnap = await get(userNodeRef);
+        if (!checkSnap.exists()) {
+          const loginBase = (user.email || "membro").split("@")[0];
+          const isDiretorPadrao = loginBase.toLowerCase() === "mauro.gabriel";
+          await set(userNodeRef, {
+            nome: isDiretorPadrao ? "Mauro Gabriel" : loginBase,
+            dataNascimento: isDiretorPadrao ? "2005-03-19" : "",
+            emailContato: "",
+            usuario: loginBase,
+            unidade: isDiretorPadrao ? "Diretoria" : "A definir",
+            cargos: isDiretorPadrao ? ["diretor", "instrutor", "conselheiro", "desbravador"] : ["desbravador"],
+            classeAtual: isDiretorPadrao ? "Guia" : "Amigo",
+            classeInstrutor: isDiretorPadrao ? "Guia" : "",
+            requisitosConcluidos: [],
+            especialidadesConcluidas: [],
+            classesConcluidas: [],
+            progressoClasse: 0,
+            pontosIndividuais: 0,
+            statusCadastro: isDiretorPadrao ? "aprovado" : "pendente",
+            dataCadastro: new Date().toISOString()
+          });
+        }
+
+        onValue(userNodeRef, (snap) => {
           if (!snap.exists()) return;
           dadosUsuario = snap.val();
           const status = dadosUsuario.statusCadastro || "aprovado";
@@ -1514,19 +1534,25 @@
       const container = document.getElementById("role-tabs-container");
       container.innerHTML = "";
       const labels = {
+        perfil: "👤 Meu Perfil",
         desbravador: "Visão Desbravador",
         instrutor: "Instrutor de Classe",
         conselheiro: "Painel do Conselheiro",
         diretor: "Diretoria (Admin)"
       };
 
-      cargos.forEach((cargo, index) => {
+      const abasUsuario = [...cargos];
+      if (!abasUsuario.includes("perfil")) {
+        abasUsuario.push("perfil");
+      }
+
+      abasUsuario.forEach((aba, index) => {
         const btn = document.createElement("button");
         btn.className = "role-tab" + (index === 0 ? " active" : "");
-        btn.innerText = labels[cargo] || cargo;
-        btn.onclick = () => alternarAba(cargo, btn);
+        btn.innerText = labels[aba] || aba;
+        btn.onclick = () => alternarAba(aba, btn);
         container.appendChild(btn);
-        if (index === 0) alternarAba(cargo, btn);
+        if (index === 0) alternarAba(aba, btn);
       });
     }
 
@@ -1544,7 +1570,127 @@
       document.getElementById("box-input-especialidade").style.display = tipo === "especialidade" ? "block" : "none";
     };
 
-    // RENDERIZAR CHECKLIST AGRUPADO POR SEÇÕES
+    // ==================== ABA MEU PERFIL ====================
+    function atualizarPainelPerfil(d) {
+      if (!d) return;
+
+      const iniciais = (d.nome || "DBV")
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(p => p[0].toUpperCase())
+        .join("");
+
+      document.getElementById("perfil-avatar").innerText = iniciais || "DBV";
+      document.getElementById("perfil-nome").innerText = d.nome || "-";
+      document.getElementById("perfil-usuario").innerText = `@${d.usuario || "-"}`;
+      document.getElementById("perfil-unidade").innerText = d.unidade || "-";
+
+      const idade = calcularIdade(d.dataNascimento);
+      const nascTexto = d.dataNascimento
+        ? `${formatarDataBR(d.dataNascimento)}${idade !== null ? ` (${idade} anos)` : ""}`
+        : "-";
+      document.getElementById("perfil-nascimento").innerText = nascTexto;
+      document.getElementById("perfil-email").innerText = d.emailContato || "Não informado";
+      document.getElementById("perfil-pontos").innerText = `${d.pontosIndividuais || 0} pts`;
+
+      const nomesCargos = {
+        desbravador: "Desbravador",
+        instrutor: `Instrutor (${d.classeInstrutor || "Classe"})`,
+        conselheiro: "Conselheiro",
+        diretor: "Diretor"
+      };
+      document.getElementById("perfil-cargos").innerHTML = (d.cargos || ["desbravador"])
+        .map(c => `<span class="badge badge-cargo">${nomesCargos[c] || c}</span>`)
+        .join("");
+
+      const classeAtual = d.classeAtual || "Amigo";
+      const totalReqs = (REQUISITOS_CLASSES[classeAtual] || []).length;
+      const qtdConcluidos = (d.requisitosConcluidos || []).length;
+      const prog = d.progressoClasse || 0;
+
+      document.getElementById("perfil-classe-atual").innerText = `${classeAtual} (${CLASSES_AVANCADAS_NOMES[classeAtual] || ""})`;
+      document.getElementById("perfil-req-contagem").innerText = `${qtdConcluidos} / ${totalReqs} requisitos`;
+      const barPerfil = document.getElementById("perfil-progresso-bar");
+      barPerfil.style.width = prog + "%";
+      barPerfil.innerText = prog + "%";
+
+      const arrClasses = d.classesConcluidas ? Object.values(d.classesConcluidas) : [];
+      document.getElementById("perfil-trilha-classes").innerHTML = ORDEM_CLASSES.map((cls) => {
+        const regConcluida = arrClasses.some(c => (c.nome || "").includes(`Regular: ${cls}`));
+        const avanConcluida = arrClasses.some(c => (c.nome || "").includes(`Avançada: ${CLASSES_AVANCADAS_NOMES[cls]}`));
+        const isAtual = cls === classeAtual;
+
+        let statusClass = "";
+        let icone = "🔒";
+        let subTexto = "Futura";
+
+        if (regConcluida || avanConcluida) {
+          statusClass = "concluida";
+          icone = "✅";
+          subTexto = avanConcluida ? "Regular + Avançada" : "Concluída";
+        } else if (isAtual) {
+          statusClass = "atual";
+          icone = "📘";
+          subTexto = `Em andamento (${prog}%)`;
+        }
+
+        return `
+          <div class="classe-step ${statusClass}">
+            <span style="font-size:1.1rem;">${icone}</span>
+            <span class="classe-step-titulo">${cls}</span>
+            <span class="classe-step-sub">${subTexto}</span>
+          </div>`;
+      }).join("");
+
+      const listaClassesDiv = document.getElementById("perfil-lista-classes");
+      listaClassesDiv.innerHTML = arrClasses.length > 0
+        ? arrClasses.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#fefce8; border:1px solid #fde047; border-radius:6px; margin-bottom:6px; font-size:0.86rem;">
+            <span>🏅 <strong>${c.nome}</strong></span>
+            <span style="color:#854d0e; font-size:0.8rem;">Concluída em ${formatarDataBR(c.data)}</span>
+          </div>`).join("")
+        : `<p style="font-size:0.83rem; color:#64748b;">Nenhuma classe concluída lançada no histórico ainda.</p>`;
+
+      renderizarEspecialidadesPerfil();
+    }
+
+    window.renderizarEspecialidadesPerfil = () => {
+      if (!dadosUsuario) return;
+      const arrEsps = dadosUsuario.especialidadesConcluidas ? Object.values(dadosUsuario.especialidadesConcluidas) : [];
+      document.getElementById("perfil-total-esps").innerText = arrEsps.length;
+      document.getElementById("perfil-qtd-esps-resumo").innerText = arrEsps.length;
+
+      const termo = (document.getElementById("perfil-busca-esp")?.value || "").toLowerCase();
+      const filtradas = arrEsps.filter(e => (e.nome || "").toLowerCase().includes(termo));
+      const grid = document.getElementById("perfil-grid-esps");
+
+      if (arrEsps.length === 0) {
+        grid.innerHTML = `<p style="font-size:0.88rem; color:#64748b; grid-column:1/-1;">Você ainda não possui especialidades lançadas no sistema. Envie suas comprovações pela aba <strong>Visão Desbravador</strong> ou aguarde o lançamento pela Diretoria.</p>`;
+        return;
+      }
+
+      if (filtradas.length === 0) {
+        grid.innerHTML = `<p style="font-size:0.88rem; color:#64748b; grid-column:1/-1;">Nenhuma especialidade encontrada com "${termo}".</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtradas.map((esp) => {
+        const isMestrado = (esp.nome || "").toLowerCase().startsWith("mestrado");
+        return `
+          <div class="esp-card-item ${isMestrado ? "mestrado" : ""}">
+            <div style="font-weight:800; color:var(--azul-escuro); font-size:0.93rem; margin-bottom:4px;">
+              ${isMestrado ? "🏆" : "🎖️"} ${esp.nome}
+            </div>
+            <div style="font-size:0.8rem; color:#475569;">
+              📅 Concluída em: <strong>${formatarDataBR(esp.data)}</strong><br>
+              ⭐ Pontuação: <strong>+${esp.pontos || 0} pts</strong>
+              ${esp.lancadoPor ? `<br>✍️ Lançado por: ${esp.lancadoPor}` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    };
+
     function gerarHTMLChecklist(classe, concluidos, uidParaEdicao) {
       const reqs = REQUISITOS_CLASSES[classe] || [];
       let secAtual = "";
@@ -1573,7 +1719,6 @@
       return html;
     }
 
-    // POPULA O SELECT DE REQUISITOS NO PLANEJAMENTO DO INSTRUTOR
     function popularSelectRequisitosPlanejamento(classe) {
       const sel = document.getElementById("plan-requisito");
       if (!sel) return;
@@ -1594,7 +1739,6 @@
       sel.innerHTML = html;
     }
 
-    // VERIFICAÇÃO DE ANIVERSARIANTES DO DIA
     async function verificarAniversariantesDoDia() {
       const cargos = dadosUsuario.cargos || [];
       const isDiretor = cargos.includes("diretor");
@@ -1691,7 +1835,6 @@
       document.getElementById("plan-titulo-classe").innerText = classeDoInstrutor;
       popularSelectRequisitosPlanejamento(classeDoInstrutor);
 
-      // Monitora Planejamento da Classe do Instrutor
       onValue(dbRef(db, `planejamentos/${classeDoInstrutor}`), (snap) => {
         const tbody = document.getElementById("tabela-planejamento-instrutor");
         tbody.innerHTML = "";
@@ -1712,8 +1855,7 @@
             <td>${it.onde}</td>
             <td>${it.como}</td>
             <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerItemPlanejamento('${it.id}')">Excluir</button></td>
-          </tr>
-        `).join("");
+          </tr>`).join("");
       });
 
       onValue(dbRef(db, `aniversariosEnviados/${anoAtual}`), (snap) => {
@@ -1721,11 +1863,12 @@
         if (Object.keys(todosMembros).length > 0) verificarAniversariantesDoDia();
       });
 
-      // 1. Perfil do Desbravador logado
       onValue(dbRef(db, `usuarios/${usuarioAtual.uid}`), (snap) => {
         if (!snap.exists()) return;
         const d = snap.val();
         dadosUsuario = d;
+        atualizarPainelPerfil(d);
+
         const classe = d.classeAtual || "Amigo";
         document.getElementById("dbv-classe").innerText = classe;
         document.getElementById("dbv-pontos").innerText = d.pontosIndividuais || 0;
@@ -1738,7 +1881,6 @@
         const concluidos = d.requisitosConcluidos || [];
         document.getElementById("dbv-lista-requisitos").innerHTML = gerarHTMLChecklist(classe, concluidos, null);
 
-        // Badges de Classes e Especialidades Concluídas
         const divClasses = document.getElementById("dbv-minhas-classes");
         const arrClasses = d.classesConcluidas ? Object.values(d.classesConcluidas) : [];
         divClasses.innerHTML = arrClasses.length > 0
@@ -1752,7 +1894,6 @@
           : `<span style="font-size:0.8rem; color:#64748b;">Nenhuma especialidade lançada ainda.</span>`;
       });
 
-      // 2. Ranking Geral das Unidades
       onValue(dbRef(db, "unidades"), (snap) => {
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
@@ -1775,18 +1916,15 @@
         });
       });
 
-      // 3. Comunicados
       onValue(dbRef(db, "comunicados"), (snap) => {
         const div = document.getElementById("lista-comunicados");
         div.innerHTML = "";
         if (!snap.exists()) return;
-        const lista = Object.values(snap.val()).reverse();
-        lista.forEach((data) => {
+        Object.values(snap.val()).reverse().forEach((data) => {
           div.innerHTML += `<div class="comunicado-item"><strong>${data.titulo}</strong><p style="margin-top:4px; font-size:0.9rem;">${data.mensagem}</p></div>`;
         });
       });
 
-      // 4. Atividades criadas pelo Diretor
       onValue(dbRef(db, "atividades"), (snap) => {
         const sel = document.getElementById("envio-atividade-select");
         sel.innerHTML = "";
@@ -1796,7 +1934,6 @@
         });
       });
 
-      // 5. Membros (Aprovados + Pendentes + Alvos de Lançamento)
       onValue(dbRef(db, "usuarios"), (snap) => {
         const selectDir = document.getElementById("dir-select-membro");
         const selectLancarAlvo = document.getElementById("dir-lancar-alvo");
@@ -1879,7 +2016,6 @@
           }
         });
 
-        // Monta opções de destinatários para Lançamento de Especialidades/Classes
         let htmlAlvos = `<option value="TODOS">📢 Todos os Membros Ativos do Clube</option>`;
         Array.from(unidadesSet).sort().forEach(un => {
           htmlAlvos += `<option value="UNIDADE:${un}">🏕️ Toda a Unidade: ${un}</option>`;
@@ -1903,17 +2039,30 @@
         verificarAniversariantesDoDia();
       });
 
-      // 6. Solicitações de Especialidades e Atividades
       onValue(dbRef(db, "solicitacoes"), (snap) => {
         const divDbv = document.getElementById("minhas-solicitacoes");
         const divDir = document.getElementById("lista-aprovacoes-diretor");
+        const boxPerfilPend = document.getElementById("perfil-box-pendentes");
+        const divPerfilPend = document.getElementById("perfil-esps-pendentes");
+
         divDbv.innerHTML = "";
         divDir.innerHTML = "";
-        if (!snap.exists()) return;
+        divPerfilPend.innerHTML = "";
+        let qtdEspPendenteUsuario = 0;
+
+        if (!snap.exists()) {
+          boxPerfilPend.style.display = "none";
+          return;
+        }
 
         Object.entries(snap.val()).forEach(([solId, item]) => {
           if (item.uid === usuarioAtual.uid) {
             divDbv.innerHTML += `<p style="font-size:0.85rem; margin-top:6px;">• ${item.tituloItem} <span class="badge badge-${item.status}">${item.status}</span></p>`;
+
+            if (item.tipo === "especialidade" && item.status === "pendente") {
+              qtdEspPendenteUsuario++;
+              divPerfilPend.innerHTML += `<span class="badge badge-pendente">⏳ ${item.tituloItem}</span>`;
+            }
           }
           if (item.status === "pendente") {
             divDir.innerHTML += `
@@ -1921,12 +2070,50 @@
                 <strong>${item.nomeMembro}</strong> (${item.unidade})<br>
                 <span style="font-size:0.88rem;">${item.tipo.toUpperCase()}: ${item.tituloItem} (+${item.pontos || 50} pts)</span><br>
                 <a href="${item.fotoUrl}" target="_blank" style="color:var(--ciano); font-size:0.85rem;">📷 Abrir Foto Comprovante</a> &nbsp;
-                <button class="btn-verde" style="padding:4px 10px; font-size:0.8rem;" onclick="aprovarSolicitacao('${solId}', '${item.uid}', ${item.pontos || 50})">Aprovar</button>
+                <button class="btn-verde" style="padding:4px 10px; font-size:0.8rem;" onclick="aprovarSolicitacao('${solId}', '${item.uid}', ${item.pontos || 50}, '${item.tipo}', '${item.tituloItem.replace(/'/g, "\\'")}')">Aprovar</button>
               </div>`;
           }
         });
+
+        boxPerfilPend.style.display = qtdEspPendenteUsuario > 0 ? "block" : "none";
       });
     }
+
+    // ==================== RESGATAR CADASTRO POR UID ====================
+    window.resgatarCadastroPorUID = async () => {
+      const uid = document.getElementById("resgate-uid").value.trim();
+      const nome = document.getElementById("resgate-nome").value.trim();
+      const usuario = document.getElementById("resgate-usuario").value.trim();
+      const unidade = document.getElementById("resgate-unidade").value.trim();
+      const classeAtual = document.getElementById("resgate-classe").value;
+
+      if (!uid || !nome || !usuario || !unidade) {
+        return alert("Preencha UID, Nome, Usuário e Unidade.");
+      }
+
+      await set(dbRef(db, `usuarios/${uid}`), {
+        nome,
+        dataNascimento: "",
+        emailContato: "",
+        usuario,
+        unidade,
+        cargos: ["desbravador"],
+        classeAtual,
+        classeInstrutor: "",
+        requisitosConcluidos: [],
+        especialidadesConcluidas: [],
+        classesConcluidas: [],
+        progressoClasse: 0,
+        pontosIndividuais: 0,
+        statusCadastro: "aprovado"
+      });
+
+      document.getElementById("resgate-uid").value = "";
+      document.getElementById("resgate-nome").value = "";
+      document.getElementById("resgate-usuario").value = "";
+      document.getElementById("resgate-unidade").value = "";
+      alert(`Membro ${nome} registrado e aprovado com sucesso!`);
+    };
 
     // ==================== PLANEJAMENTO DO INSTRUTOR + GERAR PDF ====================
     window.adicionarItemPlanejamento = async () => {
@@ -1960,17 +2147,16 @@
     };
 
     window.gerarPDFPlanejamento = () => {
-      if (!window.jspdf) return alert("Biblioteca de PDF ainda carregando. Tente novamente em instantes.");
+      if (!window.jspdf) return alert("Biblioteca de PDF ainda carregando.");
       if (planejamentoAtualLista.length === 0) return alert("Adicione pelo menos um item ao planejamento antes de gerar o PDF.");
 
       const classe = dadosUsuario.classeInstrutor || "Amigo";
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
-      // Cabeçalho visual com as cores do Clube Selva
-      doc.setFillColor(7, 25, 48); // #071930
+      doc.setFillColor(7, 25, 48);
       doc.rect(0, 0, 297, 28, "F");
-      doc.setFillColor(245, 166, 35); // #f5a623
+      doc.setFillColor(245, 166, 35);
       doc.rect(0, 28, 297, 2.5, "F");
 
       doc.setTextColor(253, 248, 231);
@@ -2000,37 +2186,14 @@
         head: [["Data", "Requisito", "Onde", "Como Fazer"]],
         body: linhasTabela,
         theme: "grid",
-        headStyles: {
-          fillColor: [13, 59, 102],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-          fontSize: 10
-        },
-        styles: {
-          fontSize: 9,
-          cellPadding: 3,
-          overflow: "linebreak",
-          valign: "middle"
-        },
-        alternateRowStyles: {
-          fillColor: [240, 244, 248]
-        },
+        headStyles: { fillColor: [13, 59, 102], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 10 },
+        styles: { fontSize: 9, cellPadding: 3, overflow: "linebreak", valign: "middle" },
+        alternateRowStyles: { fillColor: [240, 244, 248] },
         columnStyles: {
           0: { cellWidth: 26, halign: "center", fontStyle: "bold" },
           1: { cellWidth: 105 },
           2: { cellWidth: 50 },
           3: { cellWidth: 88 }
-        },
-        didDrawPage: function (data) {
-          const pageCount = doc.internal.getNumberOfPages();
-          doc.setFontSize(8);
-          doc.setTextColor(100);
-          doc.text(
-            `Clube de Desbravadores Selva — Página ${data.pageNumber} de ${pageCount}`,
-            148.5,
-            203,
-            { align: "center" }
-          );
         }
       });
 
@@ -2354,12 +2517,22 @@
       alert("Comprovação enviada para análise da Diretoria!");
     };
 
-    window.aprovarSolicitacao = async (solId, uidMembro, pontosGanhos) => {
+    window.aprovarSolicitacao = async (solId, uidMembro, pontosGanhos, tipoItem, tituloItem) => {
       await update(dbRef(db, `solicitacoes/${solId}`), { status: "aprovado" });
       const userRef = dbRef(db, `usuarios/${uidMembro}`);
       const snap = await get(userRef);
       const ptsAtuais = snap.val()?.pontosIndividuais || 0;
       await update(userRef, { pontosIndividuais: ptsAtuais + pontosGanhos });
+
+      if (tipoItem === "especialidade" && tituloItem) {
+        await push(dbRef(db, `usuarios/${uidMembro}/especialidadesConcluidas`), {
+          nome: tituloItem,
+          data: new Date().toISOString().split("T")[0],
+          pontos: pontosGanhos,
+          lancadoPor: `${dadosUsuario.nome} (aprovação)`
+        });
+      }
+
       alert(`Aprovado! +${pontosGanhos} pontos adicionados ao desbravador.`);
     };
   </script>
