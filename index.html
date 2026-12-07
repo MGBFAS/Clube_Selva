@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clube de Desbravadores Selva - Portal</title>
+  <!-- SDK EmailJS para disparo automático de e-mail de aniversário -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --azul-escuro: #071930;
@@ -15,6 +17,7 @@
       --cinza-claro: #f0f4f8;
       --texto: #1e293b;
       --verde: #16a34a;
+      --vermelho: #dc2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -42,18 +45,28 @@
     .brand h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
     .brand span { font-size: 0.85rem; color: var(--ciano); font-weight: bold; }
 
-    /* Tela de Login */
-    #login-screen {
-      max-width: 400px; margin: 50px auto; background: var(--branco);
+    /* Tela de Login / Autocadastro / Aguardando Aprovação */
+    .auth-card {
+      max-width: 440px; margin: 40px auto; background: var(--branco);
       padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
       text-align: center; border-top: 5px solid var(--ciano);
     }
     .login-logo {
-      width: 130px; height: 130px; border-radius: 50%; margin: 0 auto 15px;
+      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 15px;
       background: #041020; border: 3px solid var(--amarelo); overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
     .login-logo img, .login-logo svg { width: 100%; height: 100%; object-fit: cover; }
+    .auth-switch {
+      display: flex; background: #e2e8f0; border-radius: 8px; padding: 4px; margin-bottom: 18px;
+    }
+    .auth-switch button {
+      flex: 1; background: transparent; color: var(--azul-escuro); padding: 8px; border-radius: 6px;
+    }
+    .auth-switch button.active {
+      background: var(--azul-escuro); color: var(--amarelo);
+    }
+
     input, select, textarea {
       width: 100%; padding: 10px 12px; margin: 6px 0 14px;
       border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;
@@ -69,6 +82,8 @@
     .btn-amarelo:hover { background-color: #e09212; }
     .btn-verde { background-color: var(--verde); color: #fff; }
     .btn-verde:hover { background-color: #15803d; }
+    .btn-vermelho { background-color: var(--vermelho); color: #fff; }
+    .btn-vermelho:hover { background-color: #b91c1c; }
 
     /* Navegação por Cargos */
     #app-screen { display: none; max-width: 1250px; margin: 25px auto; padding: 0 20px; }
@@ -79,6 +94,24 @@
     }
     .role-tab.active { background: var(--azul-escuro); color: var(--amarelo); border-bottom: 3px solid var(--ciano); }
 
+    /* Banner de Aniversariantes */
+    .bday-banner {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid var(--amarelo);
+      border-left: 8px solid var(--amarelo);
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.18);
+      display: none;
+    }
+    .bday-banner h3 { color: var(--azul-escuro); margin-bottom: 10px; font-size: 1.08rem; }
+    .bday-item {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; background: var(--branco); padding: 10px 14px; border-radius: 8px;
+      margin-bottom: 8px; border: 1px solid #fde68a;
+    }
+
     /* Grid e Cards */
     .panel { display: none; }
     .panel.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
@@ -86,6 +119,7 @@
       background: var(--branco); padding: 20px; border-radius: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-top: 4px solid var(--azul-medio);
     }
+    .card-destaque { border-top: 4px solid var(--amarelo); }
     .card h2 { font-size: 1.1rem; color: var(--azul-escuro); margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
 
     /* Barra de Progresso */
@@ -115,7 +149,8 @@
     .chk-group { display: flex; gap: 12px; margin: 8px 0 15px; flex-wrap: wrap; }
     .chk-group label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
     .chk-group input { width: auto; margin: 0; }
-    .sub-box { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .sub-box { background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
@@ -131,16 +166,82 @@
     <button id="btn-logout" style="display:none;" class="btn-amarelo" onclick="logout()">Sair</button>
   </header>
 
-  <!-- TELA DE LOGIN -->
-  <div id="login-screen">
+  <!-- TELA DE LOGIN E AUTOCADASTRO -->
+  <div id="login-screen" class="auth-card">
     <div class="login-logo" id="login-logo-container"></div>
-    <h2 style="margin-bottom: 15px; color: var(--azul-escuro);">Acesso ao Clube</h2>
-    <label>Usuário:</label>
-    <input type="text" id="login-usuario" placeholder="Ex: Nome.Sobrenome" autocomplete="username">
-    <label>Senha:</label>
-    <input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password">
-    <button style="width:100%;" onclick="login()">Entrar no Portal</button>
+
+    <div class="auth-switch">
+      <button id="tab-btn-login" class="active" onclick="alternarModoAuth('login')">Entrar</button>
+      <button id="tab-btn-cadastro" onclick="alternarModoAuth('cadastro')">Cadastrar-se</button>
+    </div>
+
+    <!-- FORMULÁRIO DE ENTRADA -->
+    <div id="form-login">
+      <h2 style="margin-bottom: 12px; color: var(--azul-escuro);">Acesso ao Clube</h2>
+      <label>Usuário:</label>
+      <input type="text" id="login-usuario" placeholder="Ex: Mauro.Gabriel" autocomplete="username">
+      <label>Senha:</label>
+      <input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password">
+      <button style="width:100%;" onclick="login()">Entrar no Portal</button>
+    </div>
+
+    <!-- FORMULÁRIO DE AUTOCADASTRO DO DESBRAVADOR -->
+    <div id="form-autocadastro" style="display:none;">
+      <h2 style="margin-bottom: 6px; color: var(--azul-escuro);">Cadastro de Desbravador</h2>
+      <p style="font-size:0.82rem; color:#475569; margin-bottom:12px;">Após enviar, o Diretor liberará o seu acesso.</p>
+
+      <label>Nome Completo:</label>
+      <input type="text" id="auto-nome" placeholder="Seu nome e sobrenome">
+
+      <div class="grid-2">
+        <div>
+          <label>Data de Nascimento:</label>
+          <input type="date" id="auto-nascimento">
+        </div>
+        <div>
+          <label>Sua Unidade:</label>
+          <input type="text" id="auto-unidade" placeholder="Ex: Águia, Harpia...">
+        </div>
+      </div>
+
+      <label>E-mail (para avisos e parabéns):</label>
+      <input type="email" id="auto-email" placeholder="seuemail@exemplo.com">
+
+      <div class="grid-2">
+        <div>
+          <label>Usuário de Login:</label>
+          <input type="text" id="auto-usuario" placeholder="Ex: Lucas.Alves">
+        </div>
+        <div>
+          <label>Senha (mín. 6 dígitos):</label>
+          <input type="password" id="auto-senha" placeholder="Mín. 6 caracteres">
+        </div>
+      </div>
+
+      <label>Classe que vai fazer no ano:</label>
+      <select id="auto-classe">
+        <option value="Amigo">Amigo (10 anos)</option>
+        <option value="Companheiro">Companheiro (11 anos)</option>
+        <option value="Pesquisador">Pesquisador (12 anos)</option>
+        <option value="Pioneiro">Pioneiro (13 anos)</option>
+        <option value="Excursionista">Excursionista (14 anos)</option>
+        <option value="Guia">Guia (15 anos)</option>
+      </select>
+
+      <button class="btn-verde" style="width:100%;" onclick="solicitarAutocadastro()">Enviar Cadastro para Aprovação</button>
+    </div>
+
     <p id="login-erro" style="color:#dc2626; font-size:0.85rem; margin-top:12px;"></p>
+  </div>
+
+  <!-- TELA DE AGUARDANDO APROVAÇÃO DO DIRETOR -->
+  <div id="pending-screen" class="auth-card" style="display:none;">
+    <div class="login-logo" id="pending-logo-container"></div>
+    <span class="badge badge-pendente" style="font-size:0.85rem; padding:5px 12px;">AGUARDANDO APROVAÇÃO</span>
+    <h2 style="margin: 14px 0 8px; color: var(--azul-escuro);">Cadastro em Análise</h2>
+    <p id="pending-info-texto" style="font-size:0.92rem; color:#475569; line-height:1.5; margin-bottom:18px;"></p>
+    <p style="font-size:0.82rem; color:#64748b; margin-bottom:18px;">Assim que o Diretor aprovar seu cadastro, esta tela será liberada automaticamente.</p>
+    <button class="btn-amarelo" style="width:100%;" onclick="logout()">Sair / Voltar ao Login</button>
   </div>
 
   <!-- PAINEL PRINCIPAL -->
@@ -204,7 +305,7 @@
     <div id="panel-instrutor" class="panel">
       <div class="card">
         <h2>Turma da Classe: <span id="inst-nome-classe" style="color:var(--ciano);"></span></h2>
-        <p style="font-size:0.85rem; color:#475569; margin-bottom:10px;">Desbravadores matriculados nesta classe em todo o clube:</p>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:10px;">Desbravadores ativos nesta classe em todo o clube:</p>
         <table>
           <thead><tr><th>Nome</th><th>Unidade</th><th>Progresso</th><th>Pts</th></tr></thead>
           <tbody id="tabela-membros-classe"></tbody>
@@ -232,10 +333,16 @@
 
     <!-- ==================== PAINEL 3: CONSELHEIRO ==================== -->
     <div id="panel-conselheiro" class="panel">
+      <!-- BANNER DE ANIVERSARIANTES DA UNIDADE -->
+      <div id="banner-aniversario-conselheiro" class="bday-banner">
+        <h3>🎂 Aniversariantes de Hoje na Sua Unidade!</h3>
+        <div id="lista-aniversario-conselheiro"></div>
+      </div>
+
       <div class="card">
         <h2>Desbravadores da Unidade (<span id="cons-nome-unidade"></span>)</h2>
         <table>
-          <thead><tr><th>Nome</th><th>Classe</th><th>Progresso</th><th>Pts</th></tr></thead>
+          <thead><tr><th>Nome</th><th>Nasc.</th><th>Classe</th><th>Prog.</th><th>Pts</th></tr></thead>
           <tbody id="tabela-membros-unidade"></tbody>
         </table>
       </div>
@@ -282,16 +389,49 @@
 
     <!-- ==================== PAINEL 4: DIRETOR ==================== -->
     <div id="panel-diretor" class="panel">
+      <!-- BANNER DE ANIVERSARIANTES DO CLUBE -->
+      <div id="banner-aniversario-diretor" class="bday-banner">
+        <h3>🎂 Aniversariantes de Hoje no Clube Selva!</h3>
+        <div id="lista-aniversario-diretor"></div>
+      </div>
+
+      <!-- CARD DE APROVAÇÃO DE AUTOCADASTROS -->
+      <div class="card card-destaque">
+        <h2>Cadastros Pendentes de Aprovação <span id="badge-qtd-pendentes" class="badge badge-pendente">0</span></h2>
+        <p style="font-size:0.83rem; color:#475569; margin-bottom:10px;">Desbravadores que criaram conta na tela inicial e aguardam sua liberação:</p>
+        <div id="lista-cadastros-pendentes"></div>
+      </div>
+
       <div class="card">
-        <h2>Cadastrar Novo Membro</h2>
+        <h2>Cadastrar Novo Membro Diretamente</h2>
         <label>Nome Completo:</label>
         <input type="text" id="cad-nome" placeholder="Nome do desbravador/líder">
-        <label>Usuário de Login (ex: Joao.Silva):</label>
-        <input type="text" id="cad-usuario" placeholder="Joao.Silva">
-        <label>Senha Inicial (mín. 6 caracteres):</label>
-        <input type="text" id="cad-senha" placeholder="Ex: Selva2026">
-        <label>Unidade:</label>
-        <input type="text" id="cad-unidade" placeholder="Ex: Águia, Harpia, Lobo...">
+
+        <div class="grid-2">
+          <div>
+            <label>Data de Nascimento:</label>
+            <input type="date" id="cad-nascimento">
+          </div>
+          <div>
+            <label>Unidade:</label>
+            <input type="text" id="cad-unidade" placeholder="Ex: Águia, Harpia...">
+          </div>
+        </div>
+
+        <label>E-mail do Membro:</label>
+        <input type="email" id="cad-email" placeholder="email@exemplo.com">
+
+        <div class="grid-2">
+          <div>
+            <label>Usuário de Login:</label>
+            <input type="text" id="cad-usuario" placeholder="Ex: Joao.Silva">
+          </div>
+          <div>
+            <label>Senha Inicial (mín. 6):</label>
+            <input type="text" id="cad-senha" placeholder="Ex: Selva2026">
+          </div>
+        </div>
+
         <label>Classe do Ano (como Desbravador):</label>
         <select id="cad-classe">
           <option value="Amigo">Amigo</option>
@@ -326,9 +466,23 @@
       </div>
 
       <div class="card">
-        <h2>Gerenciar Cargos e Classes Existentes</h2>
-        <label>Selecionar Membro:</label>
+        <h2>Gerenciar Cargos, Dados e Classes</h2>
+        <label>Selecionar Membro Aprovado:</label>
         <select id="dir-select-membro" onchange="preencherDadosMembroDiretor()"></select>
+
+        <div class="grid-2">
+          <div>
+            <label>Data de Nascimento:</label>
+            <input type="date" id="dir-edit-nascimento">
+          </div>
+          <div>
+            <label>Unidade:</label>
+            <input type="text" id="dir-edit-unidade" placeholder="Unidade do membro">
+          </div>
+        </div>
+
+        <label>E-mail do Membro:</label>
+        <input type="email" id="dir-edit-email" placeholder="email@exemplo.com">
         
         <label>Liberar Classe do Ano (como Desbravador):</label>
         <select id="dir-select-classe">
@@ -360,7 +514,7 @@
           </select>
         </div>
 
-        <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Cargos e Classe</button>
+        <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados e Cargos</button>
       </div>
 
       <div class="card">
@@ -380,7 +534,7 @@
       </div>
 
       <div class="card">
-        <h2>Comunicados, Aprovações & Logo</h2>
+        <h2>Comunicados, Aprovações & E-mail</h2>
         <label>Título do Comunicado:</label>
         <input type="text" id="dir-com-titulo" placeholder="Ex: Reunião Especial Sábado">
         <label>Mensagem:</label>
@@ -388,16 +542,24 @@
         <button onclick="lancarComunicado()">Publicar Comunicado</button>
 
         <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;">
+        <h3 style="font-size:0.95rem; margin-bottom:6px; color:var(--azul-escuro);">Envio Automático de Parabéns (EmailJS):</h3>
+        <p style="font-size:0.78rem; color:#475569; margin-bottom:8px;">Preencha com sua conta gratuita do EmailJS para disparo automático sem abrir janela:</p>
+        <input type="text" id="ejs-service-id" placeholder="Service ID (ex: service_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
+        <input type="text" id="ejs-template-id" placeholder="Template ID (ex: template_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
+        <input type="text" id="ejs-public-key" placeholder="Public Key (ex: user_xxxxxxx)" style="margin:4px 0 8px; padding:7px;">
+        <button class="btn-verde" style="width:100%; padding:7px;" onclick="salvarConfigEmailJS()">Salvar Configuração de E-mail</button>
+
+        <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;">
         <label>Atualizar Imagem Oficial da Logo (opcional):</label>
         <input type="file" id="dir-upload-logo" accept="image/*" onchange="atualizarLogoOficial()">
 
-        <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Solicitações Pendentes:</h3>
+        <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Comprovações de Fotos Pendentes:</h3>
         <div id="lista-aprovacoes-diretor"></div>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPT DE RENDERIZAÇÃO DA LOGO OFICIAL (SVG EMBUTIDO + FALLBACK PARA Logo Selva.jpg) -->
+  <!-- SCRIPT DE RENDERIZAÇÃO DA LOGO OFICIAL -->
   <script>
     const LOGO_SVG = `
       <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
@@ -411,28 +573,22 @@
         </defs>
         <circle cx="150" cy="150" r="144" fill="#071930" stroke="#f5a623" stroke-width="5"/>
         <circle cx="150" cy="150" r="130" fill="url(#sky)"/>
-        <!-- Faixa superior creme -->
         <path d="M 32,145 A 118,118 0 0,1 268,145 L 244,148 A 94,94 0 0,0 56,148 Z" fill="#fdf8e7" stroke="#071930" stroke-width="2"/>
         <text fill="#071930" font-size="16" font-weight="900" letter-spacing="1.2">
           <textPath href="#topArc" startOffset="50%" text-anchor="middle">CLUBE DE DESBRAVADORES</textPath>
         </text>
-        <!-- Sol e silhueta da selva -->
         <circle cx="150" cy="86" r="14" fill="#fef9c3"/>
         <path d="M 55,180 Q 100,130 150,155 Q 200,125 245,180 Z" fill="#0d3b66"/>
-        <!-- Explorador central -->
         <circle cx="150" cy="124" r="9" fill="#071930"/>
         <ellipse cx="150" cy="118" rx="17" ry="4" fill="#071930"/>
         <path d="M 138,135 L 162,135 L 166,182 L 134,182 Z" fill="#071930"/>
         <path d="M 145,135 L 155,135 L 150,148 Z" fill="#f5a623"/>
-        <!-- Folhagens laterais -->
         <path d="M 38,185 Q 25,135 55,105 Q 62,145 55,185 Z" fill="#009fe3" stroke="#071930" stroke-width="2"/>
         <path d="M 262,185 Q 275,135 245,105 Q 238,145 245,185 Z" fill="#009fe3" stroke="#071930" stroke-width="2"/>
-        <!-- Faixa SELVA -->
         <polygon points="36,182 62,176 62,216 36,210 46,196" fill="#f5a623" stroke="#071930" stroke-width="2"/>
         <polygon points="264,182 238,176 238,216 264,210 254,196" fill="#f5a623" stroke="#071930" stroke-width="2"/>
         <rect x="58" y="172" width="184" height="44" rx="8" fill="#fdf8e7" stroke="#071930" stroke-width="3"/>
         <text x="150" y="203" text-anchor="middle" fill="#071930" font-size="31" font-weight="900" letter-spacing="3">SELVA</text>
-        <!-- Triângulo D1 Desbravadores -->
         <polygon points="122,222 178,222 150,274" fill="#f5a623" stroke="#071930" stroke-width="2.5"/>
         <polygon points="130,228 170,228 150,264" fill="#dc2626"/>
         <polygon points="138,233 162,233 150,256" fill="#ffffff"/>
@@ -441,13 +597,16 @@
     `;
 
     function aplicarLogoNaTela(urlCustom) {
-      const containers = [document.getElementById("header-logo-container"), document.getElementById("login-logo-container")];
+      const containers = [
+        document.getElementById("header-logo-container"),
+        document.getElementById("login-logo-container"),
+        document.getElementById("pending-logo-container")
+      ];
       containers.forEach(box => {
         if (!box) return;
         if (urlCustom) {
           box.innerHTML = `<img src="${urlCustom}" alt="Logo Clube Selva">`;
         } else {
-          // Tenta carregar Logo Selva.jpg; se não existir na pasta, exibe o brasão SVG embutido
           const img = new Image();
           img.onload = () => { box.innerHTML = `<img src="Logo Selva.jpg" alt="Logo Clube Selva">`; };
           img.onerror = () => { box.innerHTML = LOGO_SVG; };
@@ -456,6 +615,21 @@
       });
     }
     aplicarLogoNaTela(null);
+
+    window.alternarModoAuth = (modo) => {
+      document.getElementById("login-erro").innerText = "";
+      if (modo === "login") {
+        document.getElementById("form-login").style.display = "block";
+        document.getElementById("form-autocadastro").style.display = "none";
+        document.getElementById("tab-btn-login").classList.add("active");
+        document.getElementById("tab-btn-cadastro").classList.remove("active");
+      } else {
+        document.getElementById("form-login").style.display = "none";
+        document.getElementById("form-autocadastro").style.display = "block";
+        document.getElementById("tab-btn-login").classList.remove("active");
+        document.getElementById("tab-btn-cadastro").classList.add("active");
+      }
+    };
   </script>
 
   <!-- FIREBASE SDK v10 (REALTIME DATABASE + AUTH + STORAGE) -->
@@ -465,7 +639,6 @@
     import { getDatabase, ref as dbRef, get, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
     import { getStorage, ref as stRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-    // CONFIGURAÇÃO DO PROJETO clubeselva-c5bbf
     const firebaseConfig = {
       apiKey: "AIzaSyD7RIiHfM42oVhbOY7NdLqVfiftnOuJKeQ",
       authDomain: "clubeselva-c5bbf.firebaseapp.com",
@@ -530,19 +703,47 @@
     let usuarioAtual = null;
     let dadosUsuario = null;
     let todosMembros = {};
+    let configEmailJS = null;
+    let enviosAniversarioAno = {};
+    let listenersIniciados = false;
 
-    // Converte o nome de usuário (ex: Mauro.Gabriel) para formato interno do Firebase Auth
     function usuarioParaAuthId(usuarioInput) {
       const limpo = usuarioInput.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
       return `${limpo}@selva.local`;
     }
 
-    // Carrega logo salva no banco se o Diretor tiver enviado a imagem JPG/PNG
+    function formatarDataBR(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return "-";
+      const [ano, mes, dia] = isoDate.split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+
     onValue(dbRef(db, "config/logoUrl"), (snap) => {
-      if (snap.exists() && snap.val()) {
-        aplicarLogoNaTela(snap.val());
+      if (snap.exists() && snap.val()) aplicarLogoNaTela(snap.val());
+    });
+
+    onValue(dbRef(db, "config/emailjs"), (snap) => {
+      configEmailJS = snap.exists() ? snap.val() : null;
+      if (configEmailJS) {
+        document.getElementById("ejs-service-id").value = configEmailJS.serviceId || "";
+        document.getElementById("ejs-template-id").value = configEmailJS.templateId || "";
+        document.getElementById("ejs-public-key").value = configEmailJS.publicKey || "";
+        if (window.emailjs && configEmailJS.publicKey) {
+          window.emailjs.init(configEmailJS.publicKey);
+        }
       }
     });
+
+    window.salvarConfigEmailJS = async () => {
+      const serviceId = document.getElementById("ejs-service-id").value.trim();
+      const templateId = document.getElementById("ejs-template-id").value.trim();
+      const publicKey = document.getElementById("ejs-public-key").value.trim();
+      if (!serviceId || !templateId || !publicKey) {
+        return alert("Preencha os 3 campos do EmailJS.");
+      }
+      await set(dbRef(db, "config/emailjs"), { serviceId, templateId, publicKey });
+      alert("Configuração do EmailJS salva! Os e-mails de parabéns serão enviados automaticamente.");
+    };
 
     window.atualizarLogoOficial = async () => {
       const file = document.getElementById("dir-upload-logo").files[0];
@@ -562,9 +763,57 @@
       }
     };
 
+    // AUTOCADASTRO DO DESBRAVADOR
+    window.solicitarAutocadastro = async () => {
+      const nome = document.getElementById("auto-nome").value.trim();
+      const dataNascimento = document.getElementById("auto-nascimento").value;
+      const emailContato = document.getElementById("auto-email").value.trim();
+      const usuarioRaw = document.getElementById("auto-usuario").value.trim();
+      const senha = document.getElementById("auto-senha").value.trim();
+      const unidade = document.getElementById("auto-unidade").value.trim();
+      const classeAtual = document.getElementById("auto-classe").value;
+      const erroEl = document.getElementById("login-erro");
+      erroEl.innerText = "";
+
+      if (!nome || !dataNascimento || !emailContato || !usuarioRaw || !unidade) {
+        erroEl.innerText = "Preencha nome, data de nascimento, e-mail, usuário e unidade.";
+        return;
+      }
+      if (senha.length < 6) {
+        erroEl.innerText = "A senha deve ter pelo menos 6 caracteres.";
+        return;
+      }
+
+      try {
+        const authId = usuarioParaAuthId(usuarioRaw);
+        const cred = await createUserWithEmailAndPassword(auth, authId, senha);
+        await set(dbRef(db, `usuarios/${cred.user.uid}`), {
+          nome,
+          dataNascimento,
+          emailContato,
+          usuario: usuarioRaw,
+          unidade,
+          cargos: ["desbravador"],
+          classeAtual,
+          classeInstrutor: "",
+          requisitosConcluidos: [],
+          progressoClasse: 0,
+          pontosIndividuais: 0,
+          statusCadastro: "pendente",
+          dataCadastro: new Date().toISOString()
+        });
+      } catch (e) {
+        if (e.code === "auth/email-already-in-use") {
+          erroEl.innerText = "Este nome de usuário já está em uso. Escolha outro.";
+        } else {
+          erroEl.innerText = "Erro ao cadastrar: " + e.message;
+        }
+      }
+    };
+
     window.login = async () => {
       const userRaw = document.getElementById("login-usuario").value.trim();
-      const senha = document.getElementById("login-senha").value;
+      const senha = document.getElementById("login-senha").value.trim();
       const erroEl = document.getElementById("login-erro");
       erroEl.innerText = "";
 
@@ -578,11 +827,13 @@
       try {
         await signInWithEmailAndPassword(auth, authId, senha);
       } catch (e) {
-        if (userRaw.toLowerCase() === "mauro.gabriel" && senha === "Mauro.Gabriel" && (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential")) {
+        if (userRaw.toLowerCase() === "mauro.gabriel" && senha.toLowerCase() === "mauro.gabriel" && (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential")) {
           try {
             const cred = await createUserWithEmailAndPassword(auth, authId, senha);
             await set(dbRef(db, `usuarios/${cred.user.uid}`), {
               nome: "Mauro Gabriel",
+              dataNascimento: "2005-03-19",
+              emailContato: "",
               usuario: "Mauro.Gabriel",
               unidade: "Diretoria",
               cargos: ["diretor", "instrutor", "conselheiro", "desbravador"],
@@ -590,7 +841,8 @@
               classeInstrutor: "Guia",
               requisitosConcluidos: [],
               progressoClasse: 0,
-              pontosIndividuais: 0
+              pontosIndividuais: 0,
+              statusCadastro: "aprovado"
             });
             return;
           } catch (createErr) {
@@ -602,25 +854,58 @@
       }
     };
 
-    window.logout = () => signOut(auth);
+    window.logout = () => {
+      listenersIniciados = false;
+      signOut(auth);
+    };
 
-    onAuthStateChanged(auth, async (user) => {
+    onAuthStateChanged(auth, (user) => {
       if (user) {
         usuarioAtual = user;
-        const snap = await get(dbRef(db, `usuarios/${user.uid}`));
-        dadosUsuario = snap.exists() ? snap.val() : { nome: "Membro", cargos: ["desbravador"], unidade: "Geral" };
+        onValue(dbRef(db, `usuarios/${user.uid}`), (snap) => {
+          if (!snap.exists()) return;
+          dadosUsuario = snap.val();
+          const status = dadosUsuario.statusCadastro || "aprovado";
+          const isDiretor = (dadosUsuario.cargos || []).includes("diretor");
 
-        document.getElementById("login-screen").style.display = "none";
-        document.getElementById("app-screen").style.display = "block";
-        document.getElementById("btn-logout").style.display = "block";
-        document.getElementById("user-header-info").innerText = `${dadosUsuario.nome} (@${dadosUsuario.usuario || ""}) | Unidade: ${dadosUsuario.unidade}`;
+          document.getElementById("login-screen").style.display = "none";
+          document.getElementById("btn-logout").style.display = "block";
 
-        montarAbasPorCargo(dadosUsuario.cargos || ["desbravador"]);
-        carregarDadosTempoReal();
+          if (status === "pendente" && !isDiretor) {
+            document.getElementById("app-screen").style.display = "none";
+            document.getElementById("pending-screen").style.display = "block";
+            document.getElementById("user-header-info").innerText = `${dadosUsuario.nome} (@${dadosUsuario.usuario || ""}) | Aguardando Aprovação`;
+            document.getElementById("pending-info-texto").innerHTML = `
+              Olá, <strong>${dadosUsuario.nome}</strong>!<br>
+              Seu usuário <strong>@${dadosUsuario.usuario}</strong> foi registrado na unidade <strong>${dadosUsuario.unidade}</strong> (Classe <strong>${dadosUsuario.classeAtual}</strong>).
+            `;
+            return;
+          }
+
+          if (status === "recusado" && !isDiretor) {
+            alert("Seu cadastro não foi aprovado pela Diretoria. Entre em contato com o Diretor do clube.");
+            logout();
+            return;
+          }
+
+          document.getElementById("pending-screen").style.display = "none";
+          document.getElementById("app-screen").style.display = "block";
+          document.getElementById("user-header-info").innerText = `${dadosUsuario.nome} (@${dadosUsuario.usuario || ""}) | Unidade: ${dadosUsuario.unidade}`;
+
+          if (!listenersIniciados) {
+            listenersIniciados = true;
+            montarAbasPorCargo(dadosUsuario.cargos || ["desbravador"]);
+            carregarDadosTempoReal();
+          }
+        });
       } else {
+        usuarioAtual = null;
+        dadosUsuario = null;
         document.getElementById("login-screen").style.display = "block";
+        document.getElementById("pending-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "none";
         document.getElementById("btn-logout").style.display = "none";
+        document.getElementById("user-header-info").innerText = "Portal de Classes, Unidades e Especialidades";
       }
     });
 
@@ -658,7 +943,110 @@
       document.getElementById("box-input-especialidade").style.display = tipo === "especialidade" ? "block" : "none";
     };
 
+    // VERIFICAÇÃO DE ANIVERSARIANTES DO DIA E DISPARO DE PARABÉNS
+    async function verificarAniversariantesDoDia() {
+      const cargos = dadosUsuario.cargos || [];
+      const isDiretor = cargos.includes("diretor");
+      const isConselheiro = cargos.includes("conselheiro");
+      if (!isDiretor && !isConselheiro) return;
+
+      const hoje = new Date();
+      const anoAtual = String(hoje.getFullYear());
+      const mesHoje = String(hoje.getMonth() + 1).padStart(2, "0");
+      const diaHoje = String(hoje.getDate()).padStart(2, "0");
+
+      const aniversariantesClube = [];
+      const aniversariantesUnidade = [];
+
+      for (const [uid, u] of Object.entries(todosMembros)) {
+        if ((u.statusCadastro || "aprovado") !== "aprovado") continue;
+        if (!u.dataNascimento || !u.dataNascimento.includes("-")) continue;
+
+        const [anoNasc, mesNasc, diaNasc] = u.dataNascimento.split("-");
+        if (mesNasc === mesHoje && diaNasc === diaHoje) {
+          const idade = Number(anoAtual) - Number(anoNasc);
+          const item = { uid, ...u, idade };
+          aniversariantesClube.push(item);
+          if (u.unidade === dadosUsuario.unidade) {
+            aniversariantesUnidade.push(item);
+          }
+
+          // Disparo automático via EmailJS (1x por ano por membro)
+          if (u.emailContato && configEmailJS && configEmailJS.serviceId && configEmailJS.templateId && !enviosAniversarioAno[uid]) {
+            enviosAniversarioAno[uid] = true; // trava local imediata
+            try {
+              await set(dbRef(db, `aniversariosEnviados/${anoAtual}/${uid}`), {
+                nome: u.nome,
+                email: u.emailContato,
+                enviadoEm: new Date().toISOString(),
+                disparadoPor: dadosUsuario.nome
+              });
+              if (window.emailjs) {
+                await window.emailjs.send(configEmailJS.serviceId, configEmailJS.templateId, {
+                  to_email: u.emailContato,
+                  to_name: u.nome,
+                  unidade: u.unidade,
+                  idade: idade,
+                  clube_nome: "Clube de Desbravadores Selva"
+                });
+              }
+            } catch (err) {
+              console.error("Erro ao enviar e-mail automático de aniversário:", err);
+            }
+          }
+        }
+      }
+
+      renderizarBannerAniversario("banner-aniversario-diretor", "lista-aniversario-diretor", aniversariantesClube);
+      renderizarBannerAniversario("banner-aniversario-conselheiro", "lista-aniversario-conselheiro", aniversariantesUnidade);
+    }
+
+    function renderizarBannerAniversario(bannerId, listaId, lista) {
+      const banner = document.getElementById(bannerId);
+      const container = document.getElementById(listaId);
+      if (!banner || !container) return;
+
+      if (lista.length === 0) {
+        banner.style.display = "none";
+        return;
+      }
+
+      banner.style.display = "block";
+      container.innerHTML = lista.map((m) => {
+        const enviadoAuto = Boolean(enviosAniversarioAno[m.uid]);
+        const assunto = encodeURIComponent(`Feliz Aniversário, ${m.nome}! - Clube de Desbravadores Selva`);
+        const corpo = encodeURIComponent(
+          `Olá, ${m.nome}!\n\nA diretoria e sua unidade (${m.unidade}) do Clube de Desbravadores Selva desejam a você um feliz aniversário de ${m.idade} anos, repleto das bênçãos de Deus e muitas aventuras!\n\nMaranata!`
+        );
+        const btnEmail = m.emailContato
+          ? `<a href="mailto:${m.emailContato}?subject=${assunto}&body=${corpo}" style="text-decoration:none;"><button class="btn-amarelo" style="padding:5px 10px; font-size:0.8rem;">✉️ Enviar Parabéns por E-mail</button></a>`
+          : `<span style="font-size:0.78rem; color:#64748b;">Sem e-mail cadastrado</span>`;
+
+        const statusBadge = enviadoAuto
+          ? `<span class="badge badge-aprovado">E-mail automático enviado</span>`
+          : "";
+
+        return `
+          <div class="bday-item">
+            <div>
+              <strong>🎉 ${m.nome}</strong> (${m.idade} anos) — Unidade: <strong>${m.unidade}</strong><br>
+              <span style="font-size:0.82rem; color:#475569;">E-mail: ${m.emailContato || "não informado"}</span> ${statusBadge}
+            </div>
+            <div>${btnEmail}</div>
+          </div>`;
+      }).join("");
+    }
+
     function carregarDadosTempoReal() {
+      const anoAtual = String(new Date().getFullYear());
+
+      // Monitora registros de e-mails de aniversário já enviados no ano atual
+      onValue(dbRef(db, `aniversariosEnviados/${anoAtual}`), (snap) => {
+        enviosAniversarioAno = snap.exists() ? snap.val() : {};
+        if (Object.keys(todosMembros).length > 0) verificarAniversariantesDoDia();
+      });
+
+      // 1. Perfil do Desbravador logado
       onValue(dbRef(db, `usuarios/${usuarioAtual.uid}`), (snap) => {
         if (!snap.exists()) return;
         const d = snap.val();
@@ -681,6 +1069,7 @@
         }).join("");
       });
 
+      // 2. Ranking Geral das Unidades
       onValue(dbRef(db, "unidades"), (snap) => {
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
@@ -703,6 +1092,7 @@
         });
       });
 
+      // 3. Comunicados
       onValue(dbRef(db, "comunicados"), (snap) => {
         const div = document.getElementById("lista-comunicados");
         div.innerHTML = "";
@@ -713,6 +1103,7 @@
         });
       });
 
+      // 4. Atividades criadas pelo Diretor
       onValue(dbRef(db, "atividades"), (snap) => {
         const sel = document.getElementById("envio-atividade-select");
         sel.innerHTML = "";
@@ -722,12 +1113,15 @@
         });
       });
 
+      // 5. Membros (Aprovados + Pendentes + Aniversariantes)
       onValue(dbRef(db, "usuarios"), (snap) => {
         const selectDir = document.getElementById("dir-select-membro");
         const selectCons = document.getElementById("cons-select-dbv");
         const selectInst = document.getElementById("inst-select-dbv");
         const tbodyCons = document.getElementById("tabela-membros-unidade");
         const tbodyInst = document.getElementById("tabela-membros-classe");
+        const divPendentes = document.getElementById("lista-cadastros-pendentes");
+        const badgePendentes = document.getElementById("badge-qtd-pendentes");
 
         const valDirAtual = selectDir.value;
         const valConsAtual = selectCons.value;
@@ -738,17 +1132,55 @@
         selectInst.innerHTML = "";
         tbodyCons.innerHTML = "";
         tbodyInst.innerHTML = "";
+        divPendentes.innerHTML = "";
         todosMembros = snap.exists() ? snap.val() : {};
 
         const classeDoInstrutor = dadosUsuario.classeInstrutor || "Amigo";
         document.getElementById("cons-nome-unidade").innerText = dadosUsuario.unidade;
         document.getElementById("inst-nome-classe").innerText = classeDoInstrutor;
 
+        let qtdPendentes = 0;
+
         Object.entries(todosMembros).forEach(([uid, u]) => {
+          const status = u.statusCadastro || "aprovado";
+
+          if (status === "pendente") {
+            qtdPendentes++;
+            divPendentes.innerHTML += `
+              <div class="sub-box">
+                <strong>${u.nome}</strong> <span style="color:var(--ciano); font-size:0.85rem;">(@${u.usuario || ""})</span><br>
+                <span style="font-size:0.8rem; color:#475569;">🎂 Nasc.: ${formatarDataBR(u.dataNascimento)} | ✉️ ${u.emailContato || "-"}</span>
+                <div class="grid-2" style="margin-top:8px;">
+                  <div>
+                    <label style="font-size:0.78rem;">Unidade:</label>
+                    <input type="text" id="pend-un-${uid}" value="${u.unidade || ""}" style="margin:2px 0 8px; padding:6px;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.78rem;">Classe:</label>
+                    <select id="pend-cl-${uid}" style="margin:2px 0 8px; padding:6px;">
+                      <option value="Amigo" ${u.classeAtual === "Amigo" ? "selected" : ""}>Amigo</option>
+                      <option value="Companheiro" ${u.classeAtual === "Companheiro" ? "selected" : ""}>Companheiro</option>
+                      <option value="Pesquisador" ${u.classeAtual === "Pesquisador" ? "selected" : ""}>Pesquisador</option>
+                      <option value="Pioneiro" ${u.classeAtual === "Pioneiro" ? "selected" : ""}>Pioneiro</option>
+                      <option value="Excursionista" ${u.classeAtual === "Excursionista" ? "selected" : ""}>Excursionista</option>
+                      <option value="Guia" ${u.classeAtual === "Guia" ? "selected" : ""}>Guia</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-verde" style="flex:1; padding:6px;" onclick="decidirCadastro('${uid}', 'aprovado')">Aprovar Acesso</button>
+                  <button class="btn-vermelho" style="padding:6px 12px;" onclick="decidirCadastro('${uid}', 'recusado')">Recusar</button>
+                </div>
+              </div>`;
+            return;
+          }
+
+          if (status === "recusado") return;
+
           selectDir.innerHTML += `<option value="${uid}">${u.nome} (@${u.usuario || ""}) - ${u.unidade}</option>`;
 
           if (u.unidade === dadosUsuario.unidade) {
-            tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${u.classeAtual || "-"}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
+            tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
             selectCons.innerHTML += `<option value="${uid}">${u.nome} - ${u.classeAtual || "Amigo"}</option>`;
           }
 
@@ -758,6 +1190,11 @@
           }
         });
 
+        badgePendentes.innerText = qtdPendentes;
+        if (qtdPendentes === 0) {
+          divPendentes.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">Nenhum cadastro pendente no momento.</p>`;
+        }
+
         if (valDirAtual && todosMembros[valDirAtual]) selectDir.value = valDirAtual;
         if (valConsAtual && todosMembros[valConsAtual]) selectCons.value = valConsAtual;
         if (valInstAtual && todosMembros[valInstAtual]) selectInst.value = valInstAtual;
@@ -765,8 +1202,10 @@
         preencherDadosMembroDiretor();
         carregarChecklistConselheiro();
         carregarChecklistInstrutor();
+        verificarAniversariantesDoDia();
       });
 
+      // 6. Solicitações de Especialidades e Atividades
       onValue(dbRef(db, "solicitacoes"), (snap) => {
         const divDbv = document.getElementById("minhas-solicitacoes");
         const divDir = document.getElementById("lista-aprovacoes-diretor");
@@ -791,8 +1230,26 @@
       });
     }
 
+    window.decidirCadastro = async (uid, decisao) => {
+      if (decisao === "aprovado") {
+        const unidadeAjustada = document.getElementById(`pend-un-${uid}`).value.trim();
+        const classeAjustada = document.getElementById(`pend-cl-${uid}`).value;
+        await update(dbRef(db, `usuarios/${uid}`), {
+          unidade: unidadeAjustada,
+          classeAtual: classeAjustada,
+          statusCadastro: "aprovado"
+        });
+        alert("Cadastro aprovado! O desbravador já tem acesso ao portal.");
+      } else {
+        await update(dbRef(db, `usuarios/${uid}`), { statusCadastro: "recusado" });
+        alert("Cadastro recusado.");
+      }
+    };
+
     window.cadastrarNovoMembro = async () => {
       const nome = document.getElementById("cad-nome").value.trim();
+      const dataNascimento = document.getElementById("cad-nascimento").value;
+      const emailContato = document.getElementById("cad-email").value.trim();
       const usuarioRaw = document.getElementById("cad-usuario").value.trim();
       const senha = document.getElementById("cad-senha").value.trim();
       const unidade = document.getElementById("cad-unidade").value.trim();
@@ -805,8 +1262,8 @@
       if (document.getElementById("cad-chk-cons").checked) cargos.push("conselheiro");
       if (document.getElementById("cad-chk-dir").checked) cargos.push("diretor");
 
-      if (!nome || !usuarioRaw || senha.length < 6 || !unidade || cargos.length === 0) {
-        return alert("Preencha todos os campos, escolha ao menos um cargo e use senha com 6+ caracteres.");
+      if (!nome || !dataNascimento || !usuarioRaw || senha.length < 6 || !unidade || cargos.length === 0) {
+        return alert("Preencha nome, data de nascimento, unidade, usuário, senha (6+ caracteres) e ao menos um cargo.");
       }
 
       try {
@@ -814,6 +1271,8 @@
         const cred = await createUserWithEmailAndPassword(secondaryAuth, authId, senha);
         await set(dbRef(db, `usuarios/${cred.user.uid}`), {
           nome,
+          dataNascimento,
+          emailContato,
           usuario: usuarioRaw,
           unidade,
           cargos,
@@ -821,11 +1280,14 @@
           classeInstrutor: cargos.includes("instrutor") ? classeInstrutor : "",
           requisitosConcluidos: [],
           progressoClasse: 0,
-          pontosIndividuais: 0
+          pontosIndividuais: 0,
+          statusCadastro: "aprovado"
         });
         await signOut(secondaryAuth);
         alert(`Membro ${nome} cadastrado! Usuário de acesso: ${usuarioRaw}`);
         document.getElementById("cad-nome").value = "";
+        document.getElementById("cad-nascimento").value = "";
+        document.getElementById("cad-email").value = "";
         document.getElementById("cad-usuario").value = "";
         document.getElementById("cad-senha").value = "";
       } catch (e) {
@@ -918,6 +1380,9 @@
       const uid = document.getElementById("dir-select-membro").value;
       const m = todosMembros[uid];
       if (!m) return;
+      document.getElementById("dir-edit-nascimento").value = m.dataNascimento || "";
+      document.getElementById("dir-edit-email").value = m.emailContato || "";
+      document.getElementById("dir-edit-unidade").value = m.unidade || "";
       document.getElementById("dir-select-classe").value = m.classeAtual || "Amigo";
       document.getElementById("dir-classe-instrutor").value = m.classeInstrutor || "Amigo";
 
@@ -931,6 +1396,9 @@
 
     window.salvarMembroDiretor = async () => {
       const uidAlvo = document.getElementById("dir-select-membro").value;
+      const dataNascimento = document.getElementById("dir-edit-nascimento").value;
+      const emailContato = document.getElementById("dir-edit-email").value.trim();
+      const unidade = document.getElementById("dir-edit-unidade").value.trim();
       const classeAtual = document.getElementById("dir-select-classe").value;
       const classeInstrutor = document.getElementById("dir-classe-instrutor").value;
       const cargos = [];
@@ -940,11 +1408,14 @@
       if (document.getElementById("chk-diretor").checked) cargos.push("diretor");
 
       await update(dbRef(db, `usuarios/${uidAlvo}`), {
+        dataNascimento,
+        emailContato,
+        unidade,
         classeAtual,
         cargos,
         classeInstrutor: cargos.includes("instrutor") ? classeInstrutor : ""
       });
-      alert("Cargos e classe atualizados!");
+      alert("Dados, cargos e classe atualizados!");
     };
 
     window.criarAtividadeDiretor = async () => {
