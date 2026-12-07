@@ -607,10 +607,10 @@
         if (urlCustom) {
           box.innerHTML = `<img src="${urlCustom}" alt="Logo Clube Selva">`;
         } else {
-          const img = new Image();
-          img.onload = () => { box.innerHTML = `<img src="Logo Selva.jpg" alt="Logo Clube Selva">`; };
+         const img = new Image();
+          img.onload = () => { box.innerHTML = `<img src="Logo Selva.png" alt="Logo Clube Selva">`; };
           img.onerror = () => { box.innerHTML = LOGO_SVG; };
-          img.src = "Logo Selva.jpg";
+          img.src = "Logo Selva.png";
         }
       });
     }
