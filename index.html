@@ -33,7 +33,12 @@
       gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 15px; }
-    .brand img { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid var(--amarelo); background: #000; }
+    .logo-box {
+      width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--amarelo); background: #041020;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .logo-box img, .logo-box svg { width: 100%; height: 100%; object-fit: cover; }
     .brand h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
     .brand span { font-size: 0.85rem; color: var(--ciano); font-weight: bold; }
 
@@ -43,7 +48,12 @@
       padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
       text-align: center; border-top: 5px solid var(--ciano);
     }
-    #login-screen img { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 15px; background: #000; object-fit: cover; }
+    .login-logo {
+      width: 130px; height: 130px; border-radius: 50%; margin: 0 auto 15px;
+      background: #041020; border: 3px solid var(--amarelo); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-logo img, .login-logo svg { width: 100%; height: 100%; object-fit: cover; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; margin: 6px 0 14px;
       border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;
@@ -112,7 +122,7 @@
 
   <header>
     <div class="brand">
-      <img src="Logo Selva.jpg" alt="Brasão Clube Selva">
+      <div class="logo-box" id="header-logo-container"></div>
       <div>
         <h1>CLUBE DE DESBRAVADORES SELVA</h1>
         <span id="user-header-info">Portal de Classes, Unidades e Especialidades</span>
@@ -123,12 +133,12 @@
 
   <!-- TELA DE LOGIN -->
   <div id="login-screen">
-    <img src="Logo Selva.jpg" alt="Logo Selva">
+    <div class="login-logo" id="login-logo-container"></div>
     <h2 style="margin-bottom: 15px; color: var(--azul-escuro);">Acesso ao Clube</h2>
-    <label>Usuário ou E-mail:</label>
-    <input type="text" id="login-usuario" placeholder="Ex: Mauro.Gabriel">
+    <label>Usuário:</label>
+    <input type="text" id="login-usuario" placeholder="Ex: Mauro.Gabriel" autocomplete="username">
     <label>Senha:</label>
-    <input type="password" id="login-senha" placeholder="Digite sua senha">
+    <input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password">
     <button style="width:100%;" onclick="login()">Entrar no Portal</button>
     <p id="login-erro" style="color:#dc2626; font-size:0.85rem; margin-top:12px;"></p>
   </div>
@@ -276,8 +286,8 @@
         <h2>Cadastrar Novo Membro</h2>
         <label>Nome Completo:</label>
         <input type="text" id="cad-nome" placeholder="Nome do desbravador/líder">
-        <label>Usuário de Login (sem espaços):</label>
-        <input type="text" id="cad-usuario" placeholder="Ex: Joao.Silva">
+        <label>Usuário de Login (ex: Joao.Silva):</label>
+        <input type="text" id="cad-usuario" placeholder="Joao.Silva">
         <label>Senha Inicial (mín. 6 caracteres):</label>
         <input type="text" id="cad-senha" placeholder="Ex: Selva2026">
         <label>Unidade:</label>
@@ -354,7 +364,7 @@
       </div>
 
       <div class="card">
-        <h2>Criar Atividade para Comprovação</h2>
+        <h2>Criar Atividade & Ranking Geral</h2>
         <label>Título da Atividade:</label>
         <input type="text" id="dir-ativ-titulo" placeholder="Ex: Fogueira Conselho / Caminhada 5km">
         <label>Pontuação da Atividade:</label>
@@ -362,8 +372,7 @@
         <button onclick="criarAtividadeDiretor()">Disponibilizar Atividade</button>
 
         <hr style="margin: 18px 0; border:0; border-top:1px solid #e2e8f0;">
-        <h2>Ranking Geral das Unidades</h2>
-        <label>Nome da Unidade:</label>
+        <label>Nome da Unidade (Ranking Geral):</label>
         <input type="text" id="dir-unidade-nome" placeholder="Ex: Águia">
         <label>Pontuação Geral:</label>
         <input type="number" id="dir-unidade-pts" placeholder="Ex: 450">
@@ -371,18 +380,83 @@
       </div>
 
       <div class="card">
-        <h2>Lançar Comunicado & Aprovar Fotos</h2>
+        <h2>Comunicados, Aprovações & Logo</h2>
         <label>Título do Comunicado:</label>
         <input type="text" id="dir-com-titulo" placeholder="Ex: Reunião Especial Sábado">
         <label>Mensagem:</label>
         <textarea id="dir-com-msg" rows="2" placeholder="Digite o comunicado..."></textarea>
         <button onclick="lancarComunicado()">Publicar Comunicado</button>
 
-        <h3 style="font-size:0.95rem; margin: 18px 0 8px; color:var(--azul-escuro);">Solicitações Pendentes:</h3>
+        <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;">
+        <label>Atualizar Imagem Oficial da Logo (opcional):</label>
+        <input type="file" id="dir-upload-logo" accept="image/*" onchange="atualizarLogoOficial()">
+
+        <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Solicitações Pendentes:</h3>
         <div id="lista-aprovacoes-diretor"></div>
       </div>
     </div>
   </div>
+
+  <!-- SCRIPT DE RENDERIZAÇÃO DA LOGO OFICIAL (SVG EMBUTIDO + FALLBACK PARA Logo Selva.jpg) -->
+  <script>
+    const LOGO_SVG = `
+      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sky" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="65%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#071930"/>
+          </radialGradient>
+          <path id="topArc" d="M 46,145 A 104,104 0 0,1 254,145" />
+        </defs>
+        <circle cx="150" cy="150" r="144" fill="#071930" stroke="#f5a623" stroke-width="5"/>
+        <circle cx="150" cy="150" r="130" fill="url(#sky)"/>
+        <!-- Faixa superior creme -->
+        <path d="M 32,145 A 118,118 0 0,1 268,145 L 244,148 A 94,94 0 0,0 56,148 Z" fill="#fdf8e7" stroke="#071930" stroke-width="2"/>
+        <text fill="#071930" font-size="16" font-weight="900" letter-spacing="1.2">
+          <textPath href="#topArc" startOffset="50%" text-anchor="middle">CLUBE DE DESBRAVADORES</textPath>
+        </text>
+        <!-- Sol e silhueta da selva -->
+        <circle cx="150" cy="86" r="14" fill="#fef9c3"/>
+        <path d="M 55,180 Q 100,130 150,155 Q 200,125 245,180 Z" fill="#0d3b66"/>
+        <!-- Explorador central -->
+        <circle cx="150" cy="124" r="9" fill="#071930"/>
+        <ellipse cx="150" cy="118" rx="17" ry="4" fill="#071930"/>
+        <path d="M 138,135 L 162,135 L 166,182 L 134,182 Z" fill="#071930"/>
+        <path d="M 145,135 L 155,135 L 150,148 Z" fill="#f5a623"/>
+        <!-- Folhagens laterais -->
+        <path d="M 38,185 Q 25,135 55,105 Q 62,145 55,185 Z" fill="#009fe3" stroke="#071930" stroke-width="2"/>
+        <path d="M 262,185 Q 275,135 245,105 Q 238,145 245,185 Z" fill="#009fe3" stroke="#071930" stroke-width="2"/>
+        <!-- Faixa SELVA -->
+        <polygon points="36,182 62,176 62,216 36,210 46,196" fill="#f5a623" stroke="#071930" stroke-width="2"/>
+        <polygon points="264,182 238,176 238,216 264,210 254,196" fill="#f5a623" stroke="#071930" stroke-width="2"/>
+        <rect x="58" y="172" width="184" height="44" rx="8" fill="#fdf8e7" stroke="#071930" stroke-width="3"/>
+        <text x="150" y="203" text-anchor="middle" fill="#071930" font-size="31" font-weight="900" letter-spacing="3">SELVA</text>
+        <!-- Triângulo D1 Desbravadores -->
+        <polygon points="122,222 178,222 150,274" fill="#f5a623" stroke="#071930" stroke-width="2.5"/>
+        <polygon points="130,228 170,228 150,264" fill="#dc2626"/>
+        <polygon points="138,233 162,233 150,256" fill="#ffffff"/>
+        <line x1="142" y1="248" x2="158" y2="235" stroke="#0d3b66" stroke-width="3"/>
+      </svg>
+    `;
+
+    function aplicarLogoNaTela(urlCustom) {
+      const containers = [document.getElementById("header-logo-container"), document.getElementById("login-logo-container")];
+      containers.forEach(box => {
+        if (!box) return;
+        if (urlCustom) {
+          box.innerHTML = `<img src="${urlCustom}" alt="Logo Clube Selva">`;
+        } else {
+          // Tenta carregar Logo Selva.jpg; se não existir na pasta, exibe o brasão SVG embutido
+          const img = new Image();
+          img.onload = () => { box.innerHTML = `<img src="Logo Selva.jpg" alt="Logo Clube Selva">`; };
+          img.onerror = () => { box.innerHTML = LOGO_SVG; };
+          img.src = "Logo Selva.jpg";
+        }
+      });
+    }
+    aplicarLogoNaTela(null);
+  </script>
 
   <!-- FIREBASE SDK v10 (REALTIME DATABASE + AUTH + STORAGE) -->
   <script type="module">
@@ -457,10 +531,28 @@
     let dadosUsuario = null;
     let todosMembros = {};
 
-    function formatarLoginEmail(usuarioInput) {
-      const limpo = usuarioInput.trim().toLowerCase();
-      return limpo.includes("@") ? limpo : `${limpo}@clubeselva.com`;
+    // Converte o nome de usuário (ex: Mauro.Gabriel) para formato interno do Firebase Auth
+    function usuarioParaAuthId(usuarioInput) {
+      const limpo = usuarioInput.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+      return `${limpo}@selva.local`;
     }
+
+    // Carrega logo salva no banco se o Diretor tiver enviado a imagem JPG/PNG
+    onValue(dbRef(db, "config/logoUrl"), (snap) => {
+      if (snap.exists() && snap.val()) {
+        aplicarLogoNaTela(snap.val());
+      }
+    });
+
+    window.atualizarLogoOficial = async () => {
+      const file = document.getElementById("dir-upload-logo").files[0];
+      if (!file) return;
+      const logoRef = stRef(storage, `config/logo_oficial_${Date.now()}`);
+      await uploadBytes(logoRef, file);
+      const url = await getDownloadURL(logoRef);
+      await set(dbRef(db, "config/logoUrl"), url);
+      alert("Logo oficial do Clube Selva atualizada!");
+    };
 
     window.toggleClasseInstrutor = (prefixo) => {
       if (prefixo === 'cad') {
@@ -471,18 +563,24 @@
     };
 
     window.login = async () => {
-      const userRaw = document.getElementById("login-usuario").value;
+      const userRaw = document.getElementById("login-usuario").value.trim();
       const senha = document.getElementById("login-senha").value;
-      const email = formatarLoginEmail(userRaw);
       const erroEl = document.getElementById("login-erro");
       erroEl.innerText = "";
 
+      if (!userRaw || !senha) {
+        erroEl.innerText = "Informe o usuário e a senha.";
+        return;
+      }
+
+      const authId = usuarioParaAuthId(userRaw);
+
       try {
-        await signInWithEmailAndPassword(auth, email, senha);
+        await signInWithEmailAndPassword(auth, authId, senha);
       } catch (e) {
-        if (email === "mauro.gabriel@clubeselva.com" && senha === "Mauro.Gabriel" && (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential")) {
+        if (userRaw.toLowerCase() === "mauro.gabriel" && senha === "Mauro.Gabriel" && (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential")) {
           try {
-            const cred = await createUserWithEmailAndPassword(auth, email, senha);
+            const cred = await createUserWithEmailAndPassword(auth, authId, senha);
             await set(dbRef(db, `usuarios/${cred.user.uid}`), {
               nome: "Mauro Gabriel",
               usuario: "Mauro.Gabriel",
@@ -500,7 +598,7 @@
             return;
           }
         }
-        erroEl.innerText = "Usuário ou senha inválidos. Verifique também se a apiKey foi preenchida.";
+        erroEl.innerText = "Usuário ou senha incorretos.";
       }
     };
 
@@ -510,12 +608,12 @@
       if (user) {
         usuarioAtual = user;
         const snap = await get(dbRef(db, `usuarios/${user.uid}`));
-        dadosUsuario = snap.exists() ? snap.val() : { nome: user.email, cargos: ["desbravador"], unidade: "Geral" };
+        dadosUsuario = snap.exists() ? snap.val() : { nome: "Membro", cargos: ["desbravador"], unidade: "Geral" };
 
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "block";
         document.getElementById("btn-logout").style.display = "block";
-        document.getElementById("user-header-info").innerText = `${dadosUsuario.nome} | Unidade: ${dadosUsuario.unidade}`;
+        document.getElementById("user-header-info").innerText = `${dadosUsuario.nome} (@${dadosUsuario.usuario || ""}) | Unidade: ${dadosUsuario.unidade}`;
 
         montarAbasPorCargo(dadosUsuario.cargos || ["desbravador"]);
         carregarDadosTempoReal();
@@ -561,7 +659,6 @@
     };
 
     function carregarDadosTempoReal() {
-      // 1. Perfil do Desbravador logado
       onValue(dbRef(db, `usuarios/${usuarioAtual.uid}`), (snap) => {
         if (!snap.exists()) return;
         const d = snap.val();
@@ -584,7 +681,6 @@
         }).join("");
       });
 
-      // 2. Ranking Geral das Unidades
       onValue(dbRef(db, "unidades"), (snap) => {
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
@@ -607,7 +703,6 @@
         });
       });
 
-      // 3. Comunicados
       onValue(dbRef(db, "comunicados"), (snap) => {
         const div = document.getElementById("lista-comunicados");
         div.innerHTML = "";
@@ -618,7 +713,6 @@
         });
       });
 
-      // 4. Atividades criadas pelo Diretor
       onValue(dbRef(db, "atividades"), (snap) => {
         const sel = document.getElementById("envio-atividade-select");
         sel.innerHTML = "";
@@ -628,7 +722,6 @@
         });
       });
 
-      // 5. Membros (Instrutor, Conselheiro & Diretor)
       onValue(dbRef(db, "usuarios"), (snap) => {
         const selectDir = document.getElementById("dir-select-membro");
         const selectCons = document.getElementById("cons-select-dbv");
@@ -652,7 +745,7 @@
         document.getElementById("inst-nome-classe").innerText = classeDoInstrutor;
 
         Object.entries(todosMembros).forEach(([uid, u]) => {
-          selectDir.innerHTML += `<option value="${uid}">${u.nome} (${u.unidade})</option>`;
+          selectDir.innerHTML += `<option value="${uid}">${u.nome} (@${u.usuario || ""}) - ${u.unidade}</option>`;
 
           if (u.unidade === dadosUsuario.unidade) {
             tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${u.classeAtual || "-"}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
@@ -674,7 +767,6 @@
         carregarChecklistInstrutor();
       });
 
-      // 6. Solicitações de Especialidades e Atividades
       onValue(dbRef(db, "solicitacoes"), (snap) => {
         const divDbv = document.getElementById("minhas-solicitacoes");
         const divDir = document.getElementById("lista-aprovacoes-diretor");
@@ -699,7 +791,6 @@
       });
     }
 
-    // Cadastro de Membros pelo Diretor
     window.cadastrarNovoMembro = async () => {
       const nome = document.getElementById("cad-nome").value.trim();
       const usuarioRaw = document.getElementById("cad-usuario").value.trim();
@@ -719,8 +810,8 @@
       }
 
       try {
-        const email = formatarLoginEmail(usuarioRaw);
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, senha);
+        const authId = usuarioParaAuthId(usuarioRaw);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, authId, senha);
         await set(dbRef(db, `usuarios/${cred.user.uid}`), {
           nome,
           usuario: usuarioRaw,
@@ -733,7 +824,7 @@
           pontosIndividuais: 0
         });
         await signOut(secondaryAuth);
-        alert(`Membro ${nome} cadastrado com sucesso! Login: ${usuarioRaw}`);
+        alert(`Membro ${nome} cadastrado! Usuário de acesso: ${usuarioRaw}`);
         document.getElementById("cad-nome").value = "";
         document.getElementById("cad-usuario").value = "";
         document.getElementById("cad-senha").value = "";
