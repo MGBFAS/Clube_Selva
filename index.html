@@ -79,6 +79,10 @@
     .btn-vermelho { background: var(--vermelho); }
     .btn-vermelho:hover { background: #b91c1c; }
 
+    .inline-row { display: flex; gap: 8px; align-items: center; margin: 5px 0 12px; }
+    .inline-row select, .inline-row input { margin: 0; }
+    .inline-row button { flex-shrink: 0; }
+
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
     .auth-tab {
       flex: 1; padding: 9px; text-align: center; border-radius: 6px;
@@ -230,7 +234,7 @@
           </div>
           <div>
             <label>Sua Unidade:</label>
-            <input type="text" id="auto-unidade" placeholder="Ex: Águia, Leão..." />
+            <select id="auto-unidade"></select>
           </div>
         </div>
 
@@ -553,7 +557,7 @@
             <input type="text" id="resgate-uid" placeholder="UID do Firebase Authentication" style="margin:2px 0;" />
             <input type="text" id="resgate-nome" placeholder="Nome Completo do Membro" style="margin:2px 0;" />
             <input type="text" id="resgate-usuario" placeholder="Usuário (ex: rafaelabatista)" style="margin:2px 0;" />
-            <input type="text" id="resgate-unidade" placeholder="Unidade (ex: Águia)" style="margin:2px 0;" />
+            <select id="resgate-unidade" style="margin:2px 0;"></select>
           </div>
           <select id="resgate-classe" style="margin:6px 0 10px;">
             <option value="Amigo">Amigo</option>
@@ -565,6 +569,29 @@
           </select>
           <button class="btn-ciano" style="width:100%;" onclick="resgatarCadastroPorUID()">Criar Registro & Aprovar Membro</button>
         </details>
+      </div>
+
+      <!-- GESTÃO DE UNIDADES DO CLUBE -->
+      <div class="card">
+        <h2>Unidades do Clube (Águia, Pantera, Leão e Panda)</h2>
+        <div class="grid-2">
+          <div class="sub-box" style="margin:0;">
+            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">➕ Inserir Nova Unidade</h3>
+            <label>Nome da Nova Unidade:</label>
+            <div class="inline-row">
+              <input type="text" id="dir-nova-unidade-nome" placeholder="Ex: Falcão, Tigre, Lobo..." />
+              <button class="btn-verde" onclick="criarNovaUnidade()">+ Adicionar Unidade</button>
+            </div>
+            <p style="font-size:0.8rem; color:#475569;">
+              A nova unidade ficará disponível imediatamente na troca de unidades dos membros, no cadastro e no ranking.
+            </p>
+          </div>
+
+          <div class="sub-box" style="margin:0;">
+            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">🏕️ Unidades Ativas Atualmente</h3>
+            <div id="dir-lista-unidades-badges" style="margin-top:4px;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- LANÇAR ESPECIALIDADES E CLASSES -->
@@ -630,7 +657,7 @@
             </div>
             <div>
               <label>Unidade:</label>
-              <input type="text" id="cad-unidade" placeholder="Ex: Águia, Leão, Falcão..." />
+              <select id="cad-unidade"></select>
             </div>
           </div>
 
@@ -682,8 +709,8 @@
         </div>
 
         <div class="card">
-          <h2>Gerenciar Cargos, Dados e Classes</h2>
-          <label>Selecionar Membro Aprovado:</label>
+          <h2>Gerenciar Cargos, Dados e Unidades</h2>
+          <label>Selecionar Membro (incluindo você mesmo):</label>
           <select id="dir-select-membro" onchange="preencherDadosMembroDiretor()"></select>
 
           <div class="grid-2">
@@ -692,8 +719,8 @@
               <input type="date" id="dir-edit-nascimento" />
             </div>
             <div>
-              <label>Unidade:</label>
-              <input type="text" id="dir-edit-unidade" placeholder="Unidade do membro" />
+              <label>Unidade do Membro:</label>
+              <select id="dir-edit-unidade"></select>
             </div>
           </div>
 
@@ -730,7 +757,7 @@
             </select>
           </div>
 
-          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados e Cargos</button>
+          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados, Unidade e Cargos</button>
         </div>
 
         <div class="card">
@@ -742,8 +769,8 @@
           <button onclick="criarAtividadeDiretor()">Disponibilizar Atividade</button>
 
           <hr style="margin: 18px 0; border:0; border-top:1px solid #e2e8f0;" />
-          <label>Nome da Unidade (Ranking Geral):</label>
-          <input type="text" id="dir-unidade-nome" placeholder="Ex: Águia" />
+          <label>Unidade (Ranking Geral):</label>
+          <select id="dir-unidade-nome"></select>
           <label>Pontuação Geral:</label>
           <input type="number" id="dir-unidade-pts" placeholder="Ex: 450" />
           <button class="btn-amarelo" onclick="salvarRankingUnidade()">Atualizar Ranking Geral</button>
@@ -850,6 +877,7 @@
 
   <!-- CURRÍCULO COMPLETO DAS CLASSES E LISTA OFICIAL DE ESPECIALIDADES -->
   <script>
+    const UNIDADES_PADRAO = ["Águia", "Pantera", "Leão", "Panda"];
     const ORDEM_CLASSES = ["Amigo", "Companheiro", "Pesquisador", "Pioneiro", "Excursionista", "Guia"];
 
     const CLASSES_AVANCADAS_NOMES = {
@@ -1275,6 +1303,8 @@
     let usuarioAtual = null;
     let dadosUsuario = null;
     let todosMembros = {};
+    let unidadesCadastradas = {};
+    let listaUnidadesDisponiveis = [...UNIDADES_PADRAO];
     let planejamentoAtualLista = [];
     let configEmailJS = null;
     let enviosAniversarioAno = {};
@@ -1283,6 +1313,12 @@
     function usuarioParaAuthId(usuarioInput) {
       const limpo = usuarioInput.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
       return `${limpo}@selva.local`;
+    }
+
+    function unidadeParaId(nomeUnidade) {
+      return nomeUnidade.trim().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
 
     function formatarDataBR(isoDate) {
@@ -1300,6 +1336,73 @@
       if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
       return idade;
     }
+
+    function popularSelectUnidade(selectId, valorPreferido) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const valorAtual = valorPreferido !== undefined ? valorPreferido : sel.value;
+      const opcoes = new Set(listaUnidadesDisponiveis);
+      if (valorAtual && !["Diretoria", "A definir"].includes(valorAtual)) {
+        opcoes.add(valorAtual);
+      }
+      sel.innerHTML = Array.from(opcoes)
+        .map(un => `<option value="${un.replace(/"/g, '&quot;')}">${un}</option>`)
+        .join("");
+      if (valorAtual && sel.querySelector(`option[value="${valorAtual.replace(/"/g, '&quot;')}"]`)) {
+        sel.value = valorAtual;
+      } else if (listaUnidadesDisponiveis.length > 0) {
+        sel.value = listaUnidadesDisponiveis[0];
+      }
+    }
+
+    function sincronizarSelectsDeUnidades() {
+      const todas = new Set(UNIDADES_PADRAO);
+      Object.values(unidadesCadastradas).forEach(u => {
+        if (u?.nome && !["Diretoria", "A definir"].includes(u.nome)) todas.add(u.nome);
+      });
+      Object.values(todosMembros).forEach(m => {
+        if (m?.unidade && !["Diretoria", "A definir"].includes(m.unidade)) todas.add(m.unidade);
+      });
+      listaUnidadesDisponiveis = Array.from(todas);
+
+      popularSelectUnidade("auto-unidade");
+      popularSelectUnidade("resgate-unidade");
+      popularSelectUnidade("cad-unidade");
+      popularSelectUnidade("dir-edit-unidade");
+      popularSelectUnidade("dir-unidade-nome");
+
+      const badgesDiv = document.getElementById("dir-lista-unidades-badges");
+      if (badgesDiv) {
+        badgesDiv.innerHTML = listaUnidadesDisponiveis
+          .map(un => `<span class="badge badge-cls">🏕️ ${un}</span>`)
+          .join("");
+      }
+    }
+    sincronizarSelectsDeUnidades();
+
+    window.criarNovaUnidade = async () => {
+      const input = document.getElementById("dir-nova-unidade-nome");
+      const nomeBruto = (input?.value || "").trim().replace(/\s+/g, " ");
+      if (!nomeBruto) return alert("Digite o nome da nova unidade.");
+
+      const existe = listaUnidadesDisponiveis.some(u => u.toLowerCase() === nomeBruto.toLowerCase());
+      const nomeFinal = existe
+        ? listaUnidadesDisponiveis.find(u => u.toLowerCase() === nomeBruto.toLowerCase())
+        : nomeBruto;
+
+      const id = unidadeParaId(nomeFinal);
+      const ptsAtuais = unidadesCadastradas[id]?.pontosGerais || 0;
+      await update(dbRef(db, `unidades/${id}`), {
+        nome: nomeFinal,
+        pontosGerais: ptsAtuais
+      });
+
+      input.value = "";
+      sincronizarSelectsDeUnidades();
+      document.getElementById("dir-edit-unidade").value = nomeFinal;
+      document.getElementById("cad-unidade").value = nomeFinal;
+      alert(`Unidade "${nomeFinal}" pronta para uso!`);
+    };
 
     onValue(dbRef(db, "config/logoUrl"), (snap) => {
       if (snap.exists() && snap.val()) aplicarLogoNaTela(snap.val());
@@ -1428,7 +1531,7 @@
               dataNascimento: "2005-03-19",
               emailContato: "",
               usuario: "Mauro.Gabriel",
-              unidade: "Diretoria",
+              unidade: "Águia",
               cargos: ["diretor", "instrutor", "conselheiro", "desbravador"],
               classeAtual: "Guia",
               classeInstrutor: "Guia",
@@ -1459,7 +1562,6 @@
         usuarioAtual = user;
         const userNodeRef = dbRef(db, `usuarios/${user.uid}`);
 
-        // Recupera automaticamente contas que existem no Authentication mas não tinham nó no Realtime Database
         const checkSnap = await get(userNodeRef);
         if (!checkSnap.exists()) {
           const loginBase = (user.email || "membro").split("@")[0];
@@ -1469,7 +1571,7 @@
             dataNascimento: isDiretorPadrao ? "2005-03-19" : "",
             emailContato: "",
             usuario: loginBase,
-            unidade: isDiretorPadrao ? "Diretoria" : "A definir",
+            unidade: isDiretorPadrao ? "Águia" : "Águia",
             cargos: isDiretorPadrao ? ["diretor", "instrutor", "conselheiro", "desbravador"] : ["desbravador"],
             classeAtual: isDiretorPadrao ? "Guia" : "Amigo",
             classeInstrutor: isDiretorPadrao ? "Guia" : "",
@@ -1895,13 +1997,21 @@
       });
 
       onValue(dbRef(db, "unidades"), (snap) => {
+        unidadesCadastradas = snap.exists() ? snap.val() : {};
+        sincronizarSelectsDeUnidades();
+
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
         tbodyDbv.innerHTML = "";
         tbodyCons.innerHTML = "";
 
-        if (!snap.exists()) return;
-        const unidadesArr = Object.values(snap.val()).sort((a, b) => (b.pontosGerais || 0) - (a.pontosGerais || 0));
+        const mapaRanking = new Map();
+        UNIDADES_PADRAO.forEach(un => mapaRanking.set(un, { nome: un, pontosGerais: 0, rankingInterno: null }));
+        Object.values(unidadesCadastradas).forEach(u => {
+          if (u?.nome) mapaRanking.set(u.nome, { ...mapaRanking.get(u.nome), ...u });
+        });
+
+        const unidadesArr = Array.from(mapaRanking.values()).sort((a, b) => (b.pontosGerais || 0) - (a.pontosGerais || 0));
 
         unidadesArr.forEach((data, idx) => {
           const row = `<tr><td>${idx + 1}º</td><td>${data.nome}</td><td><strong>${data.pontosGerais || 0}</strong></td></tr>`;
@@ -1956,13 +2066,14 @@
         tbodyInst.innerHTML = "";
         divPendentes.innerHTML = "";
         todosMembros = snap.exists() ? snap.val() : {};
+        sincronizarSelectsDeUnidades();
 
         const classeInst = dadosUsuario.classeInstrutor || "Amigo";
         document.getElementById("cons-nome-unidade").innerText = dadosUsuario.unidade;
         document.getElementById("inst-nome-classe").innerText = classeInst;
 
         let qtdPendentes = 0;
-        const unidadesSet = new Set();
+        const unidadesSet = new Set(listaUnidadesDisponiveis);
         const opcoesIndividuais = [];
 
         Object.entries(todosMembros).forEach(([uid, u]) => {
@@ -1970,6 +2081,9 @@
 
           if (status === "pendente") {
             qtdPendentes++;
+            const optsUnidadePend = listaUnidadesDisponiveis.map(un =>
+              `<option value="${un.replace(/"/g, '&quot;')}" ${u.unidade === un ? "selected" : ""}>${un}</option>`
+            ).join("");
             divPendentes.innerHTML += `
               <div class="sub-box">
                 <strong>${u.nome}</strong> <span style="color:var(--ciano); font-size:0.85rem;">(@${u.usuario || ""})</span><br>
@@ -1977,7 +2091,7 @@
                 <div class="grid-2" style="margin-top:8px;">
                   <div>
                     <label style="font-size:0.78rem;">Unidade:</label>
-                    <input type="text" id="pend-un-${uid}" value="${u.unidade || ""}" style="margin:2px 0 8px; padding:6px;">
+                    <select id="pend-un-${uid}" style="margin:2px 0 8px; padding:6px;">${optsUnidadePend}</select>
                   </div>
                   <div>
                     <label style="font-size:0.78rem;">Classe:</label>
@@ -2001,9 +2115,10 @@
 
           if (status === "recusado") return;
 
-          if (u.unidade) unidadesSet.add(u.unidade);
-          selectDir.innerHTML += `<option value="${uid}">${u.nome} (@${u.usuario || ""}) - ${u.unidade}</option>`;
-          opcoesIndividuais.push(`<option value="${uid}">👤 ${u.nome} (@${u.usuario || ""}) - ${u.unidade}</option>`);
+          if (u.unidade && !["Diretoria", "A definir"].includes(u.unidade)) unidadesSet.add(u.unidade);
+          const marcacaoEu = uid === usuarioAtual.uid ? " [VOCÊ]" : "";
+          selectDir.innerHTML += `<option value="${uid}">${u.nome}${marcacaoEu} (@${u.usuario || ""}) - ${u.unidade}</option>`;
+          opcoesIndividuais.push(`<option value="${uid}">👤 ${u.nome}${marcacaoEu} (@${u.usuario || ""}) - ${u.unidade}</option>`);
 
           if (u.unidade === dadosUsuario.unidade) {
             tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
@@ -2017,7 +2132,7 @@
         });
 
         let htmlAlvos = `<option value="TODOS">📢 Todos os Membros Ativos do Clube</option>`;
-        Array.from(unidadesSet).sort().forEach(un => {
+        Array.from(unidadesSet).forEach(un => {
           htmlAlvos += `<option value="UNIDADE:${un}">🏕️ Toda a Unidade: ${un}</option>`;
         });
         htmlAlvos += `<optgroup label="Membro Individual">${opcoesIndividuais.join("")}</optgroup>`;
@@ -2111,7 +2226,6 @@
       document.getElementById("resgate-uid").value = "";
       document.getElementById("resgate-nome").value = "";
       document.getElementById("resgate-usuario").value = "";
-      document.getElementById("resgate-unidade").value = "";
       alert(`Membro ${nome} registrado e aprovado com sucesso!`);
     };
 
@@ -2402,8 +2516,8 @@
       const pontos = Number(document.getElementById("rank-int-pts").value);
       if (!nome) return alert("Informe o nome do desbravador.");
 
-      const unidadeId = dadosUsuario.unidade.toLowerCase().replace(/\s+/g, "-");
-      const membroId = nome.toLowerCase().replace(/\s+/g, "-");
+      const unidadeId = unidadeParaId(dadosUsuario.unidade);
+      const membroId = unidadeParaId(nome);
       await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
       await set(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`), { nome, pontos });
 
@@ -2415,9 +2529,9 @@
       const uid = document.getElementById("dir-select-membro").value;
       const m = todosMembros[uid];
       if (!m) return;
+      popularSelectUnidade("dir-edit-unidade", m.unidade);
       document.getElementById("dir-edit-nascimento").value = m.dataNascimento || "";
       document.getElementById("dir-edit-email").value = m.emailContato || "";
-      document.getElementById("dir-edit-unidade").value = m.unidade || "";
       document.getElementById("dir-select-classe").value = m.classeAtual || "Amigo";
       document.getElementById("dir-classe-instrutor").value = m.classeInstrutor || "Amigo";
 
@@ -2450,7 +2564,7 @@
         cargos,
         classeInstrutor: cargos.includes("instrutor") ? classeInstrutor : ""
       });
-      alert("Dados, cargos e classe atualizados!");
+      alert("Dados, unidade e cargos atualizados!");
     };
 
     window.criarAtividadeDiretor = async () => {
@@ -2466,7 +2580,7 @@
       const nome = document.getElementById("dir-unidade-nome").value.trim();
       const pontosGerais = Number(document.getElementById("dir-unidade-pts").value);
       if (!nome) return;
-      const id = nome.toLowerCase().replace(/\s+/g, "-");
+      const id = unidadeParaId(nome);
       await update(dbRef(db, `unidades/${id}`), { nome, pontosGerais });
       alert("Ranking Geral atualizado!");
     };
