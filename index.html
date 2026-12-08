@@ -137,6 +137,14 @@
     .req-done { color: var(--verde); font-weight: 600; }
     .sub-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 
+    .criterio-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 6px; margin-bottom: 6px; font-size: 0.88rem;
+    }
+    .criterio-row label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; flex: 1; }
+    .criterio-row input[type="checkbox"] { width: 17px; height: 17px; margin: 0; flex-shrink: 0; }
+
     .bday-banner {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
       border: 2px solid var(--amarelo); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;
@@ -421,6 +429,12 @@
             <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
             <tbody id="tabela-ranking-semanal-dbv"></tbody>
           </table>
+
+          <h3 style="font-size:0.98rem; margin:18px 0 6px; color:var(--azul-escuro);">Ranking Interno da Minha Unidade</h3>
+          <table>
+            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
+            <tbody id="tabela-ranking-interno-dbv"></tbody>
+          </table>
         </div>
       </div>
 
@@ -536,35 +550,68 @@
           <div class="req-box" id="cons-checklist-container" style="margin-bottom:14px;"></div>
 
           <label>Atividade / Pontuação Extra na Unidade:</label>
-          <input type="text" id="cons-ativ-desc" placeholder="Ex: Uniforme impecável / Presença" />
+          <input type="text" id="cons-ativ-desc" placeholder="Ex: Prova de Nós / Gincana" />
           <input type="number" id="cons-ativ-pts" value="20" />
           <button onclick="lancarAtividadeMembro('conselheiro')">Lançar Pontuação</button>
         </div>
 
         <div class="card">
-          <h2>Apontamento Semanal da Unidade (Presença, Uniforme, etc.)</h2>
+          <h2>Apontamento Semanal da Unidade (Requisitos do Diretor)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Apontamento recorrente semanal da unidade para acompanhar presença, uniforme, bíblia e pontualidade.
+            Marque os requisitos lançados pelo diretor que foram cumpridos na semana. A pontuação de cada item é definida pela Diretoria.
           </p>
           <label>Semana / Data de Referência:</label>
           <input type="date" id="cons-sem-data" />
           <label>Desbravador da Unidade:</label>
           <select id="cons-sem-membro"></select>
-          <label>Critério / Observação Semanal:</label>
-          <input type="text" id="cons-sem-obs" placeholder="Ex: Presença + Uniforme completo + Bíblia" />
-          <label>Pontos da Semana:</label>
-          <input type="number" id="cons-sem-pts" value="10" />
+
+          <label>Requisitos Semanais Cumpridos:</label>
+          <div id="cons-sem-requisitos-lista" class="sub-box"></div>
+
           <button class="btn-verde" style="width:100%;" onclick="salvarApontamentoSemanal()">Salvar Apontamento Semanal</button>
 
           <table>
-            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
-            <tbody id="tabela-ranking-interno"></tbody>
+            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos Semanais</th></tr></thead>
+            <tbody id="tabela-ranking-semanal-cons"></tbody>
           </table>
+        </div>
+      </div>
 
-          <h3 style="margin-top:20px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades (Gerado pela Diretoria)</h3>
+      <div class="grid-2">
+        <div class="card destaque-amarelo">
+          <h2>Ranking Geral — Lançar Critérios da Minha Unidade</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Selecione o que sua unidade cumpriu nos critérios/eventos cadastrados pelo diretor (ex.: Dia Mundial). Os pontos definidos pelo diretor serão somados ao Ranking Geral de todas as unidades.
+          </p>
+          <div id="cons-rg-criterios-lista" class="sub-box"></div>
+          <button class="btn-amarelo" style="width:100%;" onclick="lancarRankingGeralUnidadeConselheiro()">Lançar Pontos no Ranking Geral</button>
+
+          <h3 style="margin-top:18px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
           <table>
             <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
             <tbody id="tabela-ranking-conselheiro"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Ranking Interno da Unidade (Conselheiro)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Crie e atualize o ranking interno da sua unidade com a pontuação que você definir para cada atividade ou conquista interna.
+          </p>
+          <label>Desbravador da Unidade:</label>
+          <select id="cons-int-membro"></select>
+          <label>Atividade / Motivo Interno:</label>
+          <input type="text" id="cons-int-motivo" placeholder="Ex: Desafio de Bíblia / Limpeza do canto" />
+          <label>Pontos a Adicionar (ou usar negativo para descontar):</label>
+          <input type="number" id="cons-int-pts" value="15" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-ciano" style="flex:1;" onclick="lancarRankingInternoUnidade()">Lançar no Ranking Interno</button>
+            <button class="btn-vermelho" onclick="zerarRankingInternoUnidade()">Zerar Interno</button>
+          </div>
+
+          <table>
+            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos Internos</th></tr></thead>
+            <tbody id="tabela-ranking-interno"></tbody>
           </table>
         </div>
       </div>
@@ -645,6 +692,43 @@
               </tr>
             </thead>
             <tbody id="dir-tabela-membros-detalhada"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REQUISITOS DO APONTAMENTO SEMANAL E CRITÉRIOS DO RANKING GERAL (DIRETOR) -->
+      <div class="grid-2">
+        <div class="card destaque-amarelo">
+          <h2>Requisitos do Apontamento Semanal (Diretor)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Defina os requisitos semanais (ex.: Presença, Uniforme) e quantos pontos cada um vale para os conselheiros apontarem.
+          </p>
+          <label>Nome do Requisito Semanal:</label>
+          <input type="text" id="dir-req-sem-nome" placeholder="Ex: Uniforme Completo / Presença" />
+          <label>Pontos do Requisito:</label>
+          <input type="number" id="dir-req-sem-pts" value="10" />
+          <button class="btn-verde" style="width:100%;" onclick="adicionarRequisitoSemanalDiretor()">+ Adicionar Requisito Semanal</button>
+
+          <table>
+            <thead><tr><th>Requisito</th><th>Pontos</th><th style="width:75px;">Ação</th></tr></thead>
+            <tbody id="dir-tabela-req-semanais"></tbody>
+          </table>
+        </div>
+
+        <div class="card destaque-amarelo">
+          <h2>Critérios / Eventos do Ranking Geral (Diretor)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Cadastre os eventos ou critérios para todas as unidades (ex.: Dia Mundial) e defina quantos pontos vale cada um.
+          </p>
+          <label>Nome do Critério / Evento Geral:</label>
+          <input type="text" id="dir-rg-crit-nome" placeholder="Ex: Dia Mundial dos Desbravadores" />
+          <label>Pontuação para Todas as Unidades:</label>
+          <input type="number" id="dir-rg-crit-pts" value="100" />
+          <button class="btn-amarelo" style="width:100%;" onclick="adicionarCriterioRankingGeralDiretor()">+ Adicionar Critério ao Ranking Geral</button>
+
+          <table>
+            <thead><tr><th>Critério / Evento</th><th>Pontos</th><th style="width:75px;">Ação</th></tr></thead>
+            <tbody id="dir-tabela-criterios-rg"></tbody>
           </table>
         </div>
       </div>
@@ -854,15 +938,15 @@
         </div>
 
         <div class="card">
-          <h2>Ranking Geral das Unidades (Diretoria)</h2>
+          <h2>Ajuste Manual de Pontos Gerais da Unidade</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            O Ranking Geral das Unidades é gerado e atualizado exclusivamente pela Diretoria.
+            Caso precise definir ou ajustar diretamente o total de pontos gerais de uma unidade:
           </p>
-          <label>Unidade (Ranking Geral):</label>
+          <label>Unidade:</label>
           <select id="dir-unidade-nome"></select>
-          <label>Pontuação Geral:</label>
+          <label>Pontuação Geral Total:</label>
           <input type="number" id="dir-unidade-pts" placeholder="Ex: 450" />
-          <button class="btn-amarelo" onclick="salvarRankingUnidade()">Atualizar Ranking Geral</button>
+          <button class="btn-amarelo" onclick="salvarRankingUnidade()">Salvar Pontuação Geral</button>
         </div>
 
         <div class="card">
@@ -1410,6 +1494,8 @@
     let todosMembros = {};
     let unidadesCadastradas = {};
     let listaUnidadesDisponiveis = [...UNIDADES_PADRAO];
+    let requisitosSemanaisObj = {};
+    let criteriosRankingGeralObj = {};
     let planejamentoAtualLista = [];
     let comunicadosLista = [];
     let configEmailJS = null;
@@ -1527,6 +1613,161 @@
     }
     sincronizarSelectsDeUnidades();
 
+    // ==================== REQUISITOS SEMANAIS & CRITÉRIOS DO RANKING GERAL (DIRETOR) ====================
+    window.adicionarRequisitoSemanalDiretor = async () => {
+      const nome = document.getElementById("dir-req-sem-nome").value.trim();
+      const pontos = Number(document.getElementById("dir-req-sem-pts").value);
+      if (!nome || isNaN(pontos)) return alert("Informe o nome e a pontuação do requisito semanal.");
+
+      await push(dbRef(db, "config/requisitosSemanais"), { nome, pontos });
+      document.getElementById("dir-req-sem-nome").value = "";
+      alert("Requisito semanal adicionado!");
+    };
+
+    window.removerRequisitoSemanalDiretor = async (id) => {
+      await remove(dbRef(db, `config/requisitosSemanais/${id}`));
+    };
+
+    window.adicionarCriterioRankingGeralDiretor = async () => {
+      const nome = document.getElementById("dir-rg-crit-nome").value.trim();
+      const pontos = Number(document.getElementById("dir-rg-crit-pts").value);
+      if (!nome || isNaN(pontos)) return alert("Informe o nome do critério/evento e sua pontuação.");
+
+      await push(dbRef(db, "config/criteriosRankingGeral"), { nome, pontos });
+      document.getElementById("dir-rg-crit-nome").value = "";
+      alert("Critério adicionado ao Ranking Geral para todas as unidades!");
+    };
+
+    window.removerCriterioRankingGeralDiretor = async (id) => {
+      await remove(dbRef(db, `config/criteriosRankingGeral/${id}`));
+    };
+
+    function renderizarRequisitosSemanaisNaTela() {
+      const tbodyDir = document.getElementById("dir-tabela-req-semanais");
+      const boxCons = document.getElementById("cons-sem-requisitos-lista");
+      const entradas = Object.entries(requisitosSemanaisObj || {});
+
+      if (tbodyDir) {
+        tbodyDir.innerHTML = entradas.length > 0
+          ? entradas.map(([id, r]) => `
+            <tr>
+              <td><strong>${r.nome}</strong></td>
+              <td><strong>${r.pontos} pts</strong></td>
+              <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerRequisitoSemanalDiretor('${id}')">Excluir</button></td>
+            </tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum requisito semanal cadastrado pelo diretor.</td></tr>`;
+      }
+
+      if (boxCons) {
+        boxCons.innerHTML = entradas.length > 0
+          ? entradas.map(([id, r]) => `
+            <div class="criterio-row">
+              <label>
+                <input type="checkbox" class="cons-req-sem-chk" data-id="${id}" data-nome="${(r.nome || "").replace(/"/g, "&quot;")}" data-pts="${r.pontos}" />
+                <span>${r.nome}</span>
+              </label>
+              <span class="badge badge-cls">+${r.pontos} pts</span>
+            </div>`).join("")
+          : `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os requisitos semanais.</p>`;
+      }
+    }
+
+    function renderizarCriteriosRankingGeralNaTela() {
+      const tbodyDir = document.getElementById("dir-tabela-criterios-rg");
+      const boxCons = document.getElementById("cons-rg-criterios-lista");
+      const entradas = Object.entries(criteriosRankingGeralObj || {});
+
+      if (tbodyDir) {
+        tbodyDir.innerHTML = entradas.length > 0
+          ? entradas.map(([id, c]) => `
+            <tr>
+              <td><strong>${c.nome}</strong></td>
+              <td><strong>${c.pontos} pts</strong></td>
+              <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerCriterioRankingGeralDiretor('${id}')">Excluir</button></td>
+            </tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum critério do Ranking Geral cadastrado pelo diretor.</td></tr>`;
+      }
+
+      if (boxCons) {
+        boxCons.innerHTML = entradas.length > 0
+          ? entradas.map(([id, c]) => `
+            <div class="criterio-row">
+              <label>
+                <input type="checkbox" class="cons-rg-crit-chk" data-id="${id}" data-nome="${(c.nome || "").replace(/"/g, "&quot;")}" data-pts="${c.pontos}" />
+                <span>${c.nome}</span>
+              </label>
+              <span class="badge badge-esp">+${c.pontos} pts</span>
+            </div>`).join("")
+          : `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os critérios/eventos do Ranking Geral.</p>`;
+      }
+    }
+
+    window.lancarRankingGeralUnidadeConselheiro = async () => {
+      const marcadas = Array.from(document.querySelectorAll(".cons-rg-crit-chk:checked"));
+      if (marcadas.length === 0) return alert("Selecione pelo menos um critério/evento cumprido pela sua unidade.");
+
+      let somaPontos = 0;
+      const nomesCrit = [];
+      marcadas.forEach(chk => {
+        somaPontos += Number(chk.dataset.pts) || 0;
+        nomesCrit.push(chk.dataset.nome);
+      });
+
+      const nomeUnidade = dadosUsuario.unidade;
+      const unidadeId = unidadeParaId(nomeUnidade);
+      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}`));
+      const atualPts = snapAtual.exists() ? (Number(snapAtual.val().pontosGerais) || 0) : 0;
+      const novoTotal = atualPts + somaPontos;
+
+      await update(dbRef(db, `unidades/${unidadeId}`), {
+        nome: nomeUnidade,
+        pontosGerais: novoTotal
+      });
+
+      await push(dbRef(db, `unidades/${unidadeId}/lancamentosRankingGeral`), {
+        criterios: nomesCrit,
+        pontos: somaPontos,
+        totalAcumulado: novoTotal,
+        conselheiro: dadosUsuario.nome,
+        data: new Date().toISOString()
+      });
+
+      marcadas.forEach(chk => { chk.checked = false; });
+      alert(`+${somaPontos} pts lançados no Ranking Geral para a unidade ${nomeUnidade} (${nomesCrit.join(", ")})!`);
+    };
+
+    // ==================== RANKING INTERNO DA UNIDADE (CONSELHEIRO) ====================
+    window.lancarRankingInternoUnidade = async () => {
+      const nome = document.getElementById("cons-int-membro").value.trim();
+      const motivo = document.getElementById("cons-int-motivo").value.trim() || "Atividade interna da unidade";
+      const ptsAdd = Number(document.getElementById("cons-int-pts").value);
+
+      if (!nome || isNaN(ptsAdd)) return alert("Selecione o desbravador e informe a pontuação.");
+
+      const unidadeId = unidadeParaId(dadosUsuario.unidade);
+      const membroId = unidadeParaId(nome);
+      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`));
+      const ptsAnteriores = snapAtual.exists() ? (Number(snapAtual.val().pontos) || 0) : 0;
+      const novoTotal = ptsAnteriores + ptsAdd;
+
+      await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
+      await set(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`), {
+        nome,
+        pontos: novoTotal,
+        ultimoMotivo: motivo,
+        atualizadoEm: new Date().toISOString()
+      });
+
+      document.getElementById("cons-int-motivo").value = "";
+      alert(`Ranking interno atualizado para ${nome}: ${ptsAdd >= 0 ? "+" : ""}${ptsAdd} pts (Total interno: ${novoTotal} pts).`);
+    };
+
+    window.zerarRankingInternoUnidade = async () => {
+      const unidadeId = unidadeParaId(dadosUsuario.unidade);
+      await remove(dbRef(db, `unidades/${unidadeId}/rankingInterno`));
+      alert(`Ranking interno da unidade ${dadosUsuario.unidade} zerado.`);
+    };
+
     window.criarNovaUnidade = async () => {
       const input = document.getElementById("dir-nova-unidade-nome");
       const nomeBruto = (input?.value || "").trim().replace(/\s+/g, " ");
@@ -1550,6 +1791,16 @@
       document.getElementById("cad-unidade").value = nomeFinal;
       alert(`Unidade "${nomeFinal}" pronta para uso!`);
     };
+
+    onValue(dbRef(db, "config/requisitosSemanais"), (snap) => {
+      requisitosSemanaisObj = snap.exists() ? snap.val() : {};
+      renderizarRequisitosSemanaisNaTela();
+    });
+
+    onValue(dbRef(db, "config/criteriosRankingGeral"), (snap) => {
+      criteriosRankingGeralObj = snap.exists() ? snap.val() : {};
+      renderizarCriteriosRankingGeralNaTela();
+    });
 
     onValue(dbRef(db, "config/logoUrl"), (snap) => {
       if (snap.exists() && snap.val()) aplicarLogoNaTela(snap.val());
@@ -1998,19 +2249,26 @@
       const posUnidade = idxUnidade >= 0 ? `${idxUnidade + 1}º lugar (${unidadesArr[idxUnidade].pontosGerais || 0} pts da unidade)` : "Não ranqueada";
 
       const unidadeId = unidadeParaId(dadosUsuario.unidade || "");
-      const internoObj = unidadesCadastradas[unidadeId]?.rankingInterno || {};
-      const listaInterna = Object.values(internoObj).sort((a, b) => b.pontos - a.pontos);
-      const posInternaIdx = listaInterna.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
-      const itemInterno = posInternaIdx >= 0 ? listaInterna[posInternaIdx] : null;
-      const posSemanalTexto = itemInterno
-        ? `${posInternaIdx + 1}º lugar na unidade (${itemInterno.pontos} pts semanais)`
-        : `${dadosUsuario.pontosIndividuais || 0} pts individuais acumulados`;
+      const semObj = unidadesCadastradas[unidadeId]?.rankingSemanal || {};
+      const listaSem = Object.values(semObj).sort((a, b) => b.pontos - a.pontos);
+      const posSemIdx = listaSem.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
+      const posSemTexto = posSemIdx >= 0
+        ? `${posSemIdx + 1}º lugar (${listaSem[posSemIdx].pontos} pts semanais)`
+        : "Sem apontamento semanal ainda";
+
+      const intObj = unidadesCadastradas[unidadeId]?.rankingInterno || {};
+      const listaInt = Object.values(intObj).sort((a, b) => b.pontos - a.pontos);
+      const posIntIdx = listaInt.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
+      const posIntTexto = posIntIdx >= 0
+        ? `${posIntIdx + 1}º lugar (${listaInt[posIntIdx].pontos} pts internos)`
+        : "Sem pontuação no ranking interno ainda";
 
       resumoEl.innerHTML = `
-        <div style="font-size:0.9rem; line-height:1.5;">
+        <div style="font-size:0.9rem; line-height:1.55;">
           <div>🏅 <strong>Sua Pontuação Individual:</strong> ${dadosUsuario.pontosIndividuais || 0} pts</div>
           <div>🏕️ <strong>Ranking Geral da Unidade (${dadosUsuario.unidade}):</strong> ${posUnidade}</div>
-          <div>📋 <strong>Apontamento Semanal da Unidade:</strong> ${posSemanalTexto}</div>
+          <div>📋 <strong>Apontamento Semanal:</strong> ${posSemTexto}</div>
+          <div>🎯 <strong>Ranking Interno da Unidade:</strong> ${posIntTexto}</div>
         </div>`;
     }
 
@@ -2420,14 +2678,16 @@
 
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
-        const tbodyInt = document.getElementById("tabela-ranking-interno");
+        const tbodySemCons = document.getElementById("tabela-ranking-semanal-cons");
         const tbodySemDbv = document.getElementById("tabela-ranking-semanal-dbv");
+        const tbodyIntCons = document.getElementById("tabela-ranking-interno");
+        const tbodyIntDbv = document.getElementById("tabela-ranking-interno-dbv");
 
         tbodyDbv.innerHTML = "";
         tbodyCons.innerHTML = "";
 
         const mapaRanking = new Map();
-        UNIDADES_PADRAO.forEach(un => mapaRanking.set(un, { nome: un, pontosGerais: 0, rankingInterno: null }));
+        UNIDADES_PADRAO.forEach(un => mapaRanking.set(un, { nome: un, pontosGerais: 0, rankingSemanal: null, rankingInterno: null }));
         Object.values(unidadesCadastradas).forEach(u => {
           if (u?.nome) mapaRanking.set(u.nome, { ...mapaRanking.get(u.nome), ...u });
         });
@@ -2440,14 +2700,23 @@
           tbodyCons.innerHTML += row;
 
           if (data.nome === dadosUsuario.unidade) {
+            const listaSem = data.rankingSemanal
+              ? Object.values(data.rankingSemanal).sort((a, b) => b.pontos - a.pontos)
+              : [];
+            const htmlSem = listaSem.length > 0
+              ? listaSem.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
+              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum apontamento semanal lançado ainda.</td></tr>`;
+            if (tbodySemCons) tbodySemCons.innerHTML = htmlSem;
+            if (tbodySemDbv) tbodySemDbv.innerHTML = htmlSem;
+
             const listaInt = data.rankingInterno
               ? Object.values(data.rankingInterno).sort((a, b) => b.pontos - a.pontos)
               : [];
-            const htmlSem = listaInt.length > 0
+            const htmlInt = listaInt.length > 0
               ? listaInt.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
-              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum apontamento semanal lançado ainda.</td></tr>`;
-            if (tbodyInt) tbodyInt.innerHTML = htmlSem;
-            if (tbodySemDbv) tbodySemDbv.innerHTML = htmlSem;
+              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum ponto no ranking interno ainda.</td></tr>`;
+            if (tbodyIntCons) tbodyIntCons.innerHTML = htmlInt;
+            if (tbodyIntDbv) tbodyIntDbv.innerHTML = htmlInt;
           }
         });
 
@@ -2468,6 +2737,7 @@
         const selectCons = document.getElementById("cons-select-dbv");
         const selectConsPerfil = document.getElementById("cons-perfil-select");
         const selectConsSem = document.getElementById("cons-sem-membro");
+        const selectConsInt = document.getElementById("cons-int-membro");
         const selectInst = document.getElementById("inst-select-dbv");
         const tbodyCons = document.getElementById("tabela-membros-unidade");
         const tbodyInst = document.getElementById("tabela-membros-classe");
@@ -2479,12 +2749,14 @@
         const valConsAtual = selectCons.value;
         const valConsPerfilAtual = selectConsPerfil.value;
         const valConsSemAtual = selectConsSem.value;
+        const valConsIntAtual = selectConsInt.value;
         const valInstAtual = selectInst.value;
 
         selectDir.innerHTML = "";
         selectCons.innerHTML = "";
         selectConsPerfil.innerHTML = "";
         selectConsSem.innerHTML = "";
+        selectConsInt.innerHTML = "";
         selectInst.innerHTML = "";
         tbodyCons.innerHTML = "";
         tbodyInst.innerHTML = "";
@@ -2550,7 +2822,9 @@
             tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${stats.pctTotal}% (R:${stats.pctRegular}% / A:${stats.pctAvancada}%)</td><td>${u.pontosIndividuais || 0}</td></tr>`;
             selectCons.innerHTML += `<option value="${uid}">${u.nome} - ${u.classeAtual || "Amigo"}</option>`;
             selectConsPerfil.innerHTML += `<option value="${uid}">${u.nome} (${u.classeAtual || "Amigo"})</option>`;
-            selectConsSem.innerHTML += `<option value="${u.nome.replace(/"/g, '&quot;')}">${u.nome}</option>`;
+            const optMembro = `<option value="${u.nome.replace(/"/g, '&quot;')}">${u.nome}</option>`;
+            selectConsSem.innerHTML += optMembro;
+            selectConsInt.innerHTML += optMembro;
           }
 
           if (u.classeAtual === classeInst) {
@@ -2576,6 +2850,7 @@
         if (valConsAtual && todosMembros[valConsAtual]) selectCons.value = valConsAtual;
         if (valConsPerfilAtual && todosMembros[valConsPerfilAtual]) selectConsPerfil.value = valConsPerfilAtual;
         if (valConsSemAtual) selectConsSem.value = valConsSemAtual;
+        if (valConsIntAtual) selectConsInt.value = valConsIntAtual;
         if (valInstAtual && todosMembros[valInstAtual]) selectInst.value = valInstAtual;
 
         preencherDadosMembroDiretor();
@@ -2925,36 +3200,43 @@
 
     window.salvarApontamentoSemanal = async () => {
       const nome = document.getElementById("cons-sem-membro").value.trim();
-      const pontosAdd = Number(document.getElementById("cons-sem-pts").value) || 0;
       const dataRef = document.getElementById("cons-sem-data").value || new Date().toISOString().split("T")[0];
-      const obs = document.getElementById("cons-sem-obs").value.trim();
+      const marcadas = Array.from(document.querySelectorAll(".cons-req-sem-chk:checked"));
 
       if (!nome) return alert("Selecione um desbravador da sua unidade.");
+      if (marcadas.length === 0) return alert("Selecione pelo menos um requisito semanal cumprido.");
+
+      let pontosAdd = 0;
+      const requisitosCumpridos = [];
+      marcadas.forEach(chk => {
+        pontosAdd += Number(chk.dataset.pts) || 0;
+        requisitosCumpridos.push(chk.dataset.nome);
+      });
 
       const unidadeId = unidadeParaId(dadosUsuario.unidade);
       const membroId = unidadeParaId(nome);
-      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`));
+      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`));
       const ptsAnteriores = snapAtual.exists() ? (Number(snapAtual.val().pontos) || 0) : 0;
       const novoTotal = ptsAnteriores + pontosAdd;
 
       await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
-      await set(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`), {
+      await set(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`), {
         nome,
         pontos: novoTotal,
         ultimaSemana: dataRef,
-        ultimoCriterio: obs
+        ultimoCriterio: requisitosCumpridos.join(", ")
       });
 
       await push(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais`), {
         membro: nome,
         data: dataRef,
-        criterio: obs || "Apontamento semanal",
+        requisitos: requisitosCumpridos,
         pontos: pontosAdd,
         totalAcumulado: novoTotal,
         conselheiro: dadosUsuario.nome
       });
 
-      document.getElementById("cons-sem-obs").value = "";
+      marcadas.forEach(chk => { chk.checked = false; });
       alert(`Apontamento semanal salvo para ${nome}: +${pontosAdd} pts (Total semanal: ${novoTotal} pts).`);
     };
 
@@ -3034,10 +3316,10 @@
     window.salvarRankingUnidade = async () => {
       const nome = document.getElementById("dir-unidade-nome").value.trim();
       const pontosGerais = Number(document.getElementById("dir-unidade-pts").value);
-      if (!nome) return;
+      if (!nome || isNaN(pontosGerais)) return;
       const id = unidadeParaId(nome);
       await update(dbRef(db, `unidades/${id}`), { nome, pontosGerais });
-      alert("Ranking Geral atualizado pela Diretoria!");
+      alert("Pontuação geral da unidade salva!");
     };
 
     window.lancarComunicado = async () => {
@@ -3073,4 +3355,4 @@
     };
   </script>
 </body>
-  </html>
+</html>
