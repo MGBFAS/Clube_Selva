@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clube de Desbravadores Selva - Portal Oficial</title>
 
-  <!-- Bibliotecas para Geração de PDF (Planejamento) e Envio de E-mail (Aniversariantes) -->
+  <!-- Bibliotecas para Geração de PDF (Planejamento e Autorização de Saída) e E-mail (Aniversariantes) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -47,7 +47,7 @@
     header h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
     header span { font-size: 0.85rem; color: #bae6fd; display: block; margin-top: 2px; }
 
-    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
     .card {
       background: var(--card); border-radius: 12px; padding: 20px;
       margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
@@ -57,7 +57,7 @@
     h2 {
       color: var(--azul-escuro); margin-bottom: 14px; font-size: 1.15rem;
       border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     label { font-size: 0.85rem; font-weight: 600; color: #334155; display: block; }
     input, select, textarea {
@@ -101,14 +101,14 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .progress-bar-bg { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 10px 0; }
+    .progress-bar-bg { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 8px 0 12px; }
     .progress-bar-fill {
       background: linear-gradient(90deg, var(--ciano), var(--verde));
       height: 100%; width: 0%; color: white; font-size: 0.8rem;
       display: flex; align-items: center; justify-content: center; font-weight: bold; transition: width 0.4s;
     }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
     th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
     th { background: #f8fafc; color: var(--azul-escuro); }
 
@@ -120,6 +120,7 @@
     .badge-cargo { background: #0d3b66; color: #fdf8e7; }
 
     .comunicado-item { border-left: 4px solid var(--amarelo); background: var(--creme); padding: 12px; margin-bottom: 10px; border-radius: 6px; }
+    .comunicado-saida { border-left-color: var(--ciano); background: #f0f9ff; }
     .chk-group { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 14px; }
     .chk-group label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; font-weight: 500; }
     .chk-group input { width: auto; margin: 0; }
@@ -146,7 +147,6 @@
     }
     .bday-item:last-child { border-bottom: none; }
 
-    /* ESTILOS DA ABA MEU PERFIL */
     .profile-hero {
       display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
       background: linear-gradient(135deg, var(--azul-escuro) 0%, var(--azul-medio) 100%);
@@ -182,6 +182,19 @@
     }
     .esp-card-item.mestrado {
       border-color: #fde047; border-left: 5px solid var(--amarelo); background: #fefce8;
+    }
+
+    .pct-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin: 10px 0 14px;
+    }
+    .pct-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px;
+    }
+    .pct-valor { font-size: 1.25rem; font-weight: 900; color: var(--azul-escuro); }
+
+    .ficha-membro-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-top: 12px;
     }
 
     #login-screen, #pending-screen { max-width: 460px; margin: 45px auto; }
@@ -320,6 +333,22 @@
           <span id="perfil-req-contagem" class="badge badge-cls">0 / 0 requisitos</span>
         </h2>
         <p style="font-size:0.95rem;">Classe Atual em Andamento: <strong id="perfil-classe-atual" style="color:var(--azul-medio);">-</strong></p>
+
+        <div class="pct-grid">
+          <div class="pct-card">
+            <span style="font-size:0.78rem; color:#64748b;">Classe Regular</span>
+            <div class="pct-valor" id="perfil-pct-regular">0%</div>
+          </div>
+          <div class="pct-card">
+            <span style="font-size:0.78rem; color:#64748b;">Classe Avançada</span>
+            <div class="pct-valor" id="perfil-pct-avancada">0%</div>
+          </div>
+          <div class="pct-card">
+            <span style="font-size:0.78rem; color:#64748b;">Progresso Total da Classe</span>
+            <div class="pct-valor" id="perfil-pct-total" style="color:var(--verde);">0%</div>
+          </div>
+        </div>
+
         <div class="progress-bar-bg"><div class="progress-bar-fill" id="perfil-progresso-bar">0%</div></div>
 
         <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin:16px 0 6px;">Trilha Oficial de Classes:</h3>
@@ -337,11 +366,6 @@
 
         <input type="text" id="perfil-busca-esp" placeholder="🔍 Filtrar minhas especialidades pelo nome..." oninput="renderizarEspecialidadesPerfil()" />
 
-        <div id="perfil-box-pendentes" style="display:none; margin-bottom:14px;" class="sub-box">
-          <strong style="font-size:0.85rem; color:#92400e;">⏳ Especialidades Enviadas Aguardando Aprovação:</strong>
-          <div id="perfil-esps-pendentes" style="margin-top:6px;"></div>
-        </div>
-
         <p style="font-size:0.83rem; color:#64748b; margin-bottom:6px;">Exibindo <strong id="perfil-qtd-esps-resumo">0</strong> especialidade(s) conquistada(s):</p>
         <div class="esp-grid" id="perfil-grid-esps"></div>
       </div>
@@ -354,6 +378,22 @@
           <h2>Minha Classe & Progresso</h2>
           <p><strong>Classe Atual:</strong> <span id="dbv-classe">-</span></p>
           <p><strong>Pontos Individuais:</strong> <span id="dbv-pontos">0</span> pts</p>
+
+          <div class="pct-grid" style="margin:10px 0;">
+            <div class="pct-card">
+              <span style="font-size:0.75rem; color:#64748b;">Regular</span>
+              <div class="pct-valor" id="dbv-pct-regular" style="font-size:1.05rem;">0%</div>
+            </div>
+            <div class="pct-card">
+              <span style="font-size:0.75rem; color:#64748b;">Avançada</span>
+              <div class="pct-valor" id="dbv-pct-avancada" style="font-size:1.05rem;">0%</div>
+            </div>
+            <div class="pct-card">
+              <span style="font-size:0.75rem; color:#64748b;">Total</span>
+              <div class="pct-valor" id="dbv-pct-total" style="font-size:1.05rem; color:var(--verde);">0%</div>
+            </div>
+          </div>
+
           <div class="progress-bar-bg"><div class="progress-bar-fill" id="dbv-progresso-bar">0%</div></div>
 
           <h3 style="font-size:0.9rem; margin:12px 0 6px; color:var(--azul-escuro);">Classes Concluídas:</h3>
@@ -367,44 +407,26 @@
         </div>
 
         <div class="card">
-          <h2>Enviar Comprovação (Foto)</h2>
-          <label>Tipo de Envio:</label>
-          <select id="envio-tipo" onchange="alternarCampoAtividade()">
-            <option value="atividade">Atividade do Clube</option>
-            <option value="especialidade">Especialidade Concluída</option>
-          </select>
+          <h2>Minha Pontuação nos Rankings</h2>
+          <div id="dbv-resumo-rankings" class="sub-box"></div>
 
-          <div id="box-select-atividade">
-            <label>Selecione a Atividade:</label>
-            <select id="envio-atividade-select"></select>
-          </div>
-
-          <div id="box-input-especialidade" style="display:none;">
-            <label>Nome da Especialidade:</label>
-            <input type="text" id="envio-especialidade-nome" placeholder="Ex: Primeiros Socorros" />
-          </div>
-
-          <label>Foto Comprovante:</label>
-          <input type="file" id="envio-foto" accept="image/*" />
-          <button onclick="enviarComprovacao()">Enviar para Aprovação</button>
-
-          <h3 style="margin-top:18px; font-size:0.95rem; color:var(--azul-escuro);">Minhas Solicitações:</h3>
-          <div id="minhas-solicitacoes"></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h2>Ranking Geral das Unidades</h2>
+          <h3 style="font-size:0.98rem; margin:14px 0 6px; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
           <table>
             <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
             <tbody id="tabela-ranking-geral"></tbody>
           </table>
+
+          <h3 style="font-size:0.98rem; margin:18px 0 6px; color:var(--azul-escuro);">Apontamento Semanal da Minha Unidade (<span id="dbv-nome-unidade-semanal">-</span>)</h3>
+          <table>
+            <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
+            <tbody id="tabela-ranking-semanal-dbv"></tbody>
+          </table>
         </div>
-        <div class="card">
-          <h2>Mural de Comunicados</h2>
-          <div id="lista-comunicados"></div>
-        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mural de Comunicados & Autorizações de Saída</h2>
+        <div id="lista-comunicados"></div>
       </div>
     </div>
 
@@ -416,6 +438,7 @@
           <div>
             <label>Selecionar Desbravador da Classe:</label>
             <select id="inst-select-dbv" onchange="carregarChecklistInstrutor()"></select>
+            <div id="inst-pct-membro" class="pct-grid" style="margin:6px 0 10px;"></div>
             <div class="req-box" id="inst-checklist-container"></div>
           </div>
 
@@ -497,11 +520,19 @@
         </table>
       </div>
 
+      <div class="card destaque-amarelo">
+        <h2>Perfil Completo do Desbravador da Unidade</h2>
+        <label>Selecionar Membro da Unidade:</label>
+        <select id="cons-perfil-select" onchange="renderizarPerfilDesbravadorConselheiro()"></select>
+        <div id="cons-perfil-detalhes" class="ficha-membro-box"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h2>Requisitos & Atividades da Unidade</h2>
           <label>Selecionar Desbravador da Unidade:</label>
           <select id="cons-select-dbv" onchange="carregarChecklistConselheiro()"></select>
+          <div id="cons-pct-membro" class="pct-grid" style="margin:6px 0 10px;"></div>
           <div class="req-box" id="cons-checklist-container" style="margin-bottom:14px;"></div>
 
           <label>Atividade / Pontuação Extra na Unidade:</label>
@@ -511,16 +542,26 @@
         </div>
 
         <div class="card">
-          <h2>Ranking Interno da Unidade</h2>
-          <input type="text" id="rank-int-nome" placeholder="Nome do desbravador" />
-          <input type="number" id="rank-int-pts" placeholder="Pontuação na unidade" />
-          <button onclick="salvarRankingInterno()">Salvar no Ranking Interno</button>
+          <h2>Apontamento Semanal da Unidade (Presença, Uniforme, etc.)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Apontamento recorrente semanal da unidade para acompanhar presença, uniforme, bíblia e pontualidade.
+          </p>
+          <label>Semana / Data de Referência:</label>
+          <input type="date" id="cons-sem-data" />
+          <label>Desbravador da Unidade:</label>
+          <select id="cons-sem-membro"></select>
+          <label>Critério / Observação Semanal:</label>
+          <input type="text" id="cons-sem-obs" placeholder="Ex: Presença + Uniforme completo + Bíblia" />
+          <label>Pontos da Semana:</label>
+          <input type="number" id="cons-sem-pts" value="10" />
+          <button class="btn-verde" style="width:100%;" onclick="salvarApontamentoSemanal()">Salvar Apontamento Semanal</button>
+
           <table>
             <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos</th></tr></thead>
             <tbody id="tabela-ranking-interno"></tbody>
           </table>
 
-          <h3 style="margin-top:20px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
+          <h3 style="margin-top:20px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades (Gerado pela Diretoria)</h3>
           <table>
             <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
             <tbody id="tabela-ranking-conselheiro"></tbody>
@@ -571,6 +612,43 @@
         </details>
       </div>
 
+      <!-- LISTA DETALHADA DOS MEMBROS PARA O DIRETOR -->
+      <div class="card">
+        <h2>
+          <span>Lista Detalhada dos Membros do Clube</span>
+          <span class="badge badge-cargo" id="dir-total-membros">0 membros</span>
+        </h2>
+        <div class="grid-2" style="gap:12px;">
+          <div>
+            <label>Filtrar por Nome, Usuário ou E-mail:</label>
+            <input type="text" id="dir-filtro-membros-texto" placeholder="Digite para buscar..." oninput="renderizarListaDetalhadaMembros()" />
+          </div>
+          <div>
+            <label>Filtrar por Unidade:</label>
+            <select id="dir-filtro-membros-unidade" onchange="renderizarListaDetalhadaMembros()">
+              <option value="TODAS">Todas as Unidades</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome / Usuário</th>
+                <th>Unidade</th>
+                <th>Nascimento</th>
+                <th>Contato</th>
+                <th>Cargos</th>
+                <th>Classe / Progresso</th>
+                <th>Pontos</th>
+                <th>Especialidades</th>
+              </tr>
+            </thead>
+            <tbody id="dir-tabela-membros-detalhada"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- GESTÃO DE UNIDADES DO CLUBE -->
       <div class="card">
         <h2>Unidades do Clube (Águia, Pantera, Leão e Panda)</h2>
@@ -594,7 +672,7 @@
         </div>
       </div>
 
-      <!-- LANÇAR ESPECIALIDADES E CLASSES -->
+      <!-- LANÇAR ESPECIALIDADES E MÚLTIPLAS CLASSES -->
       <div class="card">
         <h2>Lançar Especialidades, Mestrados e Classes</h2>
         <label>Aplicar para:</label>
@@ -621,25 +699,30 @@
           </div>
 
           <div class="sub-box">
-            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">🏅 Lançar Classe Regular ou Avançada</h3>
-            <label>Classe:</label>
-            <select id="dir-cls-nome">
-              <option value="Amigo">Amigo / Amigo da Natureza</option>
+            <h3 style="font-size:0.95rem; color:var(--azul-escuro); margin-bottom:8px;">🏅 Lançar Classe(s) Regular ou Avançada</h3>
+            <label>Selecione uma ou mais Classes (múltipla seleção):</label>
+            <select id="dir-cls-nomes" multiple size="4" style="height:auto;">
+              <option value="Amigo" selected>Amigo / Amigo da Natureza</option>
               <option value="Companheiro">Companheiro / Companheiro de Excursionismo</option>
               <option value="Pesquisador">Pesquisador / Pesquisador de Campo e Bosque</option>
               <option value="Pioneiro">Pioneiro / Pioneiro de Novas Fronteiras</option>
               <option value="Excursionista">Excursionista / Excursionista na Mata</option>
               <option value="Guia">Guia / Guia de Exploração</option>
             </select>
+            <span style="font-size:0.76rem; color:#64748b; display:block; margin-top:-8px; margin-bottom:10px;">
+              Dica: segure Ctrl (ou Cmd) para selecionar mais de uma classe de uma vez.
+            </span>
+
             <label>Tipo de Lançamento:</label>
             <select id="dir-cls-tipo">
               <option value="regular">Classe Regular Concluída</option>
               <option value="avancada">Classe Avançada Concluída</option>
-              <option value="atual">Definir como Classe Atual do Ano</option>
+              <option value="ambas">Classe Regular + Classe Avançada Concluídas</option>
+              <option value="atual">Definir como Classe Atual do Ano (última selecionada)</option>
             </select>
             <label>Data:</label>
             <input type="date" id="dir-cls-data" />
-            <button class="btn-amarelo" style="width:100%;" onclick="lancarClasseDiretor()">Lançar Classe</button>
+            <button class="btn-amarelo" style="width:100%;" onclick="lancarClasseDiretor()">Lançar Classe(s)</button>
           </div>
         </div>
       </div>
@@ -709,7 +792,7 @@
         </div>
 
         <div class="card">
-          <h2>Gerenciar Cargos, Dados e Unidades</h2>
+          <h2>Gerenciar Cargos, Dados, Unidades e Classes</h2>
           <label>Selecionar Membro (incluindo você mesmo):</label>
           <select id="dir-select-membro" onchange="preencherDadosMembroDiretor()"></select>
 
@@ -727,7 +810,7 @@
           <label>E-mail do Membro:</label>
           <input type="email" id="dir-edit-email" placeholder="email@exemplo.com" />
 
-          <label>Liberar Classe do Ano (como Desbravador):</label>
+          <label>Classe Principal em Andamento:</label>
           <select id="dir-select-classe">
             <option value="Amigo">Amigo</option>
             <option value="Companheiro">Companheiro</option>
@@ -736,6 +819,16 @@
             <option value="Excursionista">Excursionista</option>
             <option value="Guia">Guia</option>
           </select>
+
+          <label>Atribuir Múltiplas Classes Concluídas ao Membro:</label>
+          <div class="chk-group" id="dir-multi-classes-group">
+            <label><input type="checkbox" class="dir-cls-chk" value="Amigo" /> Amigo</label>
+            <label><input type="checkbox" class="dir-cls-chk" value="Companheiro" /> Companheiro</label>
+            <label><input type="checkbox" class="dir-cls-chk" value="Pesquisador" /> Pesquisador</label>
+            <label><input type="checkbox" class="dir-cls-chk" value="Pioneiro" /> Pioneiro</label>
+            <label><input type="checkbox" class="dir-cls-chk" value="Excursionista" /> Excursionista</label>
+            <label><input type="checkbox" class="dir-cls-chk" value="Guia" /> Guia</label>
+          </div>
 
           <label>Cargos Atribuídos (Múltiplos):</label>
           <div class="chk-group">
@@ -757,18 +850,14 @@
             </select>
           </div>
 
-          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados, Unidade e Cargos</button>
+          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados, Unidade, Classes e Cargos</button>
         </div>
 
         <div class="card">
-          <h2>Criar Atividade & Ranking Geral</h2>
-          <label>Título da Atividade:</label>
-          <input type="text" id="dir-ativ-titulo" placeholder="Ex: Fogueira Conselho / Caminhada 5km" />
-          <label>Pontuação da Atividade:</label>
-          <input type="number" id="dir-ativ-pts" placeholder="Ex: 50" value="50" />
-          <button onclick="criarAtividadeDiretor()">Disponibilizar Atividade</button>
-
-          <hr style="margin: 18px 0; border:0; border-top:1px solid #e2e8f0;" />
+          <h2>Ranking Geral das Unidades (Diretoria)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            O Ranking Geral das Unidades é gerado e atualizado exclusivamente pela Diretoria.
+          </p>
           <label>Unidade (Ranking Geral):</label>
           <select id="dir-unidade-nome"></select>
           <label>Pontuação Geral:</label>
@@ -777,10 +866,32 @@
         </div>
 
         <div class="card">
-          <h2>Comunicados, Aprovações & E-mail</h2>
+          <h2>Comunicados, Autorização de Saída & E-mail</h2>
+          <label>Tipo de Comunicado:</label>
+          <select id="dir-com-tipo" onchange="alternarCamposSaidaDiretor()">
+            <option value="geral">Comunicado Geral do Clube</option>
+            <option value="saida">Comunicado de Saída (Gera PDF de Autorização)</option>
+          </select>
+
           <label>Título do Comunicado:</label>
-          <input type="text" id="dir-com-titulo" placeholder="Ex: Reunião Especial Sábado" />
-          <label>Mensagem:</label>
+          <input type="text" id="dir-com-titulo" placeholder="Ex: Saída para Caminhada / Reunião Especial" />
+
+          <div id="dir-box-saida-campos" style="display:none;" class="sub-box">
+            <label>Local da Saída:</label>
+            <input type="text" id="dir-saida-local" placeholder="Ex: Parque Serra do Curral / Sede do Clube" />
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label>Data da Saída:</label>
+                <input type="date" id="dir-saida-data" />
+              </div>
+              <div>
+                <label>Horário (Saída / Retorno):</label>
+                <input type="text" id="dir-saida-horario" placeholder="Ex: 08:00 às 17:00" />
+              </div>
+            </div>
+          </div>
+
+          <label>Mensagem / Observações:</label>
           <textarea id="dir-com-msg" rows="2" placeholder="Digite o comunicado..."></textarea>
           <button onclick="lancarComunicado()">Publicar Comunicado</button>
 
@@ -794,9 +905,6 @@
           <hr style="margin: 16px 0; border:0; border-top:1px solid #e2e8f0;" />
           <label>Atualizar Imagem Oficial da Logo (opcional):</label>
           <input type="file" id="dir-upload-logo" accept="image/*" onchange="atualizarLogoOficial()" />
-
-          <h3 style="font-size:0.95rem; margin: 14px 0 8px; color:var(--azul-escuro);">Comprovações de Fotos Pendentes:</h3>
-          <div id="lista-aprovacoes-diretor"></div>
         </div>
       </div>
     </div>
@@ -1277,25 +1385,22 @@
     window.filtrarEspecialidades();
   </script>
 
-  <!-- FIREBASE SDK v10 (REALTIME DATABASE + AUTH + STORAGE) -->
+  <!-- FIREBASE SDK v10 (REALTIME DATABASE + AUTH) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref as dbRef, get, set, update, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { getStorage, ref as stRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD7RIiHfM42oVhbOY7NdLqVfiftnOuJKeQ",
       authDomain: "clubeselva-c5bbf.firebaseapp.com",
       databaseURL: "https://clubeselva-c5bbf-default-rtdb.firebaseio.com",
-      projectId: "clubeselva-c5bbf",
-      storageBucket: "clubeselva-c5bbf.appspot.com"
+      projectId: "clubeselva-c5bbf"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const storage = getStorage(app);
 
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp");
     const secondaryAuth = getAuth(secondaryApp);
@@ -1306,9 +1411,12 @@
     let unidadesCadastradas = {};
     let listaUnidadesDisponiveis = [...UNIDADES_PADRAO];
     let planejamentoAtualLista = [];
+    let comunicadosLista = [];
     let configEmailJS = null;
     let enviosAniversarioAno = {};
     let listenersIniciados = false;
+
+    document.getElementById("cons-sem-data").value = new Date().toISOString().split("T")[0];
 
     function usuarioParaAuthId(usuarioInput) {
       const limpo = usuarioInput.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
@@ -1335,6 +1443,37 @@
       const m = hoje.getMonth() + 1 - mes;
       if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
       return idade;
+    }
+
+    function calcularPercentuaisClasse(classe, concluidos) {
+      const reqs = REQUISITOS_CLASSES[classe] || [];
+      const regIndices = [];
+      const avanIndices = [];
+
+      reqs.forEach((r, idx) => {
+        if ((r.sec || "").startsWith("CLASSE AVANÇADA")) avanIndices.push(idx);
+        else regIndices.push(idx);
+      });
+
+      const conclSet = new Set(concluidos || []);
+      const regFeitos = regIndices.filter(i => conclSet.has(i)).length;
+      const avanFeitos = avanIndices.filter(i => conclSet.has(i)).length;
+
+      const pctRegular = regIndices.length > 0 ? Math.round((regFeitos / regIndices.length) * 100) : 0;
+      const pctAvancada = avanIndices.length > 0 ? Math.round((avanFeitos / avanIndices.length) * 100) : 0;
+      const pctTotal = reqs.length > 0 ? Math.round((conclSet.size / reqs.length) * 100) : 0;
+
+      return {
+        pctRegular,
+        pctAvancada,
+        pctTotal,
+        regFeitos,
+        regTotal: regIndices.length,
+        avanFeitos,
+        avanTotal: avanIndices.length,
+        totalFeitos: conclSet.size,
+        totalReqs: reqs.length
+      };
     }
 
     function popularSelectUnidade(selectId, valorPreferido) {
@@ -1370,6 +1509,14 @@
       popularSelectUnidade("cad-unidade");
       popularSelectUnidade("dir-edit-unidade");
       popularSelectUnidade("dir-unidade-nome");
+
+      const filtroUn = document.getElementById("dir-filtro-membros-unidade");
+      if (filtroUn) {
+        const atual = filtroUn.value || "TODAS";
+        filtroUn.innerHTML = `<option value="TODAS">Todas as Unidades</option>` +
+          listaUnidadesDisponiveis.map(un => `<option value="${un.replace(/"/g, '&quot;')}">${un}</option>`).join("");
+        filtroUn.value = atual;
+      }
 
       const badgesDiv = document.getElementById("dir-lista-unidades-badges");
       if (badgesDiv) {
@@ -1429,14 +1576,15 @@
       alert("Configuração do EmailJS salva!");
     };
 
-    window.atualizarLogoOficial = async () => {
+    window.atualizarLogoOficial = () => {
       const file = document.getElementById("dir-upload-logo").files[0];
       if (!file) return;
-      const logoRef = stRef(storage, `config/logo_oficial_${Date.now()}`);
-      await uploadBytes(logoRef, file);
-      const url = await getDownloadURL(logoRef);
-      await set(dbRef(db, "config/logoUrl"), url);
-      alert("Logo oficial do Clube Selva atualizada!");
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        await set(dbRef(db, "config/logoUrl"), ev.target.result);
+        alert("Logo oficial do Clube Selva atualizada!");
+      };
+      reader.readAsDataURL(file);
     };
 
     window.toggleClasseInstrutor = (prefixo) => {
@@ -1447,7 +1595,12 @@
       }
     };
 
-    // AUTOCADASTRO DO DESBRAVADOR (COM RECUPERAÇÃO CASO JÁ EXISTA NO AUTH)
+    window.alternarCamposSaidaDiretor = () => {
+      const tipo = document.getElementById("dir-com-tipo").value;
+      document.getElementById("dir-box-saida-campos").style.display = tipo === "saida" ? "block" : "none";
+    };
+
+    // AUTOCADASTRO DO DESBRAVADOR
     window.solicitarAutocadastro = async () => {
       const nome = document.getElementById("auto-nome").value.trim();
       const dataNascimento = document.getElementById("auto-nascimento").value;
@@ -1571,7 +1724,7 @@
             dataNascimento: isDiretorPadrao ? "2005-03-19" : "",
             emailContato: "",
             usuario: loginBase,
-            unidade: isDiretorPadrao ? "Águia" : "Águia",
+            unidade: "Águia",
             cargos: isDiretorPadrao ? ["diretor", "instrutor", "conselheiro", "desbravador"] : ["desbravador"],
             classeAtual: isDiretorPadrao ? "Guia" : "Amigo",
             classeInstrutor: isDiretorPadrao ? "Guia" : "",
@@ -1666,12 +1819,6 @@
       if (painel) painel.classList.add("active");
     }
 
-    window.alternarCampoAtividade = () => {
-      const tipo = document.getElementById("envio-tipo").value;
-      document.getElementById("box-select-atividade").style.display = tipo === "atividade" ? "block" : "none";
-      document.getElementById("box-input-especialidade").style.display = tipo === "especialidade" ? "block" : "none";
-    };
-
     // ==================== ABA MEU PERFIL ====================
     function atualizarPainelPerfil(d) {
       if (!d) return;
@@ -1707,15 +1854,17 @@
         .join("");
 
       const classeAtual = d.classeAtual || "Amigo";
-      const totalReqs = (REQUISITOS_CLASSES[classeAtual] || []).length;
-      const qtdConcluidos = (d.requisitosConcluidos || []).length;
-      const prog = d.progressoClasse || 0;
+      const stats = calcularPercentuaisClasse(classeAtual, d.requisitosConcluidos || []);
 
       document.getElementById("perfil-classe-atual").innerText = `${classeAtual} (${CLASSES_AVANCADAS_NOMES[classeAtual] || ""})`;
-      document.getElementById("perfil-req-contagem").innerText = `${qtdConcluidos} / ${totalReqs} requisitos`;
+      document.getElementById("perfil-req-contagem").innerText = `${stats.totalFeitos} / ${stats.totalReqs} requisitos`;
+      document.getElementById("perfil-pct-regular").innerText = `${stats.pctRegular}% (${stats.regFeitos}/${stats.regTotal})`;
+      document.getElementById("perfil-pct-avancada").innerText = `${stats.pctAvancada}% (${stats.avanFeitos}/${stats.avanTotal})`;
+      document.getElementById("perfil-pct-total").innerText = `${stats.pctTotal}%`;
+
       const barPerfil = document.getElementById("perfil-progresso-bar");
-      barPerfil.style.width = prog + "%";
-      barPerfil.innerText = prog + "%";
+      barPerfil.style.width = stats.pctTotal + "%";
+      barPerfil.innerText = stats.pctTotal + "%";
 
       const arrClasses = d.classesConcluidas ? Object.values(d.classesConcluidas) : [];
       document.getElementById("perfil-trilha-classes").innerHTML = ORDEM_CLASSES.map((cls) => {
@@ -1734,7 +1883,7 @@
         } else if (isAtual) {
           statusClass = "atual";
           icone = "📘";
-          subTexto = `Em andamento (${prog}%)`;
+          subTexto = `Em andamento (${stats.pctTotal}%)`;
         }
 
         return `
@@ -1768,7 +1917,7 @@
       const grid = document.getElementById("perfil-grid-esps");
 
       if (arrEsps.length === 0) {
-        grid.innerHTML = `<p style="font-size:0.88rem; color:#64748b; grid-column:1/-1;">Você ainda não possui especialidades lançadas no sistema. Envie suas comprovações pela aba <strong>Visão Desbravador</strong> ou aguarde o lançamento pela Diretoria.</p>`;
+        grid.innerHTML = `<p style="font-size:0.88rem; color:#64748b; grid-column:1/-1;">Você ainda não possui especialidades lançadas no sistema.</p>`;
         return;
       }
 
@@ -1840,6 +1989,269 @@
       if (secAtual) html += `</optgroup>`;
       sel.innerHTML = html;
     }
+
+    function atualizarResumoRankingsDesbravador(unidadesArr) {
+      const resumoEl = document.getElementById("dbv-resumo-rankings");
+      if (!resumoEl || !dadosUsuario) return;
+
+      const idxUnidade = unidadesArr.findIndex(u => u.nome === dadosUsuario.unidade);
+      const posUnidade = idxUnidade >= 0 ? `${idxUnidade + 1}º lugar (${unidadesArr[idxUnidade].pontosGerais || 0} pts da unidade)` : "Não ranqueada";
+
+      const unidadeId = unidadeParaId(dadosUsuario.unidade || "");
+      const internoObj = unidadesCadastradas[unidadeId]?.rankingInterno || {};
+      const listaInterna = Object.values(internoObj).sort((a, b) => b.pontos - a.pontos);
+      const posInternaIdx = listaInterna.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
+      const itemInterno = posInternaIdx >= 0 ? listaInterna[posInternaIdx] : null;
+      const posSemanalTexto = itemInterno
+        ? `${posInternaIdx + 1}º lugar na unidade (${itemInterno.pontos} pts semanais)`
+        : `${dadosUsuario.pontosIndividuais || 0} pts individuais acumulados`;
+
+      resumoEl.innerHTML = `
+        <div style="font-size:0.9rem; line-height:1.5;">
+          <div>🏅 <strong>Sua Pontuação Individual:</strong> ${dadosUsuario.pontosIndividuais || 0} pts</div>
+          <div>🏕️ <strong>Ranking Geral da Unidade (${dadosUsuario.unidade}):</strong> ${posUnidade}</div>
+          <div>📋 <strong>Apontamento Semanal da Unidade:</strong> ${posSemanalTexto}</div>
+        </div>`;
+    }
+
+    function renderizarComunicados() {
+      const div = document.getElementById("lista-comunicados");
+      if (!div) return;
+      div.innerHTML = "";
+      if (!comunicadosLista.length) {
+        div.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">Nenhum comunicado publicado no momento.</p>`;
+        return;
+      }
+
+      const nomePadrao = (dadosUsuario?.nome || "").replace(/"/g, "&quot;");
+
+      comunicadosLista.forEach((data, idx) => {
+        const isSaida = data.tipo === "saida";
+        let extraSaida = "";
+        if (isSaida) {
+          extraSaida = `
+            <div style="margin-top:8px; padding:8px 10px; background:#ffffff; border:1px solid #bae6fd; border-radius:6px; font-size:0.84rem;">
+              📍 <strong>Local:</strong> ${data.localSaida || "-"} &nbsp;|&nbsp;
+              📅 <strong>Data:</strong> ${formatarDataBR(data.dataSaida)} &nbsp;|&nbsp;
+              ⏰ <strong>Horário:</strong> ${data.horarioSaida || "-"}
+            </div>
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="saida-nome-pdf-${idx}" value="${nomePadrao}" placeholder="Nome completo do desbravador" style="margin:0; max-width:260px; padding:6px 9px; font-size:0.85rem;" />
+              <button class="btn-ciano" style="padding:6px 12px; font-size:0.82rem;" onclick="gerarPDFAutorizacaoSaida(${idx})">📄 Gerar PDF de Autorização de Saída</button>
+            </div>`;
+        }
+        div.innerHTML += `
+          <div class="comunicado-item ${isSaida ? "comunicado-saida" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${isSaida ? "🚪 AUTORIZAÇÃO DE SAÍDA — " : ""}${data.titulo}</strong>
+              <span style="font-size:0.75rem; color:#64748b;">${formatarDataBR((data.data || "").split("T")[0])}</span>
+            </div>
+            <p style="margin-top:4px; font-size:0.9rem;">${data.mensagem}</p>
+            ${extraSaida}
+          </div>`;
+      });
+    }
+
+    window.gerarPDFAutorizacaoSaida = (idxComunicado) => {
+      if (!window.jspdf) return alert("Biblioteca de PDF ainda carregando.");
+      const com = comunicadosLista[idxComunicado];
+      if (!com) return;
+
+      const inputNome = document.getElementById(`saida-nome-pdf-${idxComunicado}`);
+      const nomeDesbravador = (inputNome?.value || dadosUsuario?.nome || "").trim();
+      if (!nomeDesbravador) return alert("Informe o nome do desbravador para gerar a autorização.");
+
+      const membroMatch = Object.values(todosMembros).find(m => (m.nome || "").toLowerCase() === nomeDesbravador.toLowerCase());
+      const unidadeDesbravador = membroMatch?.unidade || dadosUsuario?.unidade || "-";
+      const classeDesbravador = membroMatch?.classeAtual || dadosUsuario?.classeAtual || "-";
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      doc.setFillColor(7, 25, 48);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setFillColor(245, 166, 35);
+      doc.rect(0, 28, 210, 2.5, "F");
+
+      doc.setTextColor(253, 248, 231);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("CLUBE DE DESBRAVADORES SELVA", 15, 13);
+
+      doc.setTextColor(0, 159, 227);
+      doc.setFontSize(11);
+      doc.text("AUTORIZAÇÃO DE SAÍDA DE DESBRAVADOR", 15, 21);
+
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(10.5);
+      doc.setFont("helvetica", "normal");
+
+      let y = 42;
+      doc.setFont("helvetica", "bold");
+      doc.text("1. DADOS DO DESBRAVADOR", 15, y);
+      y += 7;
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nome Completo: ${nomeDesbravador}`, 15, y);
+      y += 6;
+      doc.text(`Unidade: ${unidadeDesbravador}    |    Classe: ${classeDesbravador}`, 15, y);
+
+      y += 12;
+      doc.setFont("helvetica", "bold");
+      doc.text("2. INFORMAÇÕES DA ATIVIDADE / SAÍDA", 15, y);
+      y += 7;
+      doc.setFont("helvetica", "normal");
+      doc.text(`Evento / Comunicado: ${com.titulo}`, 15, y);
+      y += 6;
+      doc.text(`Local: ${com.localSaida || "-"}`, 15, y);
+      y += 6;
+      doc.text(`Data: ${formatarDataBR(com.dataSaida)}    |    Horário: ${com.horarioSaida || "-"}`, 15, y);
+
+      if (com.mensagem) {
+        y += 8;
+        const linhasMsg = doc.splitTextToSize(`Observações: ${com.mensagem}`, 180);
+        doc.text(linhasMsg, 15, y);
+        y += linhasMsg.length * 5.5;
+      }
+
+      y += 10;
+      const textoTermo = `Autorizo o(a) desbravador(a) ${nomeDesbravador} a participar da atividade/saída informada acima, ciente do local, data e horário estabelecidos pela direção do Clube de Desbravadores Selva.`;
+      const linhasTermo = doc.splitTextToSize(textoTermo, 180);
+      doc.text(linhasTermo, 15, y);
+
+      y += 28;
+      doc.line(15, y, 95, y);
+      doc.line(115, y, 195, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.text("Assinatura do Responsável / Pai / Mãe", 15, y);
+      doc.text("Direção do Clube de Desbravadores Selva", 115, y);
+
+      y += 12;
+      doc.text(`CPF / Telefone do Responsável: ________________________________________`, 15, y);
+      y += 7;
+      doc.text(`Emitido em: ${new Date().toLocaleDateString("pt-BR")}`, 15, y);
+
+      const nomeArquivo = nomeDesbravador.replace(/[^a-zA-Z0-9_-]+/g, "_");
+      doc.save(`Autorizacao_Saida_${nomeArquivo}.pdf`);
+    };
+
+    window.renderizarListaDetalhadaMembros = () => {
+      const tbody = document.getElementById("dir-tabela-membros-detalhada");
+      const badgeTotal = document.getElementById("dir-total-membros");
+      if (!tbody) return;
+
+      const textoBusca = (document.getElementById("dir-filtro-membros-texto")?.value || "").toLowerCase();
+      const unFiltro = document.getElementById("dir-filtro-membros-unidade")?.value || "TODAS";
+
+      const aprovados = Object.entries(todosMembros)
+        .filter(([_, m]) => (m.statusCadastro || "aprovado") === "aprovado")
+        .filter(([_, m]) => {
+          const bateUn = unFiltro === "TODAS" || m.unidade === unFiltro;
+          const bateTexto = !textoBusca ||
+            (m.nome || "").toLowerCase().includes(textoBusca) ||
+            (m.usuario || "").toLowerCase().includes(textoBusca) ||
+            (m.emailContato || "").toLowerCase().includes(textoBusca);
+          return bateUn && bateTexto;
+        });
+
+      if (badgeTotal) badgeTotal.innerText = `${aprovados.length} membro(s)`;
+
+      if (aprovados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">Nenhum membro encontrado com o filtro aplicado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = aprovados.map(([uid, m]) => {
+        const stats = calcularPercentuaisClasse(m.classeAtual || "Amigo", m.requisitosConcluidos || []);
+        const esps = m.especialidadesConcluidas ? Object.values(m.especialidadesConcluidas).map(e => e.nome) : [];
+        const idade = calcularIdade(m.dataNascimento);
+        const nascStr = m.dataNascimento ? `${formatarDataBR(m.dataNascimento)}${idade !== null ? ` (${idade}a)` : ""}` : "-";
+        const cargosStr = (m.cargos || []).join(", ") || "-";
+        const isEu = uid === usuarioAtual?.uid ? ` <span class="badge badge-cls">Você</span>` : "";
+
+        return `
+          <tr>
+            <td><strong>${m.nome}</strong>${isEu}<br><span style="font-size:0.78rem; color:#64748b;">@${m.usuario || "-"}</span></td>
+            <td><strong>${m.unidade || "-"}</strong></td>
+            <td>${nascStr}</td>
+            <td style="font-size:0.8rem;">${m.emailContato || "-"}</td>
+            <td style="font-size:0.8rem;">${cargosStr}</td>
+            <td style="font-size:0.8rem;">
+              <strong>${m.classeAtual || "-"}</strong><br>
+              Reg: ${stats.pctRegular}% | Ava: ${stats.pctAvancada}% | Tot: <strong>${stats.pctTotal}%</strong>
+            </td>
+            <td><strong>${m.pontosIndividuais || 0}</strong></td>
+            <td style="font-size:0.8rem;">${esps.length > 0 ? esps.join(", ") : "<span style='color:#64748b;'>Nenhuma</span>"}</td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.renderizarPerfilDesbravadorConselheiro = () => {
+      const uid = document.getElementById("cons-perfil-select")?.value;
+      const box = document.getElementById("cons-perfil-detalhes");
+      if (!box) return;
+
+      if (!uid || !todosMembros[uid]) {
+        box.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">Selecione um membro da sua unidade para visualizar o perfil.</p>`;
+        return;
+      }
+
+      const m = todosMembros[uid];
+      const idade = calcularIdade(m.dataNascimento);
+      const nascTexto = m.dataNascimento
+        ? `${formatarDataBR(m.dataNascimento)}${idade !== null ? ` (${idade} anos)` : ""}`
+        : "Não informada";
+
+      const stats = calcularPercentuaisClasse(m.classeAtual || "Amigo", m.requisitosConcluidos || []);
+      const arrClassesHist = m.classesConcluidas ? Object.values(m.classesConcluidas) : [];
+      const arrEsps = m.especialidadesConcluidas ? Object.values(m.especialidadesConcluidas) : [];
+
+      const htmlClassesHist = arrClassesHist.length > 0
+        ? arrClassesHist.map(c => `<span class="badge badge-cls">🏅 ${c.nome} (${formatarDataBR(c.data)})</span>`).join("")
+        : `<span style="font-size:0.82rem; color:#64748b;">Nenhuma classe concluída lançada no histórico.</span>`;
+
+      const htmlEsps = arrEsps.length > 0
+        ? arrEsps.map(e => `<span class="badge badge-esp">🎖️ ${e.nome} (${formatarDataBR(e.data)})</span>`).join("")
+        : `<span style="font-size:0.82rem; color:#64748b;">Nenhuma especialidade lançada ainda.</span>`;
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h3 style="color:var(--azul-escuro); font-size:1.05rem;">${m.nome}</h3>
+            <div style="font-size:0.86rem; color:#475569; margin-top:2px;">
+              🎂 <strong>Aniversário:</strong> ${nascTexto} &nbsp;|&nbsp;
+              🏕️ <strong>Unidade:</strong> ${m.unidade} &nbsp;|&nbsp;
+              ⭐ <strong>Pontos:</strong> ${m.pontosIndividuais || 0} pts
+            </div>
+          </div>
+          <span class="badge badge-cargo">Classe Atual: ${m.classeAtual || "Amigo"}</span>
+        </div>
+
+        <div class="pct-grid" style="margin:8px 0 12px;">
+          <div class="pct-card">
+            <span style="font-size:0.75rem; color:#64748b;">Regular</span>
+            <div class="pct-valor" style="font-size:1rem;">${stats.pctRegular}%</div>
+          </div>
+          <div class="pct-card">
+            <span style="font-size:0.75rem; color:#64748b;">Avançada</span>
+            <div class="pct-valor" style="font-size:1rem;">${stats.pctAvancada}%</div>
+          </div>
+          <div class="pct-card">
+            <span style="font-size:0.75rem; color:#64748b;">Total</span>
+            <div class="pct-valor" style="font-size:1rem; color:var(--verde);">${stats.pctTotal}%</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <strong style="font-size:0.85rem; color:var(--azul-escuro);">Classes:</strong><br>
+          <div style="margin-top:4px;">${htmlClassesHist}</div>
+        </div>
+
+        <div>
+          <strong style="font-size:0.85rem; color:var(--azul-escuro);">Especialidades (${arrEsps.length}):</strong><br>
+          <div style="margin-top:4px;">${htmlEsps}</div>
+        </div>`;
+    };
 
     async function verificarAniversariantesDoDia() {
       const cargos = dadosUsuario.cargos || [];
@@ -1972,13 +2384,19 @@
         atualizarPainelPerfil(d);
 
         const classe = d.classeAtual || "Amigo";
+        const stats = calcularPercentuaisClasse(classe, d.requisitosConcluidos || []);
+
         document.getElementById("dbv-classe").innerText = classe;
         document.getElementById("dbv-pontos").innerText = d.pontosIndividuais || 0;
+        document.getElementById("dbv-nome-unidade-semanal").innerText = d.unidade || "-";
 
-        const prog = d.progressoClasse || 0;
+        document.getElementById("dbv-pct-regular").innerText = `${stats.pctRegular}%`;
+        document.getElementById("dbv-pct-avancada").innerText = `${stats.pctAvancada}%`;
+        document.getElementById("dbv-pct-total").innerText = `${stats.pctTotal}%`;
+
         const bar = document.getElementById("dbv-progresso-bar");
-        bar.style.width = prog + "%";
-        bar.innerText = prog + "%";
+        bar.style.width = stats.pctTotal + "%";
+        bar.innerText = stats.pctTotal + "%";
 
         const concluidos = d.requisitosConcluidos || [];
         document.getElementById("dbv-lista-requisitos").innerHTML = gerarHTMLChecklist(classe, concluidos, null);
@@ -2002,6 +2420,9 @@
 
         const tbodyDbv = document.getElementById("tabela-ranking-geral");
         const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
+        const tbodyInt = document.getElementById("tabela-ranking-interno");
+        const tbodySemDbv = document.getElementById("tabela-ranking-semanal-dbv");
+
         tbodyDbv.innerHTML = "";
         tbodyCons.innerHTML = "";
 
@@ -2018,36 +2439,35 @@
           tbodyDbv.innerHTML += row;
           tbodyCons.innerHTML += row;
 
-          if (data.nome === dadosUsuario.unidade && data.rankingInterno) {
-            const tbodyInt = document.getElementById("tabela-ranking-interno");
-            const listaInt = Object.values(data.rankingInterno).sort((a, b) => b.pontos - a.pontos);
-            tbodyInt.innerHTML = listaInt.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td>${item.pontos}</td></tr>`).join("");
+          if (data.nome === dadosUsuario.unidade) {
+            const listaInt = data.rankingInterno
+              ? Object.values(data.rankingInterno).sort((a, b) => b.pontos - a.pontos)
+              : [];
+            const htmlSem = listaInt.length > 0
+              ? listaInt.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
+              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum apontamento semanal lançado ainda.</td></tr>`;
+            if (tbodyInt) tbodyInt.innerHTML = htmlSem;
+            if (tbodySemDbv) tbodySemDbv.innerHTML = htmlSem;
           }
         });
+
+        atualizarResumoRankingsDesbravador(unidadesArr);
       });
 
       onValue(dbRef(db, "comunicados"), (snap) => {
-        const div = document.getElementById("lista-comunicados");
-        div.innerHTML = "";
-        if (!snap.exists()) return;
-        Object.values(snap.val()).reverse().forEach((data) => {
-          div.innerHTML += `<div class="comunicado-item"><strong>${data.titulo}</strong><p style="margin-top:4px; font-size:0.9rem;">${data.mensagem}</p></div>`;
-        });
-      });
-
-      onValue(dbRef(db, "atividades"), (snap) => {
-        const sel = document.getElementById("envio-atividade-select");
-        sel.innerHTML = "";
-        if (!snap.exists()) return;
-        Object.values(snap.val()).forEach((at) => {
-          sel.innerHTML += `<option value="${at.titulo}|${at.pontos}">${at.titulo} (+${at.pontos} pts)</option>`;
-        });
+        comunicadosLista = [];
+        if (snap.exists()) {
+          comunicadosLista = Object.values(snap.val()).reverse();
+        }
+        renderizarComunicados();
       });
 
       onValue(dbRef(db, "usuarios"), (snap) => {
         const selectDir = document.getElementById("dir-select-membro");
         const selectLancarAlvo = document.getElementById("dir-lancar-alvo");
         const selectCons = document.getElementById("cons-select-dbv");
+        const selectConsPerfil = document.getElementById("cons-perfil-select");
+        const selectConsSem = document.getElementById("cons-sem-membro");
         const selectInst = document.getElementById("inst-select-dbv");
         const tbodyCons = document.getElementById("tabela-membros-unidade");
         const tbodyInst = document.getElementById("tabela-membros-classe");
@@ -2057,10 +2477,14 @@
         const valDirAtual = selectDir.value;
         const valLancarAtual = selectLancarAlvo.value;
         const valConsAtual = selectCons.value;
+        const valConsPerfilAtual = selectConsPerfil.value;
+        const valConsSemAtual = selectConsSem.value;
         const valInstAtual = selectInst.value;
 
         selectDir.innerHTML = "";
         selectCons.innerHTML = "";
+        selectConsPerfil.innerHTML = "";
+        selectConsSem.innerHTML = "";
         selectInst.innerHTML = "";
         tbodyCons.innerHTML = "";
         tbodyInst.innerHTML = "";
@@ -2120,13 +2544,17 @@
           selectDir.innerHTML += `<option value="${uid}">${u.nome}${marcacaoEu} (@${u.usuario || ""}) - ${u.unidade}</option>`;
           opcoesIndividuais.push(`<option value="${uid}">👤 ${u.nome}${marcacaoEu} (@${u.usuario || ""}) - ${u.unidade}</option>`);
 
+          const stats = calcularPercentuaisClasse(u.classeAtual || "Amigo", u.requisitosConcluidos || []);
+
           if (u.unidade === dadosUsuario.unidade) {
-            tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
+            tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${stats.pctTotal}% (R:${stats.pctRegular}% / A:${stats.pctAvancada}%)</td><td>${u.pontosIndividuais || 0}</td></tr>`;
             selectCons.innerHTML += `<option value="${uid}">${u.nome} - ${u.classeAtual || "Amigo"}</option>`;
+            selectConsPerfil.innerHTML += `<option value="${uid}">${u.nome} (${u.classeAtual || "Amigo"})</option>`;
+            selectConsSem.innerHTML += `<option value="${u.nome.replace(/"/g, '&quot;')}">${u.nome}</option>`;
           }
 
           if (u.classeAtual === classeInst) {
-            tbodyInst.innerHTML += `<tr><td>${u.nome}</td><td>${u.unidade}</td><td>${u.progressoClasse || 0}%</td><td>${u.pontosIndividuais || 0}</td></tr>`;
+            tbodyInst.innerHTML += `<tr><td>${u.nome}</td><td>${u.unidade}</td><td>${stats.pctTotal}% (R:${stats.pctRegular}% / A:${stats.pctAvancada}%)</td><td>${u.pontosIndividuais || 0}</td></tr>`;
             selectInst.innerHTML += `<option value="${uid}">${u.nome} (${u.unidade})</option>`;
           }
         });
@@ -2146,51 +2574,17 @@
         if (valDirAtual && todosMembros[valDirAtual]) selectDir.value = valDirAtual;
         if (valLancarAtual) selectLancarAlvo.value = valLancarAtual;
         if (valConsAtual && todosMembros[valConsAtual]) selectCons.value = valConsAtual;
+        if (valConsPerfilAtual && todosMembros[valConsPerfilAtual]) selectConsPerfil.value = valConsPerfilAtual;
+        if (valConsSemAtual) selectConsSem.value = valConsSemAtual;
         if (valInstAtual && todosMembros[valInstAtual]) selectInst.value = valInstAtual;
 
         preencherDadosMembroDiretor();
         carregarChecklistConselheiro();
         carregarChecklistInstrutor();
+        renderizarPerfilDesbravadorConselheiro();
+        renderizarListaDetalhadaMembros();
+        renderizarComunicados();
         verificarAniversariantesDoDia();
-      });
-
-      onValue(dbRef(db, "solicitacoes"), (snap) => {
-        const divDbv = document.getElementById("minhas-solicitacoes");
-        const divDir = document.getElementById("lista-aprovacoes-diretor");
-        const boxPerfilPend = document.getElementById("perfil-box-pendentes");
-        const divPerfilPend = document.getElementById("perfil-esps-pendentes");
-
-        divDbv.innerHTML = "";
-        divDir.innerHTML = "";
-        divPerfilPend.innerHTML = "";
-        let qtdEspPendenteUsuario = 0;
-
-        if (!snap.exists()) {
-          boxPerfilPend.style.display = "none";
-          return;
-        }
-
-        Object.entries(snap.val()).forEach(([solId, item]) => {
-          if (item.uid === usuarioAtual.uid) {
-            divDbv.innerHTML += `<p style="font-size:0.85rem; margin-top:6px;">• ${item.tituloItem} <span class="badge badge-${item.status}">${item.status}</span></p>`;
-
-            if (item.tipo === "especialidade" && item.status === "pendente") {
-              qtdEspPendenteUsuario++;
-              divPerfilPend.innerHTML += `<span class="badge badge-pendente">⏳ ${item.tituloItem}</span>`;
-            }
-          }
-          if (item.status === "pendente") {
-            divDir.innerHTML += `
-              <div style="border-bottom:1px solid #e2e8f0; padding:10px 0;">
-                <strong>${item.nomeMembro}</strong> (${item.unidade})<br>
-                <span style="font-size:0.88rem;">${item.tipo.toUpperCase()}: ${item.tituloItem} (+${item.pontos || 50} pts)</span><br>
-                <a href="${item.fotoUrl}" target="_blank" style="color:var(--ciano); font-size:0.85rem;">📷 Abrir Foto Comprovante</a> &nbsp;
-                <button class="btn-verde" style="padding:4px 10px; font-size:0.8rem;" onclick="aprovarSolicitacao('${solId}', '${item.uid}', ${item.pontos || 50}, '${item.tipo}', '${item.tituloItem.replace(/'/g, "\\'")}')">Aprovar</button>
-              </div>`;
-          }
-        });
-
-        boxPerfilPend.style.display = qtdEspPendenteUsuario > 0 ? "block" : "none";
       });
     }
 
@@ -2314,7 +2708,7 @@
       doc.save(`Planejamento_Classe_${classe}_Clube_Selva.pdf`);
     };
 
-    // ==================== LANÇAR ESPECIALIDADES E CLASSES (DIRETOR) ====================
+    // ==================== LANÇAR ESPECIALIDADES E MÚLTIPLAS CLASSES ====================
     function obterUidsDoAlvo(alvo) {
       const ativos = Object.entries(todosMembros).filter(([_, u]) => (u.statusCadastro || "aprovado") === "aprovado");
       if (alvo === "TODOS") return ativos.map(([uid]) => uid);
@@ -2353,34 +2747,42 @@
 
     window.lancarClasseDiretor = async () => {
       const alvo = document.getElementById("dir-lancar-alvo").value;
-      const classeNome = document.getElementById("dir-cls-nome").value;
+      const selectClasses = document.getElementById("dir-cls-nomes");
+      const classesSelecionadas = Array.from(selectClasses.selectedOptions).map(o => o.value);
       const tipo = document.getElementById("dir-cls-tipo").value;
       const dataConclusao = document.getElementById("dir-cls-data").value || new Date().toISOString().split("T")[0];
 
+      if (classesSelecionadas.length === 0) return alert("Selecione pelo menos uma classe.");
       const uids = obterUidsDoAlvo(alvo);
       if (uids.length === 0) return alert("Nenhum membro ativo encontrado para o destino selecionado.");
 
-      const tituloConcluido = tipo === "avancada"
-        ? `Classe Avançada: ${CLASSES_AVANCADAS_NOMES[classeNome] || classeNome}`
-        : `Classe Regular: ${classeNome}`;
-
       for (const uid of uids) {
         if (tipo === "atual") {
+          const ultimaClasse = classesSelecionadas[classesSelecionadas.length - 1];
+          const stats = calcularPercentuaisClasse(ultimaClasse, []);
           await update(dbRef(db, `usuarios/${uid}`), {
-            classeAtual: classeNome,
+            classeAtual: ultimaClasse,
             requisitosConcluidos: [],
-            progressoClasse: 0
+            progressoClasse: stats.pctTotal
           });
         } else {
-          await push(dbRef(db, `usuarios/${uid}/classesConcluidas`), {
-            nome: tituloConcluido,
-            data: dataConclusao,
-            lancadoPor: dadosUsuario.nome
-          });
+          for (const clsNome of classesSelecionadas) {
+            const titulos = [];
+            if (tipo === "regular" || tipo === "ambas") titulos.push(`Classe Regular: ${clsNome}`);
+            if (tipo === "avancada" || tipo === "ambas") titulos.push(`Classe Avançada: ${CLASSES_AVANCADAS_NOMES[clsNome] || clsNome}`);
+
+            for (const tit of titulos) {
+              await push(dbRef(db, `usuarios/${uid}/classesConcluidas`), {
+                nome: tit,
+                data: dataConclusao,
+                lancadoPor: dadosUsuario.nome
+              });
+            }
+          }
         }
       }
 
-      alert(`${tipo === "atual" ? "Classe do ano (" + classeNome + ")" : tituloConcluido} lançada com sucesso para ${uids.length} membro(s)!`);
+      alert(`Lançamento de classe(s) concluído para ${uids.length} membro(s)!`);
     };
 
     // ==================== DEMAIS FUNÇÕES DO PORTAL ====================
@@ -2451,37 +2853,47 @@
       }
     };
 
-    function renderizarChecklist(uid, containerId) {
+    function renderizarChecklist(uid, containerId, pctBoxId) {
       const container = document.getElementById(containerId);
+      const pctBox = document.getElementById(pctBoxId);
       if (!uid || !todosMembros[uid]) {
         container.innerHTML = "<p style='font-size:0.85rem; color:#64748b; padding:8px;'>Nenhum desbravador encontrado.</p>";
+        if (pctBox) pctBox.innerHTML = "";
         return;
       }
       const membro = todosMembros[uid];
       const classe = membro.classeAtual || "Amigo";
       const concluidos = membro.requisitosConcluidos || [];
+      const stats = calcularPercentuaisClasse(classe, concluidos);
+
+      if (pctBox) {
+        pctBox.innerHTML = `
+          <div class="pct-card"><span style="font-size:0.75rem; color:#64748b;">Regular</span><div class="pct-valor" style="font-size:1rem;">${stats.pctRegular}%</div></div>
+          <div class="pct-card"><span style="font-size:0.75rem; color:#64748b;">Avançada</span><div class="pct-valor" style="font-size:1rem;">${stats.pctAvancada}%</div></div>
+          <div class="pct-card"><span style="font-size:0.75rem; color:#64748b;">Total</span><div class="pct-valor" style="font-size:1rem; color:var(--verde);">${stats.pctTotal}%</div></div>`;
+      }
+
       container.innerHTML = gerarHTMLChecklist(classe, concluidos, uid);
     }
 
     window.carregarChecklistConselheiro = () => {
-      renderizarChecklist(document.getElementById("cons-select-dbv").value, "cons-checklist-container");
+      renderizarChecklist(document.getElementById("cons-select-dbv").value, "cons-checklist-container", "cons-pct-membro");
     };
 
     window.carregarChecklistInstrutor = () => {
-      renderizarChecklist(document.getElementById("inst-select-dbv").value, "inst-checklist-container");
+      renderizarChecklist(document.getElementById("inst-select-dbv").value, "inst-checklist-container", "inst-pct-membro");
     };
 
     window.alternarRequisito = async (uid, idxRequisito, marcado) => {
       const membro = todosMembros[uid];
       const classe = membro.classeAtual || "Amigo";
-      const totalReqs = (REQUISITOS_CLASSES[classe] || []).length;
       let concluidos = [...(membro.requisitosConcluidos || [])];
 
       if (marcado && !concluidos.includes(idxRequisito)) concluidos.push(idxRequisito);
       if (!marcado) concluidos = concluidos.filter(i => i !== idxRequisito);
 
-      const progressoClasse = totalReqs > 0 ? Math.round((concluidos.length / totalReqs) * 100) : 0;
-      await update(dbRef(db, `usuarios/${uid}`), { requisitosConcluidos: concluidos, progressoClasse });
+      const stats = calcularPercentuaisClasse(classe, concluidos);
+      await update(dbRef(db, `usuarios/${uid}`), { requisitosConcluidos: concluidos, progressoClasse: stats.pctTotal });
     };
 
     window.lancarAtividadeMembro = async (origem) => {
@@ -2511,18 +2923,39 @@
       alert(`Atividade "${desc}" registrada (+${pts} pts) para ${todosMembros[uid].nome}!`);
     };
 
-    window.salvarRankingInterno = async () => {
-      const nome = document.getElementById("rank-int-nome").value.trim();
-      const pontos = Number(document.getElementById("rank-int-pts").value);
-      if (!nome) return alert("Informe o nome do desbravador.");
+    window.salvarApontamentoSemanal = async () => {
+      const nome = document.getElementById("cons-sem-membro").value.trim();
+      const pontosAdd = Number(document.getElementById("cons-sem-pts").value) || 0;
+      const dataRef = document.getElementById("cons-sem-data").value || new Date().toISOString().split("T")[0];
+      const obs = document.getElementById("cons-sem-obs").value.trim();
+
+      if (!nome) return alert("Selecione um desbravador da sua unidade.");
 
       const unidadeId = unidadeParaId(dadosUsuario.unidade);
       const membroId = unidadeParaId(nome);
-      await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
-      await set(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`), { nome, pontos });
+      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`));
+      const ptsAnteriores = snapAtual.exists() ? (Number(snapAtual.val().pontos) || 0) : 0;
+      const novoTotal = ptsAnteriores + pontosAdd;
 
-      document.getElementById("rank-int-nome").value = "";
-      document.getElementById("rank-int-pts").value = "";
+      await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
+      await set(dbRef(db, `unidades/${unidadeId}/rankingInterno/${membroId}`), {
+        nome,
+        pontos: novoTotal,
+        ultimaSemana: dataRef,
+        ultimoCriterio: obs
+      });
+
+      await push(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais`), {
+        membro: nome,
+        data: dataRef,
+        criterio: obs || "Apontamento semanal",
+        pontos: pontosAdd,
+        totalAcumulado: novoTotal,
+        conselheiro: dadosUsuario.nome
+      });
+
+      document.getElementById("cons-sem-obs").value = "";
+      alert(`Apontamento semanal salvo para ${nome}: +${pontosAdd} pts (Total semanal: ${novoTotal} pts).`);
     };
 
     window.preencherDadosMembroDiretor = () => {
@@ -2541,6 +2974,16 @@
       document.getElementById("chk-conselheiro").checked = cargos.includes("conselheiro");
       document.getElementById("chk-diretor").checked = cargos.includes("diretor");
       toggleClasseInstrutor("dir");
+
+      const concluidasArr = m.classesConcluidas ? Object.values(m.classesConcluidas) : [];
+      document.querySelectorAll(".dir-cls-chk").forEach((chk) => {
+        const clsVal = chk.value;
+        const jaTem = concluidasArr.some(c =>
+          (c.nome || "").includes(`Regular: ${clsVal}`) ||
+          (c.nome || "").includes(`Avançada: ${CLASSES_AVANCADAS_NOMES[clsVal]}`)
+        );
+        chk.checked = jaTem;
+      });
     };
 
     window.salvarMembroDiretor = async () => {
@@ -2556,24 +2999,36 @@
       if (document.getElementById("chk-conselheiro").checked) cargos.push("conselheiro");
       if (document.getElementById("chk-diretor").checked) cargos.push("diretor");
 
+      const membroAlvo = todosMembros[uidAlvo] || {};
+      const stats = calcularPercentuaisClasse(classeAtual, membroAlvo.requisitosConcluidos || []);
+
       await update(dbRef(db, `usuarios/${uidAlvo}`), {
         dataNascimento,
         emailContato,
         unidade,
         classeAtual,
+        progressoClasse: stats.pctTotal,
         cargos,
         classeInstrutor: cargos.includes("instrutor") ? classeInstrutor : ""
       });
-      alert("Dados, unidade e cargos atualizados!");
-    };
 
-    window.criarAtividadeDiretor = async () => {
-      const titulo = document.getElementById("dir-ativ-titulo").value.trim();
-      const pontos = Number(document.getElementById("dir-ativ-pts").value) || 50;
-      if (!titulo) return alert("Informe o título da atividade.");
-      await push(dbRef(db, "atividades"), { titulo, pontos, criadoPor: dadosUsuario.nome });
-      document.getElementById("dir-ativ-titulo").value = "";
-      alert("Atividade disponibilizada para os desbravadores!");
+      const marcadas = Array.from(document.querySelectorAll(".dir-cls-chk:checked")).map(c => c.value);
+      const histAtual = membroAlvo.classesConcluidas ? Object.values(membroAlvo.classesConcluidas) : [];
+      const hojeStr = new Date().toISOString().split("T")[0];
+
+      for (const clsVal of marcadas) {
+        const nomeReg = `Classe Regular: ${clsVal}`;
+        const jaExiste = histAtual.some(item => item.nome === nomeReg || (item.nome || "").includes(`Avançada: ${CLASSES_AVANCADAS_NOMES[clsVal]}`));
+        if (!jaExiste) {
+          await push(dbRef(db, `usuarios/${uidAlvo}/classesConcluidas`), {
+            nome: nomeReg,
+            data: hojeStr,
+            lancadoPor: dadosUsuario.nome
+          });
+        }
+      }
+
+      alert("Dados, unidade, classes e cargos atualizados!");
     };
 
     window.salvarRankingUnidade = async () => {
@@ -2582,73 +3037,40 @@
       if (!nome) return;
       const id = unidadeParaId(nome);
       await update(dbRef(db, `unidades/${id}`), { nome, pontosGerais });
-      alert("Ranking Geral atualizado!");
+      alert("Ranking Geral atualizado pela Diretoria!");
     };
 
     window.lancarComunicado = async () => {
+      const tipo = document.getElementById("dir-com-tipo").value;
       const titulo = document.getElementById("dir-com-titulo").value.trim();
       const mensagem = document.getElementById("dir-com-msg").value.trim();
-      if (!titulo || !mensagem) return;
+      const localSaida = document.getElementById("dir-saida-local").value.trim();
+      const dataSaida = document.getElementById("dir-saida-data").value;
+      const horarioSaida = document.getElementById("dir-saida-horario").value.trim();
+
+      if (!titulo || !mensagem) return alert("Preencha o título e a mensagem do comunicado.");
+      if (tipo === "saida" && (!localSaida || !dataSaida || !horarioSaida)) {
+        return alert("Para comunicado de saída, preencha Local, Data e Horário.");
+      }
+
       await push(dbRef(db, "comunicados"), {
-        titulo, mensagem, data: new Date().toISOString(), autor: dadosUsuario.nome
+        tipo,
+        titulo,
+        mensagem,
+        localSaida: tipo === "saida" ? localSaida : "",
+        dataSaida: tipo === "saida" ? dataSaida : "",
+        horarioSaida: tipo === "saida" ? horarioSaida : "",
+        data: new Date().toISOString(),
+        autor: dadosUsuario.nome
       });
+
       document.getElementById("dir-com-titulo").value = "";
       document.getElementById("dir-com-msg").value = "";
+      document.getElementById("dir-saida-local").value = "";
+      document.getElementById("dir-saida-data").value = "";
+      document.getElementById("dir-saida-horario").value = "";
       alert("Comunicado publicado!");
-    };
-
-    window.enviarComprovacao = async () => {
-      const tipo = document.getElementById("envio-tipo").value;
-      const arquivo = document.getElementById("envio-foto").files[0];
-      let tituloItem = "";
-      let pontos = 50;
-
-      if (tipo === "atividade") {
-        const val = document.getElementById("envio-atividade-select").value;
-        if (!val) return alert("Nenhuma atividade disponível no momento.");
-        const [t, p] = val.split("|");
-        tituloItem = t;
-        pontos = Number(p);
-      } else {
-        tituloItem = document.getElementById("envio-especialidade-nome").value.trim();
-        pontos = 100;
-      }
-
-      if (!tituloItem || !arquivo) return alert("Preencha o item e anexe a foto de comprovação!");
-
-      const storageRef = stRef(storage, `comprovantes/${usuarioAtual.uid}/${Date.now()}_${arquivo.name}`);
-      await uploadBytes(storageRef, arquivo);
-      const fotoUrl = await getDownloadURL(storageRef);
-
-      await push(dbRef(db, "solicitacoes"), {
-        uid: usuarioAtual.uid,
-        nomeMembro: dadosUsuario.nome,
-        unidade: dadosUsuario.unidade,
-        tipo, tituloItem, pontos, fotoUrl,
-        status: "pendente",
-        data: new Date().toISOString()
-      });
-      alert("Comprovação enviada para análise da Diretoria!");
-    };
-
-    window.aprovarSolicitacao = async (solId, uidMembro, pontosGanhos, tipoItem, tituloItem) => {
-      await update(dbRef(db, `solicitacoes/${solId}`), { status: "aprovado" });
-      const userRef = dbRef(db, `usuarios/${uidMembro}`);
-      const snap = await get(userRef);
-      const ptsAtuais = snap.val()?.pontosIndividuais || 0;
-      await update(userRef, { pontosIndividuais: ptsAtuais + pontosGanhos });
-
-      if (tipoItem === "especialidade" && tituloItem) {
-        await push(dbRef(db, `usuarios/${uidMembro}/especialidadesConcluidas`), {
-          nome: tituloItem,
-          data: new Date().toISOString().split("T")[0],
-          pontos: pontosGanhos,
-          lancadoPor: `${dadosUsuario.nome} (aprovação)`
-        });
-      }
-
-      alert(`Aprovado! +${pontosGanhos} pontos adicionados ao desbravador.`);
     };
   </script>
 </body>
-</html>
+  </html>
