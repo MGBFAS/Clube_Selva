@@ -101,7 +101,7 @@
     .panel.active { display: block; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
     .progress-bar-bg { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 8px 0 12px; }
     .progress-bar-fill {
       background: linear-gradient(90deg, var(--ciano), var(--verde));
@@ -634,9 +634,9 @@
         </div>
 
         <div class="card">
-          <h2>Apontamento Semanal da Unidade (Requisitos do Diretor)</h2>
+          <h2>Apontamento Semanal da Unidade (Entra no Ranking)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Preencha os requisitos semanais. A média dos apontamentos da unidade entra automaticamente no Ranking Geral das Unidades.
+            Preencha os requisitos semanais. Cada apontamento entra no ranking e compõe a <strong>média semanal</strong> da sua unidade no Ranking Geral.
           </p>
           <label>Semana / Data de Referência:</label>
           <input type="date" id="cons-sem-data" />
@@ -687,6 +687,28 @@
           <table>
             <thead><tr><th>Posição</th><th>Desbravador</th><th>Pontos Internos</th></tr></thead>
             <tbody id="tabela-ranking-interno"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EDIÇÃO / EXCLUSÃO DE NOTAS JÁ LANÇADAS PARA O CONSELHEIRO (SUA UNIDADE) -->
+      <div class="card">
+        <h2>✏️ Editar ou Excluir Notas Lançadas da Minha Unidade</h2>
+        <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+          Altere a nota de qualquer apontamento semanal ou lançamento da unidade já feito ou exclua o registro.
+        </p>
+        <div style="overflow-x:auto; max-height:280px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo / Alvo</th>
+                <th>Item / Detalhes</th>
+                <th>Data</th>
+                <th>Nota</th>
+                <th style="width:125px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="cons-tabela-notas-lancadas"></tbody>
           </table>
         </div>
       </div>
@@ -2042,7 +2064,6 @@
       return `☑️ +${Number(item.pontos ?? 0)} pts`;
     }
 
-    // --- Requisitos Semanais: Salvar (Criar ou Editar), Editar, Cancelar e Excluir ---
     window.salvarRequisitoSemanalDiretor = async () => {
       const cfg = montarConfigItemDiretor("req-sem", false);
       if (!cfg) return;
@@ -2093,7 +2114,6 @@
       }
     };
 
-    // --- Itens do Ranking da Direção: Salvar (Criar ou Editar), Editar, Cancelar e Excluir ---
     window.salvarCriterioRankingGeralDiretor = async () => {
       const cfg = montarConfigItemDiretor("rg-crit", true);
       if (!cfg) return;
@@ -2304,7 +2324,6 @@
           : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum item cadastrado pelo diretor.</td></tr>`;
       }
 
-      // Filtra itens que o diretor delegou ao conselheiro de acordo com o alvo selecionado (Unidade ou Desbravador)
       if (boxCons) {
         const alvoSel = document.getElementById("cons-rg-alvo")?.value || "UNIDADE";
         const tipoAlvoEsperado = alvoSel === "UNIDADE" ? "unidade" : "desbravador";
@@ -2429,15 +2448,15 @@
       alert(`${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts enviados com sucesso!`);
     };
 
-    // ==================== HISTÓRICO, EDIÇÃO E EXCLUSÃO DE NOTAS LANÇADAS ====================
+    // ==================== HISTÓRICO, EDIÇÃO E EXCLUSÃO DE NOTAS LANÇADAS (DIRETOR E CONSELHEIRO) ====================
     window.renderizarHistoricoNotasDiretor = () => {
-      const tbody = document.getElementById("dir-tabela-notas-lancadas");
-      if (!tbody) return;
+      const tbodyDir = document.getElementById("dir-tabela-notas-lancadas");
+      const tbodyCons = document.getElementById("cons-tabela-notas-lancadas");
+      if (!tbodyDir && !tbodyCons) return;
 
       const filtro = (document.getElementById("dir-filtro-notas-texto")?.value || "").toLowerCase();
       const registros = [];
 
-      // 1. Lançamentos do Ranking da Direção
       Object.entries(lancamentosDirecaoObj || {}).forEach(([id, l]) => {
         const alvoTexto = l.alvo === "unidade"
           ? `🏕️ Unidade: ${l.unidade}`
@@ -2446,6 +2465,7 @@
           origem: "direcao",
           id,
           unidadeId: "",
+          unidadeNome: l.unidade || "",
           tipoBadge: "Direção",
           alvoTexto,
           detalhes: l.titulo || "-",
@@ -2454,16 +2474,17 @@
         });
       });
 
-      // 2. Apontamentos Semanais das Unidades
       Object.entries(unidadesCadastradas || {}).forEach(([unId, u]) => {
         if (!u?.apontamentosSemanais) return;
+        const nomeUn = u.nome || unId;
         Object.entries(u.apontamentosSemanais).forEach(([apId, ap]) => {
           registros.push({
             origem: "semanal",
             id: apId,
             unidadeId: unId,
+            unidadeNome: nomeUn,
             tipoBadge: "Semanal",
-            alvoTexto: `📋 ${ap.membro || "-"} (${u.nome || unId})`,
+            alvoTexto: `📋 ${ap.membro || "-"} (${nomeUn})`,
             detalhes: Array.isArray(ap.requisitos) ? ap.requisitos.join(", ") : (ap.requisitos || "-"),
             data: ap.data || "",
             pontos: Number(ap.pontos) || 0
@@ -2471,39 +2492,59 @@
         });
       });
 
-      const filtrados = registros
-        .filter(r =>
+      const ordenados = registros.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+
+      if (tbodyDir) {
+        const filtradosDir = ordenados.filter(r =>
           !filtro ||
           r.alvoTexto.toLowerCase().includes(filtro) ||
           r.detalhes.toLowerCase().includes(filtro) ||
           r.tipoBadge.toLowerCase().includes(filtro)
-        )
-        .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-
-      if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhum lançamento encontrado.</td></tr>`;
-        return;
+        );
+        tbodyDir.innerHTML = filtradosDir.length > 0
+          ? filtradosDir.map((r) => `
+            <tr>
+              <td>
+                <span class="badge ${r.origem === "direcao" ? "badge-cls" : "badge-esp"}">${r.tipoBadge}</span><br>
+                <strong style="font-size:0.82rem;">${r.alvoTexto}</strong>
+              </td>
+              <td style="font-size:0.8rem;">${r.detalhes}</td>
+              <td style="font-size:0.8rem;">${formatarDataBR(r.data)}</td>
+              <td><strong>${r.pontos} pts</strong></td>
+              <td>
+                <div class="acoes-cell">
+                  <button class="btn-ciano btn-sm" onclick="editarNotaLancada('${r.origem}', '${r.unidadeId}', '${r.id}', ${r.pontos})">Editar</button>
+                  <button class="btn-vermelho btn-sm" onclick="excluirNotaLancada('${r.origem}', '${r.unidadeId}', '${r.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>`).join("")
+          : `<tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhum lançamento encontrado.</td></tr>`;
       }
 
-      tbody.innerHTML = filtrados.map((r) => `
-        <tr>
-          <td>
-            <span class="badge ${r.origem === "direcao" ? "badge-cls" : "badge-esp"}">${r.tipoBadge}</span><br>
-            <strong style="font-size:0.82rem;">${r.alvoTexto}</strong>
-          </td>
-          <td style="font-size:0.8rem;">${r.detalhes}</td>
-          <td style="font-size:0.8rem;">${formatarDataBR(r.data)}</td>
-          <td><strong>${r.pontos} pts</strong></td>
-          <td>
-            <div class="acoes-cell">
-              <button class="btn-ciano btn-sm" onclick="editarNotaLancadaDiretor('${r.origem}', '${r.unidadeId}', '${r.id}', ${r.pontos})">Editar</button>
-              <button class="btn-vermelho btn-sm" onclick="excluirNotaLancadaDiretor('${r.origem}', '${r.unidadeId}', '${r.id}')">Excluir</button>
-            </div>
-          </td>
-        </tr>`).join("");
+      if (tbodyCons && dadosUsuario?.unidade) {
+        const filtradosCons = ordenados.filter(r => r.unidadeNome === dadosUsuario.unidade);
+        tbodyCons.innerHTML = filtradosCons.length > 0
+          ? filtradosCons.map((r) => `
+            <tr>
+              <td>
+                <span class="badge ${r.origem === "direcao" ? "badge-cls" : "badge-esp"}">${r.tipoBadge}</span><br>
+                <strong style="font-size:0.82rem;">${r.alvoTexto}</strong>
+              </td>
+              <td style="font-size:0.8rem;">${r.detalhes}</td>
+              <td style="font-size:0.8rem;">${formatarDataBR(r.data)}</td>
+              <td><strong>${r.pontos} pts</strong></td>
+              <td>
+                <div class="acoes-cell">
+                  <button class="btn-ciano btn-sm" onclick="editarNotaLancada('${r.origem}', '${r.unidadeId}', '${r.id}', ${r.pontos})">Editar</button>
+                  <button class="btn-vermelho btn-sm" onclick="excluirNotaLancada('${r.origem}', '${r.unidadeId}', '${r.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>`).join("")
+          : `<tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhum lançamento da sua unidade ainda.</td></tr>`;
+      }
     };
 
-    window.editarNotaLancadaDiretor = async (origem, unidadeId, id, notaAtual) => {
+    window.editarNotaLancada = async (origem, unidadeId, id, notaAtual) => {
       const novoValorStr = prompt(`Digite a nova pontuação para este lançamento (atual: ${notaAtual} pts):`, notaAtual);
       if (novoValorStr === null) return;
       const novaNota = Number(novoValorStr);
@@ -2525,7 +2566,7 @@
       alert("Nota atualizada e ranking recalculado!");
     };
 
-    window.excluirNotaLancadaDiretor = async (origem, unidadeId, id) => {
+    window.excluirNotaLancada = async (origem, unidadeId, id) => {
       if (!confirm("Tem certeza que deseja excluir esta nota lançada? O ranking será recalculado imediatamente.")) return;
       if (origem === "direcao") {
         await remove(dbRef(db, `lancamentosRankingDirecao/${id}`));
@@ -2657,7 +2698,6 @@
       document.getElementById("dir-box-saida-campos").style.display = tipo === "saida" ? "block" : "none";
     };
 
-    // AUTOCADASTRO DO DESBRAVADOR
     window.solicitarAutocadastro = async () => {
       const nome = document.getElementById("auto-nome").value.trim();
       const dataNascimento = document.getElementById("auto-nascimento").value;
@@ -2797,7 +2837,6 @@
 
         onValue(userNodeRef, (snap) => {
           if (!snap.exists()) {
-            // Conta excluída pelo diretor enquanto estava logado
             logout();
             return;
           }
@@ -2880,7 +2919,6 @@
       if (painel) painel.classList.add("active");
     }
 
-    // ==================== ABA MEU PERFIL ====================
     function atualizarPainelPerfil(d) {
       if (!d) return;
 
@@ -3203,7 +3241,6 @@
       doc.save(`Autorizacao_Saida_${nomeArquivo}.pdf`);
     };
 
-    // ==================== LISTA DETALHADA E EXCLUSÃO DE MEMBRO PELO DIRETOR ====================
     window.excluirMembroPorUid = async (uid) => {
       if (!uid || !todosMembros[uid]) return;
       if (uid === usuarioAtual?.uid) {
@@ -3215,14 +3252,12 @@
         return;
       }
 
-      // Remove lançamentos individuais vinculados a este membro
       for (const [lancId, l] of Object.entries(lancamentosDirecaoObj || {})) {
         if (l.desbravadorUid === uid) {
           await remove(dbRef(db, `lancamentosRankingDirecao/${lancId}`));
         }
       }
 
-      // Remove registros nas tabelas da unidade
       if (membro.unidade && membro.nome) {
         const unId = unidadeParaId(membro.unidade);
         const mId = unidadeParaId(membro.nome);
@@ -3676,12 +3711,12 @@
         renderizarListaDetalhadaMembros();
         renderizarCriteriosRankingGeralNaTela();
         recalcularERenderizarTodosRankings();
+        renderizarHistoricoNotasDiretor();
         renderizarComunicados();
         verificarAniversariantesDoDia();
       });
     }
 
-    // ==================== RESGATAR CADASTRO POR UID ====================
     window.resgatarCadastroPorUID = async () => {
       const uid = document.getElementById("resgate-uid").value.trim();
       const nome = document.getElementById("resgate-nome").value.trim();
@@ -3716,7 +3751,6 @@
       alert(`Membro ${nome} registrado e aprovado com sucesso!`);
     };
 
-    // ==================== PLANEJAMENTO DO INSTRUTOR + GERAR PDF ====================
     window.adicionarItemPlanejamento = async () => {
       const classe = dadosUsuario.classeInstrutor || "Amigo";
       const requisito = document.getElementById("plan-requisito").value;
@@ -3801,7 +3835,6 @@
       doc.save(`Planejamento_Classe_${classe}_Clube_Selva.pdf`);
     };
 
-    // ==================== LANÇAR ESPECIALIDADES E MÚLTIPLAS CLASSES ====================
     function obterUidsDoAlvo(alvo) {
       const ativos = Object.entries(todosMembros).filter(([_, u]) => (u.statusCadastro || "aprovado") === "aprovado");
       if (alvo === "TODOS") return ativos.map(([uid]) => uid);
@@ -3878,7 +3911,6 @@
       alert(`Lançamento de classe(s) concluído para ${uids.length} membro(s)!`);
     };
 
-    // ==================== DEMAIS FUNÇÕES DO PORTAL ====================
     window.decidirCadastro = async (uid, decisao) => {
       if (decisao === "aprovado") {
         const unidadeAjustada = document.getElementById(`pend-un-${uid}`).value.trim();
@@ -4100,27 +4132,28 @@
       const hojeStr = new Date().toISOString().split("T")[0];
 
       for (const clsVal of marcadas) {
-        const nomeReg = `Classe Regular: ${clsVal}`;
-        const jaExiste = histAtual.some(item => item.nome === nomeReg || (item.nome || "").includes(`Avançada: ${CLASSES_AVANCADAS_NOMES[clsVal]}`));
+        const tituloPadrao = `Classe Regular: ${clsVal}`;
+        const jaExiste = histAtual.some(c => c.nome === tituloPadrao || (c.nome || "").includes(`Regular: ${clsVal}`));
         if (!jaExiste) {
           await push(dbRef(db, `usuarios/${uidAlvo}/classesConcluidas`), {
-            nome: nomeReg,
+            nome: tituloPadrao,
             data: hojeStr,
             lancadoPor: dadosUsuario.nome
           });
         }
       }
 
-      alert("Dados, unidade, classes e cargos atualizados!");
+      alert("Dados, unidade, classes e cargos atualizados com sucesso!");
+      if (uidAlvo === usuarioAtual.uid) montarAbasPorCargo(cargos.length ? cargos : ["desbravador"]);
     };
 
     window.salvarRankingUnidade = async () => {
-      const nome = document.getElementById("dir-unidade-nome").value.trim();
-      const ajusteExtraUnidade = Number(document.getElementById("dir-unidade-pts").value);
-      if (!nome || isNaN(ajusteExtraUnidade)) return;
-      const id = unidadeParaId(nome);
-      await update(dbRef(db, `unidades/${id}`), { nome, ajusteExtraUnidade });
-      alert("Ajuste extra da unidade salvo e ranking recalculado!");
+      const unidade = document.getElementById("dir-unidade-nome").value.trim();
+      const ajuste = Number(document.getElementById("dir-unidade-pts").value) || 0;
+      if (!unidade) return alert("Informe o nome da unidade.");
+      const unidadeId = unidadeParaId(unidade);
+      await update(dbRef(db, `unidades/${unidadeId}`), { nome: unidade, ajusteExtraUnidade: ajuste });
+      alert(`Ajuste extra de ${ajuste} pts salvo para a unidade ${unidade}!`);
     };
 
     window.lancarComunicado = async () => {
@@ -4131,9 +4164,9 @@
       const dataSaida = document.getElementById("dir-saida-data").value;
       const horarioSaida = document.getElementById("dir-saida-horario").value.trim();
 
-      if (!titulo || !mensagem) return alert("Preencha o título e a mensagem do comunicado.");
+      if (!titulo || !mensagem) return alert("Preencha título e mensagem.");
       if (tipo === "saida" && (!localSaida || !dataSaida || !horarioSaida)) {
-        return alert("Para Comunicado de Saída, preencha Local, Data e Horário.");
+        return alert("Para comunicado de saída, preencha Local, Data e Horário.");
       }
 
       await push(dbRef(db, "comunicados"), {
