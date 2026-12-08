@@ -47,7 +47,7 @@
     header h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--creme); }
     header span { font-size: 0.85rem; color: #bae6fd; display: block; margin-top: 2px; }
 
-    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 16px; }
     .card {
       background: var(--card); border-radius: 12px; padding: 20px;
       margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
@@ -78,6 +78,7 @@
     .btn-verde:hover { background: #15803d; }
     .btn-vermelho { background: var(--vermelho); }
     .btn-vermelho:hover { background: #b91c1c; }
+    .btn-sm { padding: 4px 8px; font-size: 0.75rem; border-radius: 5px; }
 
     .inline-row { display: flex; gap: 8px; align-items: center; margin: 5px 0 12px; }
     .inline-row select, .inline-row input { margin: 0; }
@@ -109,10 +110,10 @@
     }
 
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     th { background: #f8fafc; color: var(--azul-escuro); }
 
-    .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; display: inline-block; margin: 2px; }
+    .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; display: inline-block; margin: 2px; }
     .badge-pendente { background: #fef3c7; color: #92400e; }
     .badge-aprovado { background: #dcfce7; color: #166534; }
     .badge-esp { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
@@ -208,6 +209,8 @@
     .ficha-membro-box {
       background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-top: 12px;
     }
+
+    .acoes-cell { display: flex; gap: 4px; flex-wrap: wrap; }
 
     #login-screen, #pending-screen { max-width: 460px; margin: 45px auto; }
     #app-screen, #pending-screen { display: none; }
@@ -305,6 +308,83 @@
   <!-- TELA PRINCIPAL DO PORTAL -->
   <div id="app-screen" class="container">
     <div class="role-tabs" id="role-tabs-container"></div>
+
+    <!-- ==================== PAINEL PRINCIPAL DE RANKINGS (VISÍVEL EM TODAS AS ABAS) ==================== -->
+    <div class="card destaque-amarelo" id="painel-principal-rankings">
+      <h2>
+        <span>🏆 Painel Oficial de Rankings — Clube Selva</span>
+        <span style="font-size:0.78rem; color:#475569; font-weight:600;">
+          Unidade = Média Semanal dos Apontamentos + Itens da Direção (Unidade)
+        </span>
+      </h2>
+
+      <div class="grid-3">
+        <!-- 1. RANKING GERAL DAS UNIDADES -->
+        <div class="sub-box" style="margin:0; background:#fff;">
+          <h3 style="font-size:0.96rem; color:var(--azul-escuro); margin-bottom:6px;">🏕️ Ranking Geral das Unidades</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos.</th>
+                  <th>Unidade</th>
+                  <th>Média Sem.</th>
+                  <th>Direção</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="main-tabela-ranking-unidades"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. RANKING INDIVIDUAL DE APONTAMENTOS SEMANAIS -->
+        <div class="sub-box" style="margin:0; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <h3 style="font-size:0.96rem; color:var(--azul-escuro);">📋 Ranking Apontamento Semanal</h3>
+            <select id="main-filtro-un-semanal" onchange="recalcularERenderizarTodosRankings()" style="width:auto; margin:0; padding:4px 8px; font-size:0.8rem;">
+              <option value="TODAS">Todas Unidades</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto; max-height:270px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos.</th>
+                  <th>Desbravador</th>
+                  <th>Unidade</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody id="main-tabela-ranking-semanal-ind"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. RANKING INDIVIDUAL DE DESAFIOS DA DIREÇÃO -->
+        <div class="sub-box" style="margin:0; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <h3 style="font-size:0.96rem; color:var(--azul-escuro);">🎖️ Ranking Direção (Desbravadores)</h3>
+            <select id="main-filtro-un-direcao" onchange="recalcularERenderizarTodosRankings()" style="width:auto; margin:0; padding:4px 8px; font-size:0.8rem;">
+              <option value="TODAS">Todas Unidades</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto; max-height:270px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos.</th>
+                  <th>Desbravador</th>
+                  <th>Unidade</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody id="main-tabela-ranking-direcao-ind"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== PAINEL 0: MEU PERFIL ==================== -->
     <div id="panel-perfil" class="panel">
@@ -419,14 +499,8 @@
         </div>
 
         <div class="card">
-          <h2>Minha Pontuação nos Rankings</h2>
+          <h2>Meu Resumo nos Rankings</h2>
           <div id="dbv-resumo-rankings" class="sub-box"></div>
-
-          <h3 style="font-size:0.98rem; margin:14px 0 6px; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
-          <table>
-            <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
-            <tbody id="tabela-ranking-geral"></tbody>
-          </table>
 
           <h3 style="font-size:0.98rem; margin:18px 0 6px; color:var(--azul-escuro);">Apontamento Semanal da Minha Unidade (<span id="dbv-nome-unidade-semanal">-</span>)</h3>
           <table>
@@ -562,7 +636,7 @@
         <div class="card">
           <h2>Apontamento Semanal da Unidade (Requisitos do Diretor)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Preencha os requisitos lançados pelo diretor (em <strong>checkbox</strong> ou <strong>valor numérico</strong> dentro da faixa definida).
+            Preencha os requisitos semanais. A média dos apontamentos da unidade entra automaticamente no Ranking Geral das Unidades.
           </p>
           <label>Semana / Data de Referência:</label>
           <input type="date" id="cons-sem-data" />
@@ -583,24 +657,21 @@
 
       <div class="grid-2">
         <div class="card destaque-amarelo">
-          <h2>Ranking Geral — Lançar Critérios da Minha Unidade</h2>
+          <h2>Itens de Ranking da Direção (Preenchimento Conselheiro)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Lance os critérios/eventos cadastrados pelo diretor para a sua unidade (via <strong>checkbox</strong> ou <strong>valor numérico</strong> no intervalo definido).
+            Preencha os itens liberados pelo diretor para a sua <strong>Unidade</strong> ou para um <strong>Desbravador</strong>.
           </p>
-          <div id="cons-rg-criterios-lista" class="sub-box"></div>
-          <button class="btn-amarelo" style="width:100%;" onclick="lancarRankingGeralUnidadeConselheiro()">Lançar Pontos no Ranking Geral</button>
+          <label>Alvo do Preenchimento:</label>
+          <select id="cons-rg-alvo" onchange="renderizarCriteriosRankingGeralNaTela()"></select>
 
-          <h3 style="margin-top:18px; font-size:0.98rem; color:var(--azul-escuro);">Ranking Geral das Unidades</h3>
-          <table>
-            <thead><tr><th>Posição</th><th>Unidade</th><th>Pontos Gerais</th></tr></thead>
-            <tbody id="tabela-ranking-conselheiro"></tbody>
-          </table>
+          <div id="cons-rg-criterios-lista" class="sub-box"></div>
+          <button class="btn-amarelo" style="width:100%;" onclick="lancarRankingGeralConselheiro()">Enviar Pontuação do Item</button>
         </div>
 
         <div class="card">
           <h2>Ranking Interno da Unidade (Conselheiro)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Crie e atualize o ranking interno da sua unidade com a pontuação que você definir para cada atividade ou conquista interna.
+            Crie e atualize o ranking interno da sua unidade com a pontuação que você definir.
           </p>
           <label>Desbravador da Unidade:</label>
           <select id="cons-int-membro"></select>
@@ -663,7 +734,7 @@
         </details>
       </div>
 
-      <!-- LISTA DETALHADA DOS MEMBROS PARA O DIRETOR -->
+      <!-- LISTA DETALHADA DOS MEMBROS PARA O DIRETOR (COM EXCLUSÃO DE MEMBRO) -->
       <div class="card">
         <h2>
           <span>Lista Detalhada dos Membros do Clube</span>
@@ -693,6 +764,7 @@
                 <th>Classe / Progresso</th>
                 <th>Pontos</th>
                 <th>Especialidades</th>
+                <th style="width:85px;">Ações</th>
               </tr>
             </thead>
             <tbody id="dir-tabela-membros-detalhada"></tbody>
@@ -700,15 +772,16 @@
         </div>
       </div>
 
-      <!-- REQUISITOS DO APONTAMENTO SEMANAL E CRITÉRIOS DO RANKING GERAL (DIRETOR) -->
+      <!-- REQUISITOS DO APONTAMENTO SEMANAL E ITENS DO RANKING DA DIREÇÃO (CRIAR / EDITAR / EXCLUIR) -->
       <div class="grid-2">
         <div class="card destaque-amarelo">
-          <h2>Requisitos do Apontamento Semanal (Diretor)</h2>
+          <h2>Requisitos do Apontamento Semanal (Editar / Excluir)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Escolha se o requisito será avaliado por <strong>Checkbox</strong> (pontuação fixa) ou por <strong>Número / Faixa</strong> (ex.: <code>0</code> a <code>50</code>).
+            Cadastre, edite ou exclua os requisitos semanais. A média dos apontamentos de cada unidade entra automaticamente no Ranking Geral.
           </p>
+          <input type="hidden" id="dir-req-sem-edit-id" value="" />
           <label>Nome do Requisito Semanal:</label>
-          <input type="text" id="dir-req-sem-nome" placeholder="Ex: Uniforme Completo / Pontuação de Pontualidade" />
+          <input type="text" id="dir-req-sem-nome" placeholder="Ex: Uniforme Completo / Pontualidade" />
 
           <label>Tipo de Avaliação:</label>
           <select id="dir-req-sem-tipo" onchange="alternarCamposTipoItem('req-sem')">
@@ -721,7 +794,7 @@
             <input type="number" id="dir-req-sem-pts" value="10" />
           </div>
 
-          <div id="dir-req-sem-box-num" style="display:none;" class="grid-2" style="gap:10px;">
+          <div id="dir-req-sem-box-num" style="display:none; gap:10px;" class="grid-2">
             <div>
               <label>Mínimo (ex: 0):</label>
               <input type="number" id="dir-req-sem-min" value="0" />
@@ -732,21 +805,42 @@
             </div>
           </div>
 
-          <button class="btn-verde" style="width:100%;" onclick="adicionarRequisitoSemanalDiretor()">+ Adicionar Requisito Semanal</button>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-salvar-req-sem" class="btn-verde" style="flex:1;" onclick="salvarRequisitoSemanalDiretor()">+ Adicionar Requisito Semanal</button>
+            <button id="btn-cancelar-req-sem" class="btn-vermelho" style="display:none;" onclick="cancelarEdicaoRequisitoSemanal()">Cancelar</button>
+          </div>
 
           <table>
-            <thead><tr><th>Requisito</th><th>Tipo / Pontuação</th><th style="width:75px;">Ação</th></tr></thead>
+            <thead><tr><th>Requisito</th><th>Tipo / Pontuação</th><th style="width:125px;">Ações</th></tr></thead>
             <tbody id="dir-tabela-req-semanais"></tbody>
           </table>
         </div>
 
         <div class="card destaque-amarelo">
-          <h2>Critérios / Eventos do Ranking Geral (Diretor)</h2>
+          <h2>Itens de Ranking da Direção (Unidade ou Desbravador)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Cadastre os critérios/eventos para todas as unidades como <strong>Checkbox</strong> ou <strong>Número / Faixa</strong> (ex.: <code>0</code> a <code>50</code>).
+            Defina se o item é para <strong>Unidade</strong> (soma no Ranking Geral das Unidades) ou <strong>Desbravador</strong>, e se o <strong>Diretor lança direto</strong> ou o <strong>Conselheiro preenche</strong>.
           </p>
-          <label>Nome do Critério / Evento Geral:</label>
-          <input type="text" id="dir-rg-crit-nome" placeholder="Ex: Dia Mundial / Avaliação de Ordem Unida" />
+          <input type="hidden" id="dir-rg-crit-edit-id" value="" />
+          <label>Nome do Item / Desafio / Evento:</label>
+          <input type="text" id="dir-rg-crit-nome" placeholder="Ex: Dia Mundial / Ordem Unida / Leitura Bíblica" />
+
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label>Alvo do Ranking:</label>
+              <select id="dir-rg-crit-alvo">
+                <option value="unidade">🏕️ Para a Unidade (Entra no Ranking das Unidades)</option>
+                <option value="desbravador">👤 Para Desbravador (Ranking Individual)</option>
+              </select>
+            </div>
+            <div>
+              <label>Quem Preenche:</label>
+              <select id="dir-rg-crit-modo">
+                <option value="diretor">🎯 Diretor lança direto</option>
+                <option value="conselheiro">📝 Conselheiro preenche</option>
+              </select>
+            </div>
+          </div>
 
           <label>Tipo de Avaliação:</label>
           <select id="dir-rg-crit-tipo" onchange="alternarCamposTipoItem('rg-crit')">
@@ -759,7 +853,7 @@
             <input type="number" id="dir-rg-crit-pts" value="100" />
           </div>
 
-          <div id="dir-rg-crit-box-num" style="display:none;" class="grid-2" style="gap:10px;">
+          <div id="dir-rg-crit-box-num" style="display:none; gap:10px;" class="grid-2">
             <div>
               <label>Mínimo (ex: 0):</label>
               <input type="number" id="dir-rg-crit-min" value="0" />
@@ -770,12 +864,70 @@
             </div>
           </div>
 
-          <button class="btn-amarelo" style="width:100%;" onclick="adicionarCriterioRankingGeralDiretor()">+ Adicionar Critério ao Ranking Geral</button>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-salvar-rg-crit" class="btn-amarelo" style="flex:1;" onclick="salvarCriterioRankingGeralDiretor()">+ Adicionar Item ao Ranking</button>
+            <button id="btn-cancelar-rg-crit" class="btn-vermelho" style="display:none;" onclick="cancelarEdicaoCriterioRankingGeral()">Cancelar</button>
+          </div>
 
           <table>
-            <thead><tr><th>Critério / Evento</th><th>Tipo / Pontuação</th><th style="width:75px;">Ação</th></tr></thead>
+            <thead><tr><th>Item / Regra</th><th>Pontuação</th><th style="width:125px;">Ações</th></tr></thead>
             <tbody id="dir-tabela-criterios-rg"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- LANÇAMENTO DIRETO DO DIRETOR + EDIÇÃO / EXCLUSÃO DE NOTAS JÁ LANÇADAS -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>🎯 Lançar Nota Direta no Ranking (Diretor)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Lance pontuação diretamente para uma <strong>Unidade</strong> ou para um <strong>Desbravador</strong> usando qualquer item cadastrado ou valor livre.
+          </p>
+          <label>Item / Critério do Ranking:</label>
+          <select id="dir-lanc-item" onchange="preencherPontosPadraoLancamentoDiretor()"></select>
+
+          <label>Destino (Unidade ou Desbravador):</label>
+          <select id="dir-lanc-destino"></select>
+
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label>Pontuação a Lançar:</label>
+              <input type="number" id="dir-lanc-pontos" value="50" />
+            </div>
+            <div>
+              <label>Data de Referência:</label>
+              <input type="date" id="dir-lanc-data" />
+            </div>
+          </div>
+
+          <label>Observação / Motivo (opcional):</label>
+          <input type="text" id="dir-lanc-obs" placeholder="Ex: Cumprimento de meta no campori / atividade" />
+
+          <button class="btn-ciano" style="width:100%;" onclick="lancarNotaDiretaDiretor()">Lançar Pontuação no Ranking</button>
+        </div>
+
+        <div class="card">
+          <h2>✏️ Editar ou Excluir Notas Lançadas (Auditoria)</h2>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+            Altere a nota de qualquer lançamento já feito (apontamento semanal ou ranking da direção) ou exclua o registro. O ranking recalcula na hora.
+          </p>
+          <label>Filtrar lançamentos por unidade, membro ou item:</label>
+          <input type="text" id="dir-filtro-notas-texto" placeholder="Buscar lançamento..." oninput="renderizarHistoricoNotasDiretor()" />
+
+          <div style="overflow-x:auto; max-height:330px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipo / Alvo</th>
+                  <th>Item / Detalhes</th>
+                  <th>Data</th>
+                  <th>Nota</th>
+                  <th style="width:125px;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="dir-tabela-notas-lancadas"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -980,19 +1132,22 @@
             </select>
           </div>
 
-          <button onclick="salvarMembroDiretor()" style="width:100%;">Atualizar Dados, Unidade, Classes e Cargos</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="salvarMembroDiretor()" style="flex:1;">Atualizar Dados, Unidade, Classes e Cargos</button>
+            <button class="btn-vermelho" onclick="excluirMembroSelecionadoDiretor()">Excluir Membro</button>
+          </div>
         </div>
 
         <div class="card">
-          <h2>Ajuste Manual de Pontos Gerais da Unidade</h2>
+          <h2>Ajuste Manual / Bônus Extra da Unidade</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Caso precise definir ou ajustar diretamente o total de pontos gerais de uma unidade:
+            O total da unidade já soma automaticamente a <strong>Média Semanal dos Apontamentos</strong> + <strong>Itens da Direção (Unidade)</strong>. Use este campo apenas para bônus ou penalidade extra (ex: <code>0</code>, <code>50</code>, <code>-20</code>):
           </p>
           <label>Unidade:</label>
           <select id="dir-unidade-nome"></select>
-          <label>Pontuação Geral Total:</label>
-          <input type="number" id="dir-unidade-pts" placeholder="Ex: 450" />
-          <button class="btn-amarelo" onclick="salvarRankingUnidade()">Salvar Pontuação Geral</button>
+          <label>Ajuste Extra de Pontos da Unidade:</label>
+          <input type="number" id="dir-unidade-pts" placeholder="Ex: 0" value="0" />
+          <button class="btn-amarelo" onclick="salvarRankingUnidade()">Salvar Ajuste Extra</button>
         </div>
 
         <div class="card">
@@ -1550,13 +1705,17 @@
     let listaUnidadesDisponiveis = [...UNIDADES_PADRAO];
     let requisitosSemanaisObj = {};
     let criteriosRankingGeralObj = {};
+    let lancamentosDirecaoObj = {};
     let planejamentoAtualLista = [];
     let comunicadosLista = [];
     let configEmailJS = null;
     let enviosAniversarioAno = {};
     let listenersIniciados = false;
+    let ultimoRankingUnidadesCalculado = [];
 
-    document.getElementById("cons-sem-data").value = new Date().toISOString().split("T")[0];
+    const hojeISO = new Date().toISOString().split("T")[0];
+    document.getElementById("cons-sem-data").value = hojeISO;
+    document.getElementById("dir-lanc-data").value = hojeISO;
 
     function usuarioParaAuthId(usuarioInput) {
       const limpo = usuarioInput.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
@@ -1640,7 +1799,9 @@
         if (u?.nome && !["Diretoria", "A definir"].includes(u.nome)) todas.add(u.nome);
       });
       Object.values(todosMembros).forEach(m => {
-        if (m?.unidade && !["Diretoria", "A definir"].includes(m.unidade)) todas.add(m.unidade);
+        if ((m?.statusCadastro || "aprovado") === "aprovado" && m?.unidade && !["Diretoria", "A definir"].includes(m.unidade)) {
+          todas.add(m.unidade);
+        }
       });
       listaUnidadesDisponiveis = Array.from(todas);
 
@@ -1650,13 +1811,17 @@
       popularSelectUnidade("dir-edit-unidade");
       popularSelectUnidade("dir-unidade-nome");
 
-      const filtroUn = document.getElementById("dir-filtro-membros-unidade");
-      if (filtroUn) {
-        const atual = filtroUn.value || "TODAS";
-        filtroUn.innerHTML = `<option value="TODAS">Todas as Unidades</option>` +
-          listaUnidadesDisponiveis.map(un => `<option value="${un.replace(/"/g, '&quot;')}">${un}</option>`).join("");
-        filtroUn.value = atual;
-      }
+      ["dir-filtro-membros-unidade", "main-filtro-un-semanal", "main-filtro-un-direcao"].forEach((idFiltro) => {
+        const filtroUn = document.getElementById(idFiltro);
+        if (filtroUn) {
+          const atual = filtroUn.value || "TODAS";
+          filtroUn.innerHTML = `<option value="TODAS">Todas as Unidades</option>` +
+            listaUnidadesDisponiveis.map(un => `<option value="${un.replace(/"/g, '&quot;')}">${un}</option>`).join("");
+          if (atual === "TODAS" || listaUnidadesDisponiveis.includes(atual)) {
+            filtroUn.value = atual;
+          }
+        }
+      });
 
       const badgesDiv = document.getElementById("dir-lista-unidades-badges");
       if (badgesDiv) {
@@ -1667,14 +1832,187 @@
     }
     sincronizarSelectsDeUnidades();
 
-    // ==================== REQUISITOS SEMANAIS & CRITÉRIOS DO RANKING GERAL (CHECKBOX OU NÚMERO) ====================
-    function montarConfigItemDiretor(prefixo) {
+    // ==================== MOTOR DE CÁLCULO CENTRAL DOS RANKINGS ====================
+    window.recalcularERenderizarTodosRankings = () => {
+      // 1. Apontamentos Semanais: calcula média semanal da unidade + totais individuais
+      const apontamentosPorUnidade = new Map();
+      const semanalPorMembro = new Map();
+
+      Object.entries(unidadesCadastradas).forEach(([unId, u]) => {
+        const nomeUn = u?.nome;
+        if (!nomeUn) return;
+        const aponts = u?.apontamentosSemanais ? Object.values(u.apontamentosSemanais) : [];
+
+        // Agrupa apontamentos da unidade por semana/data para calcular a média semanal da unidade
+        const somaPorSemana = new Map();
+        aponts.forEach((ap) => {
+          const pts = Number(ap.pontos) || 0;
+          const sem = ap.data || "sem-data";
+          somaPorSemana.set(sem, (somaPorSemana.get(sem) || 0) + pts);
+
+          const mNome = (ap.membro || "").trim();
+          if (mNome) {
+            const key = `${nomeUn}::${mNome.toLowerCase()}`;
+            const reg = semanalPorMembro.get(key) || { nome: mNome, unidade: nomeUn, pontos: 0 };
+            reg.pontos += pts;
+            semanalPorMembro.set(key, reg);
+          }
+        });
+
+        const qtdSemanas = somaPorSemana.size;
+        const somaTotalSemanas = Array.from(somaPorSemana.values()).reduce((acc, v) => acc + v, 0);
+        const mediaSemanal = qtdSemanas > 0 ? Number((somaTotalSemanas / qtdSemanas).toFixed(1)) : 0;
+
+        apontamentosPorUnidade.set(nomeUn, {
+          mediaSemanal,
+          qtdSemanas,
+          ajusteExtra: Number(u?.ajusteExtraUnidade) || 0
+        });
+      });
+
+      // 2. Lançamentos do Ranking da Direção (alvo = 'unidade' ou 'desbravador')
+      const pontosDirecaoUnidade = new Map();
+      const pontosDirecaoDesbravador = new Map();
+
+      Object.values(lancamentosDirecaoObj || {}).forEach((lanc) => {
+        const pts = Number(lanc.pontos) || 0;
+        if (lanc.alvo === "unidade" && lanc.unidade) {
+          pontosDirecaoUnidade.set(lanc.unidade, (pontosDirecaoUnidade.get(lanc.unidade) || 0) + pts);
+        } else if (lanc.alvo === "desbravador" && lanc.desbravadorUid) {
+          const membro = todosMembros[lanc.desbravadorUid];
+          if (membro && (membro.statusCadastro || "aprovado") === "aprovado") {
+            const reg = pontosDirecaoDesbravador.get(lanc.desbravadorUid) || {
+              uid: lanc.desbravadorUid,
+              nome: membro.nome,
+              unidade: membro.unidade || "-",
+              pontos: 0
+            };
+            reg.pontos += pts;
+            pontosDirecaoDesbravador.set(lanc.desbravadorUid, reg);
+          }
+        }
+      });
+
+      // 3. Ranking Geral das Unidades = Média Semanal dos Apontamentos + Itens Direção (Unidade) + Ajuste Extra
+      const todasUnidades = new Set([...listaUnidadesDisponiveis]);
+      apontamentosPorUnidade.forEach((_, un) => todasUnidades.add(un));
+      pontosDirecaoUnidade.forEach((_, un) => todasUnidades.add(un));
+
+      const rankingUnidades = Array.from(todasUnidades).map((un) => {
+        const apInfo = apontamentosPorUnidade.get(un) || { mediaSemanal: 0, qtdSemanas: 0, ajusteExtra: 0 };
+        const ptsDir = pontosDirecaoUnidade.get(un) || 0;
+        const total = Number((apInfo.mediaSemanal + ptsDir + apInfo.ajusteExtra).toFixed(1));
+        return {
+          nome: un,
+          mediaSemanal: apInfo.mediaSemanal,
+          qtdSemanas: apInfo.qtdSemanas,
+          pontosDirecao: ptsDir,
+          ajusteExtra: apInfo.ajusteExtra,
+          pontosGerais: total
+        };
+      }).sort((a, b) => b.pontosGerais - a.pontosGerais);
+
+      ultimoRankingUnidadesCalculado = rankingUnidades;
+
+      // Renderiza Tabela 1 do Painel Principal (Ranking Geral das Unidades)
+      const tbodyMainUn = document.getElementById("main-tabela-ranking-unidades");
+      if (tbodyMainUn) {
+        tbodyMainUn.innerHTML = rankingUnidades.length > 0
+          ? rankingUnidades.map((u, idx) => `
+              <tr>
+                <td><strong>${idx + 1}º</strong></td>
+                <td><strong>${u.nome}</strong></td>
+                <td>${u.mediaSemanal}</td>
+                <td>${u.pontosDirecao + u.ajusteExtra}</td>
+                <td><strong style="color:var(--azul-medio);">${u.pontosGerais}</strong></td>
+              </tr>`).join("")
+          : `<tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhuma unidade cadastrada.</td></tr>`;
+      }
+
+      // Renderiza Tabela 2 do Painel Principal (Ranking Individual de Apontamentos Semanais)
+      const filtroUnSem = document.getElementById("main-filtro-un-semanal")?.value || "TODAS";
+      const listaSemFiltrada = Array.from(semanalPorMembro.values())
+        .filter(item => filtroUnSem === "TODAS" || item.unidade === filtroUnSem)
+        .sort((a, b) => b.pontos - a.pontos);
+
+      const tbodyMainSem = document.getElementById("main-tabela-ranking-semanal-ind");
+      if (tbodyMainSem) {
+        tbodyMainSem.innerHTML = listaSemFiltrada.length > 0
+          ? listaSemFiltrada.map((item, idx) => `
+              <tr>
+                <td><strong>${idx + 1}º</strong></td>
+                <td>${item.nome}</td>
+                <td>${item.unidade}</td>
+                <td><strong>${item.pontos}</strong></td>
+              </tr>`).join("")
+          : `<tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhum apontamento semanal lançado.</td></tr>`;
+      }
+
+      // Renderiza Tabela 3 do Painel Principal (Ranking Individual de Desafios da Direção)
+      const filtroUnDir = document.getElementById("main-filtro-un-direcao")?.value || "TODAS";
+      const listaDirIndFiltrada = Array.from(pontosDirecaoDesbravador.values())
+        .filter(item => filtroUnDir === "TODAS" || item.unidade === filtroUnDir)
+        .sort((a, b) => b.pontos - a.pontos);
+
+      const tbodyMainDirInd = document.getElementById("main-tabela-ranking-direcao-ind");
+      if (tbodyMainDirInd) {
+        tbodyMainDirInd.innerHTML = listaDirIndFiltrada.length > 0
+          ? listaDirIndFiltrada.map((item, idx) => `
+              <tr>
+                <td><strong>${idx + 1}º</strong></td>
+                <td>${item.nome}</td>
+                <td>${item.unidade}</td>
+                <td><strong>${item.pontos}</strong></td>
+              </tr>`).join("")
+          : `<tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhum ponto individual da direção ainda.</td></tr>`;
+      }
+
+      // Atualiza tabelas da unidade do usuário logado (Semanal e Interno)
+      if (dadosUsuario?.unidade) {
+        const unLogada = dadosUsuario.unidade;
+        const listaSemUnidade = Array.from(semanalPorMembro.values())
+          .filter(item => item.unidade === unLogada)
+          .sort((a, b) => b.pontos - a.pontos);
+
+        const htmlSemUnidade = listaSemUnidade.length > 0
+          ? listaSemUnidade.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum apontamento semanal lançado ainda.</td></tr>`;
+
+        const tbodySemCons = document.getElementById("tabela-ranking-semanal-cons");
+        const tbodySemDbv = document.getElementById("tabela-ranking-semanal-dbv");
+        if (tbodySemCons) tbodySemCons.innerHTML = htmlSemUnidade;
+        if (tbodySemDbv) tbodySemDbv.innerHTML = htmlSemUnidade;
+
+        const unidadeId = unidadeParaId(unLogada);
+        const intObj = unidadesCadastradas[unidadeId]?.rankingInterno || {};
+        const listaInt = Object.values(intObj).sort((a, b) => b.pontos - a.pontos);
+        const htmlInt = listaInt.length > 0
+          ? listaInt.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum ponto no ranking interno ainda.</td></tr>`;
+
+        const tbodyIntCons = document.getElementById("tabela-ranking-interno");
+        const tbodyIntDbv = document.getElementById("tabela-ranking-interno-dbv");
+        if (tbodyIntCons) tbodyIntCons.innerHTML = htmlInt;
+        if (tbodyIntDbv) tbodyIntDbv.innerHTML = htmlInt;
+
+        atualizarResumoRankingsDesbravador(rankingUnidades, listaSemUnidade, listaInt, pontosDirecaoDesbravador);
+      }
+    };
+
+    // ==================== CRUD DE REQUISITOS SEMANAIS & ITENS DO RANKING DA DIREÇÃO ====================
+    function montarConfigItemDiretor(prefixo, incluirAlvoModo = false) {
       const nome = document.getElementById(`dir-${prefixo}-nome`).value.trim();
       const tipo = document.getElementById(`dir-${prefixo}-tipo`).value;
 
       if (!nome) {
         alert("Informe o nome do item.");
         return null;
+      }
+
+      const extra = {};
+      if (incluirAlvoModo) {
+        extra.alvo = document.getElementById("dir-rg-crit-alvo").value;
+        extra.modo = document.getElementById("dir-rg-crit-modo").value;
       }
 
       if (tipo === "numero") {
@@ -1684,7 +2022,7 @@
           alert("Informe um intervalo válido onde o mínimo seja menor ou igual ao máximo (ex: 0 a 50).");
           return null;
         }
-        return { nome, tipo: "numero", min, max };
+        return { nome, tipo: "numero", min, max, ...extra };
       }
 
       const pontos = Number(document.getElementById(`dir-${prefixo}-pts`).value);
@@ -1692,45 +2030,127 @@
         alert("Informe a pontuação do checkbox.");
         return null;
       }
-      return { nome, tipo: "checkbox", pontos };
+      return { nome, tipo: "checkbox", pontos, ...extra };
     }
 
     function formatarDescricaoTipoItem(item) {
       if ((item.tipo || "checkbox") === "numero") {
         const min = Number(item.min ?? 0);
         const max = Number(item.max ?? 50);
-        return `🔢 Número (${min} a ${max} pts)`;
+        return `🔢 ${min} a ${max} pts`;
       }
-      return `☑️ Checkbox (+${Number(item.pontos ?? 0)} pts)`;
+      return `☑️ +${Number(item.pontos ?? 0)} pts`;
     }
 
-    window.adicionarRequisitoSemanalDiretor = async () => {
-      const cfg = montarConfigItemDiretor("req-sem");
+    // --- Requisitos Semanais: Salvar (Criar ou Editar), Editar, Cancelar e Excluir ---
+    window.salvarRequisitoSemanalDiretor = async () => {
+      const cfg = montarConfigItemDiretor("req-sem", false);
       if (!cfg) return;
-      await push(dbRef(db, "config/requisitosSemanais"), cfg);
+      const editId = document.getElementById("dir-req-sem-edit-id").value;
+
+      if (editId) {
+        await update(dbRef(db, `config/requisitosSemanais/${editId}`), cfg);
+        cancelarEdicaoRequisitoSemanal();
+        alert("Requisito semanal atualizado!");
+      } else {
+        await push(dbRef(db, "config/requisitosSemanais"), cfg);
+        document.getElementById("dir-req-sem-nome").value = "";
+        alert("Requisito semanal adicionado!");
+      }
+    };
+
+    window.editarRequisitoSemanalDiretor = (id) => {
+      const item = requisitosSemanaisObj[id];
+      if (!item) return;
+      document.getElementById("dir-req-sem-edit-id").value = id;
+      document.getElementById("dir-req-sem-nome").value = item.nome || "";
+      document.getElementById("dir-req-sem-tipo").value = item.tipo || "checkbox";
+      alternarCamposTipoItem("req-sem");
+      if ((item.tipo || "checkbox") === "numero") {
+        document.getElementById("dir-req-sem-min").value = item.min ?? 0;
+        document.getElementById("dir-req-sem-max").value = item.max ?? 50;
+      } else {
+        document.getElementById("dir-req-sem-pts").value = item.pontos ?? 10;
+      }
+      document.getElementById("btn-salvar-req-sem").innerText = "Salvar Alterações";
+      document.getElementById("btn-cancelar-req-sem").style.display = "inline-block";
+    };
+
+    window.cancelarEdicaoRequisitoSemanal = () => {
+      document.getElementById("dir-req-sem-edit-id").value = "";
       document.getElementById("dir-req-sem-nome").value = "";
-      alert("Requisito semanal adicionado!");
+      document.getElementById("dir-req-sem-tipo").value = "checkbox";
+      alternarCamposTipoItem("req-sem");
+      document.getElementById("btn-salvar-req-sem").innerText = "+ Adicionar Requisito Semanal";
+      document.getElementById("btn-cancelar-req-sem").style.display = "none";
     };
 
     window.removerRequisitoSemanalDiretor = async (id) => {
+      if (!confirm("Deseja excluir este requisito semanal?")) return;
       await remove(dbRef(db, `config/requisitosSemanais/${id}`));
+      if (document.getElementById("dir-req-sem-edit-id").value === id) {
+        cancelarEdicaoRequisitoSemanal();
+      }
     };
 
-    window.adicionarCriterioRankingGeralDiretor = async () => {
-      const cfg = montarConfigItemDiretor("rg-crit");
+    // --- Itens do Ranking da Direção: Salvar (Criar ou Editar), Editar, Cancelar e Excluir ---
+    window.salvarCriterioRankingGeralDiretor = async () => {
+      const cfg = montarConfigItemDiretor("rg-crit", true);
       if (!cfg) return;
-      await push(dbRef(db, "config/criteriosRankingGeral"), cfg);
+      const editId = document.getElementById("dir-rg-crit-edit-id").value;
+
+      if (editId) {
+        await update(dbRef(db, `config/criteriosRankingGeral/${editId}`), cfg);
+        cancelarEdicaoCriterioRankingGeral();
+        alert("Item do ranking atualizado!");
+      } else {
+        await push(dbRef(db, "config/criteriosRankingGeral"), cfg);
+        document.getElementById("dir-rg-crit-nome").value = "";
+        alert("Item adicionado ao Ranking da Direção!");
+      }
+    };
+
+    window.editarCriterioRankingGeralDiretor = (id) => {
+      const item = criteriosRankingGeralObj[id];
+      if (!item) return;
+      document.getElementById("dir-rg-crit-edit-id").value = id;
+      document.getElementById("dir-rg-crit-nome").value = item.nome || "";
+      document.getElementById("dir-rg-crit-alvo").value = item.alvo || "unidade";
+      document.getElementById("dir-rg-crit-modo").value = item.modo || "diretor";
+      document.getElementById("dir-rg-crit-tipo").value = item.tipo || "checkbox";
+      alternarCamposTipoItem("rg-crit");
+      if ((item.tipo || "checkbox") === "numero") {
+        document.getElementById("dir-rg-crit-min").value = item.min ?? 0;
+        document.getElementById("dir-rg-crit-max").value = item.max ?? 50;
+      } else {
+        document.getElementById("dir-rg-crit-pts").value = item.pontos ?? 100;
+      }
+      document.getElementById("btn-salvar-rg-crit").innerText = "Salvar Alterações";
+      document.getElementById("btn-cancelar-rg-crit").style.display = "inline-block";
+    };
+
+    window.cancelarEdicaoCriterioRankingGeral = () => {
+      document.getElementById("dir-rg-crit-edit-id").value = "";
       document.getElementById("dir-rg-crit-nome").value = "";
-      alert("Critério adicionado ao Ranking Geral para todas as unidades!");
+      document.getElementById("dir-rg-crit-alvo").value = "unidade";
+      document.getElementById("dir-rg-crit-modo").value = "diretor";
+      document.getElementById("dir-rg-crit-tipo").value = "checkbox";
+      alternarCamposTipoItem("rg-crit");
+      document.getElementById("btn-salvar-rg-crit").innerText = "+ Adicionar Item ao Ranking";
+      document.getElementById("btn-cancelar-rg-crit").style.display = "none";
     };
 
     window.removerCriterioRankingGeralDiretor = async (id) => {
+      if (!confirm("Deseja excluir este item do ranking?")) return;
       await remove(dbRef(db, `config/criteriosRankingGeral/${id}`));
+      if (document.getElementById("dir-rg-crit-edit-id").value === id) {
+        cancelarEdicaoCriterioRankingGeral();
+      }
     };
 
     function renderizarControlesAvaliacaoConselheiro(entradas, classeControle, badgeClass) {
       if (!entradas.length) {
-        return `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os itens.</p>`;
+        return `<p style="font-size:0.84rem; color:#64748b; margin:0;">Nenhum item disponível para este alvo no momento.</p>`;
       }
 
       return entradas.map(([id, item]) => {
@@ -1841,7 +2261,12 @@
             <tr>
               <td><strong>${r.nome}</strong></td>
               <td><span class="badge badge-cls">${formatarDescricaoTipoItem(r)}</span></td>
-              <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerRequisitoSemanalDiretor('${id}')">Excluir</button></td>
+              <td>
+                <div class="acoes-cell">
+                  <button class="btn-ciano btn-sm" onclick="editarRequisitoSemanalDiretor('${id}')">Editar</button>
+                  <button class="btn-vermelho btn-sm" onclick="removerRequisitoSemanalDiretor('${id}')">Excluir</button>
+                </div>
+              </td>
             </tr>`).join("")
           : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum requisito semanal cadastrado pelo diretor.</td></tr>`;
       }
@@ -1851,53 +2276,263 @@
       }
     }
 
-    function renderizarCriteriosRankingGeralNaTela() {
+    window.renderizarCriteriosRankingGeralNaTela = () => {
       const tbodyDir = document.getElementById("dir-tabela-criterios-rg");
       const boxCons = document.getElementById("cons-rg-criterios-lista");
       const entradas = Object.entries(criteriosRankingGeralObj || {});
 
       if (tbodyDir) {
         tbodyDir.innerHTML = entradas.length > 0
-          ? entradas.map(([id, c]) => `
-            <tr>
-              <td><strong>${c.nome}</strong></td>
-              <td><span class="badge badge-esp">${formatarDescricaoTipoItem(c)}</span></td>
-              <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerCriterioRankingGeralDiretor('${id}')">Excluir</button></td>
-            </tr>`).join("")
-          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum critério do Ranking Geral cadastrado pelo diretor.</td></tr>`;
+          ? entradas.map(([id, c]) => {
+            const alvoLabel = (c.alvo || "unidade") === "unidade" ? "🏕️ Unidade" : "👤 Desbravador";
+            const modoLabel = (c.modo || "diretor") === "conselheiro" ? "📝 Conselheiro" : "🎯 Diretor";
+            return `
+              <tr>
+                <td>
+                  <strong>${c.nome}</strong><br>
+                  <span style="font-size:0.75rem; color:#475569;">${alvoLabel} • ${modoLabel}</span>
+                </td>
+                <td><span class="badge badge-esp">${formatarDescricaoTipoItem(c)}</span></td>
+                <td>
+                  <div class="acoes-cell">
+                    <button class="btn-ciano btn-sm" onclick="editarCriterioRankingGeralDiretor('${id}')">Editar</button>
+                    <button class="btn-vermelho btn-sm" onclick="removerCriterioRankingGeralDiretor('${id}')">Excluir</button>
+                  </div>
+                </td>
+              </tr>`;
+          }).join("")
+          : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum item cadastrado pelo diretor.</td></tr>`;
       }
 
+      // Filtra itens que o diretor delegou ao conselheiro de acordo com o alvo selecionado (Unidade ou Desbravador)
       if (boxCons) {
-        boxCons.innerHTML = renderizarControlesAvaliacaoConselheiro(entradas, "cons-rg-crit-ctrl", "badge-esp");
+        const alvoSel = document.getElementById("cons-rg-alvo")?.value || "UNIDADE";
+        const tipoAlvoEsperado = alvoSel === "UNIDADE" ? "unidade" : "desbravador";
+        const itensParaConselheiro = entradas.filter(([_, c]) =>
+          (c.modo || "diretor") === "conselheiro" && (c.alvo || "unidade") === tipoAlvoEsperado
+        );
+        boxCons.innerHTML = renderizarControlesAvaliacaoConselheiro(itensParaConselheiro, "cons-rg-crit-ctrl", "badge-esp");
       }
+
+      atualizarSelectLancamentoDiretoDiretor();
+    };
+
+    function atualizarSelectLancamentoDiretoDiretor() {
+      const selItem = document.getElementById("dir-lanc-item");
+      const selDest = document.getElementById("dir-lanc-destino");
+      if (!selItem || !selDest) return;
+
+      const itemAtual = selItem.value;
+      const destAtual = selDest.value;
+
+      const entradas = Object.entries(criteriosRankingGeralObj || {});
+      let htmlItens = entradas.map(([id, c]) => {
+        const alvoTxt = (c.alvo || "unidade") === "unidade" ? "Unidade" : "Desbravador";
+        return `<option value="${id}">${c.nome} (${alvoTxt} • ${formatarDescricaoTipoItem(c)})</option>`;
+      }).join("");
+      htmlItens += `<option value="LIVRE_UNIDADE">➕ Pontuação Livre para Unidade</option>`;
+      htmlItens += `<option value="LIVRE_DESBRAVADOR">➕ Pontuação Livre para Desbravador</option>`;
+      selItem.innerHTML = htmlItens;
+      if (itemAtual && selItem.querySelector(`option[value="${itemAtual}"]`)) selItem.value = itemAtual;
+
+      let htmlDest = `<optgroup label="Unidades">`;
+      listaUnidadesDisponiveis.forEach(un => {
+        htmlDest += `<option value="UNIDADE:${un}">🏕️ Unidade: ${un}</option>`;
+      });
+      htmlDest += `</optgroup><optgroup label="Desbravadores">`;
+      Object.entries(todosMembros)
+        .filter(([_, m]) => (m.statusCadastro || "aprovado") === "aprovado")
+        .forEach(([uid, m]) => {
+          htmlDest += `<option value="DBV:${uid}">👤 ${m.nome} (${m.unidade})</option>`;
+        });
+      htmlDest += `</optgroup>`;
+      selDest.innerHTML = htmlDest;
+      if (destAtual && selDest.querySelector(`option[value="${destAtual}"]`)) selDest.value = destAtual;
     }
 
-    window.lancarRankingGeralUnidadeConselheiro = async () => {
+    window.preencherPontosPadraoLancamentoDiretor = () => {
+      const itemId = document.getElementById("dir-lanc-item").value;
+      const item = criteriosRankingGeralObj[itemId];
+      if (item) {
+        document.getElementById("dir-lanc-pontos").value = (item.tipo || "checkbox") === "numero" ? (item.max ?? 50) : (item.pontos ?? 50);
+      }
+    };
+
+    window.lancarNotaDiretaDiretor = async () => {
+      const itemId = document.getElementById("dir-lanc-item").value;
+      const destino = document.getElementById("dir-lanc-destino").value;
+      const pontos = Number(document.getElementById("dir-lanc-pontos").value);
+      const dataRef = document.getElementById("dir-lanc-data").value || new Date().toISOString().split("T")[0];
+      const obs = document.getElementById("dir-lanc-obs").value.trim();
+
+      if (!destino || isNaN(pontos)) return alert("Selecione o destino e informe uma pontuação válida.");
+
+      const isUnidade = destino.startsWith("UNIDADE:");
+      const itemCfg = criteriosRankingGeralObj[itemId];
+
+      if (itemCfg) {
+        if ((itemCfg.alvo || "unidade") === "unidade" && !isUnidade) {
+          return alert(`O item "${itemCfg.nome}" foi configurado para UNIDADE. Selecione uma Unidade no destino.`);
+        }
+        if ((itemCfg.alvo || "unidade") === "desbravador" && isUnidade) {
+          return alert(`O item "${itemCfg.nome}" foi configurado para DESBRAVADOR. Selecione um Desbravador no destino.`);
+        }
+      }
+
+      const tituloItem = itemCfg
+        ? itemCfg.nome
+        : (itemId === "LIVRE_UNIDADE" ? "Lançamento Direto (Unidade)" : "Lançamento Direto (Desbravador)");
+
+      const payload = {
+        itemId,
+        titulo: obs ? `${tituloItem} — ${obs}` : tituloItem,
+        alvo: isUnidade ? "unidade" : "desbravador",
+        unidade: isUnidade ? destino.replace("UNIDADE:", "") : (todosMembros[destino.replace("DBV:", "")]?.unidade || "-"),
+        desbravadorUid: isUnidade ? "" : destino.replace("DBV:", ""),
+        desbravadorNome: isUnidade ? "" : (todosMembros[destino.replace("DBV:", "")]?.nome || "-"),
+        pontos,
+        data: dataRef,
+        lancadoPor: `${dadosUsuario.nome} (Diretor)`,
+        criadoEm: new Date().toISOString()
+      };
+
+      await push(dbRef(db, "lancamentosRankingDirecao"), payload);
+      document.getElementById("dir-lanc-obs").value = "";
+      alert(`Pontuação (${pontos >= 0 ? "+" : ""}${pontos} pts) lançada com sucesso no ranking!`);
+    };
+
+    window.lancarRankingGeralConselheiro = async () => {
+      const alvoSel = document.getElementById("cons-rg-alvo").value;
       const res = lerPontuacaoControlesConselheiro("cons-rg-crit-ctrl");
       if (res.erro) return alert(res.erro);
-      if (res.detalhes.length === 0) return alert("Marque um checkbox ou informe um valor diferente de zero nos critérios.");
+      if (res.detalhes.length === 0) return alert("Marque um checkbox ou informe um valor diferente de zero nos itens.");
 
-      const nomeUnidade = dadosUsuario.unidade;
-      const unidadeId = unidadeParaId(nomeUnidade);
-      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}`));
-      const atualPts = snapAtual.exists() ? (Number(snapAtual.val().pontosGerais) || 0) : 0;
-      const novoTotal = atualPts + res.somaPontos;
+      const dataHoje = new Date().toISOString().split("T")[0];
+      const isUnidade = alvoSel === "UNIDADE";
+      const dbvUid = isUnidade ? "" : alvoSel;
+      const dbvNome = isUnidade ? "" : (todosMembros[dbvUid]?.nome || "-");
 
-      await update(dbRef(db, `unidades/${unidadeId}`), {
-        nome: nomeUnidade,
-        pontosGerais: novoTotal
-      });
-
-      await push(dbRef(db, `unidades/${unidadeId}/lancamentosRankingGeral`), {
-        criterios: res.detalhes,
+      await push(dbRef(db, "lancamentosRankingDirecao"), {
+        itemId: "CONSELHEIRO_BATCH",
+        titulo: res.detalhes.join(", "),
+        alvo: isUnidade ? "unidade" : "desbravador",
+        unidade: dadosUsuario.unidade,
+        desbravadorUid: dbvUid,
+        desbravadorNome: dbvNome,
         pontos: res.somaPontos,
-        totalAcumulado: novoTotal,
-        conselheiro: dadosUsuario.nome,
-        data: new Date().toISOString()
+        data: dataHoje,
+        lancadoPor: `${dadosUsuario.nome} (Conselheiro)`,
+        criadoEm: new Date().toISOString()
       });
 
       limparControlesConselheiro("cons-rg-crit-ctrl");
-      alert(`${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts lançados no Ranking Geral para a unidade ${nomeUnidade} (${res.detalhes.join(", ")})!`);
+      alert(`${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts enviados com sucesso!`);
+    };
+
+    // ==================== HISTÓRICO, EDIÇÃO E EXCLUSÃO DE NOTAS LANÇADAS ====================
+    window.renderizarHistoricoNotasDiretor = () => {
+      const tbody = document.getElementById("dir-tabela-notas-lancadas");
+      if (!tbody) return;
+
+      const filtro = (document.getElementById("dir-filtro-notas-texto")?.value || "").toLowerCase();
+      const registros = [];
+
+      // 1. Lançamentos do Ranking da Direção
+      Object.entries(lancamentosDirecaoObj || {}).forEach(([id, l]) => {
+        const alvoTexto = l.alvo === "unidade"
+          ? `🏕️ Unidade: ${l.unidade}`
+          : `👤 ${l.desbravadorNome || "-"} (${l.unidade || "-"})`;
+        registros.push({
+          origem: "direcao",
+          id,
+          unidadeId: "",
+          tipoBadge: "Direção",
+          alvoTexto,
+          detalhes: l.titulo || "-",
+          data: l.data || "",
+          pontos: Number(l.pontos) || 0
+        });
+      });
+
+      // 2. Apontamentos Semanais das Unidades
+      Object.entries(unidadesCadastradas || {}).forEach(([unId, u]) => {
+        if (!u?.apontamentosSemanais) return;
+        Object.entries(u.apontamentosSemanais).forEach(([apId, ap]) => {
+          registros.push({
+            origem: "semanal",
+            id: apId,
+            unidadeId: unId,
+            tipoBadge: "Semanal",
+            alvoTexto: `📋 ${ap.membro || "-"} (${u.nome || unId})`,
+            detalhes: Array.isArray(ap.requisitos) ? ap.requisitos.join(", ") : (ap.requisitos || "-"),
+            data: ap.data || "",
+            pontos: Number(ap.pontos) || 0
+          });
+        });
+      });
+
+      const filtrados = registros
+        .filter(r =>
+          !filtro ||
+          r.alvoTexto.toLowerCase().includes(filtro) ||
+          r.detalhes.toLowerCase().includes(filtro) ||
+          r.tipoBadge.toLowerCase().includes(filtro)
+        )
+        .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhum lançamento encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map((r) => `
+        <tr>
+          <td>
+            <span class="badge ${r.origem === "direcao" ? "badge-cls" : "badge-esp"}">${r.tipoBadge}</span><br>
+            <strong style="font-size:0.82rem;">${r.alvoTexto}</strong>
+          </td>
+          <td style="font-size:0.8rem;">${r.detalhes}</td>
+          <td style="font-size:0.8rem;">${formatarDataBR(r.data)}</td>
+          <td><strong>${r.pontos} pts</strong></td>
+          <td>
+            <div class="acoes-cell">
+              <button class="btn-ciano btn-sm" onclick="editarNotaLancadaDiretor('${r.origem}', '${r.unidadeId}', '${r.id}', ${r.pontos})">Editar</button>
+              <button class="btn-vermelho btn-sm" onclick="excluirNotaLancadaDiretor('${r.origem}', '${r.unidadeId}', '${r.id}')">Excluir</button>
+            </div>
+          </td>
+        </tr>`).join("");
+    };
+
+    window.editarNotaLancadaDiretor = async (origem, unidadeId, id, notaAtual) => {
+      const novoValorStr = prompt(`Digite a nova pontuação para este lançamento (atual: ${notaAtual} pts):`, notaAtual);
+      if (novoValorStr === null) return;
+      const novaNota = Number(novoValorStr);
+      if (isNaN(novaNota)) return alert("Pontuação inválida.");
+
+      if (origem === "direcao") {
+        await update(dbRef(db, `lancamentosRankingDirecao/${id}`), {
+          pontos: novaNota,
+          editadoPor: dadosUsuario.nome,
+          editadoEm: new Date().toISOString()
+        });
+      } else {
+        await update(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais/${id}`), {
+          pontos: novaNota,
+          editadoPor: dadosUsuario.nome,
+          editadoEm: new Date().toISOString()
+        });
+      }
+      alert("Nota atualizada e ranking recalculado!");
+    };
+
+    window.excluirNotaLancadaDiretor = async (origem, unidadeId, id) => {
+      if (!confirm("Tem certeza que deseja excluir esta nota lançada? O ranking será recalculado imediatamente.")) return;
+      if (origem === "direcao") {
+        await remove(dbRef(db, `lancamentosRankingDirecao/${id}`));
+      } else {
+        await remove(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais/${id}`));
+      }
+      alert("Lançamento excluído com sucesso!");
     };
 
     // ==================== RANKING INTERNO DA UNIDADE (CONSELHEIRO) ====================
@@ -1927,6 +2562,7 @@
     };
 
     window.zerarRankingInternoUnidade = async () => {
+      if (!confirm("Deseja zerar o ranking interno da sua unidade?")) return;
       const unidadeId = unidadeParaId(dadosUsuario.unidade);
       await remove(dbRef(db, `unidades/${unidadeId}/rankingInterno`));
       alert(`Ranking interno da unidade ${dadosUsuario.unidade} zerado.`);
@@ -1943,10 +2579,10 @@
         : nomeBruto;
 
       const id = unidadeParaId(nomeFinal);
-      const ptsAtuais = unidadesCadastradas[id]?.pontosGerais || 0;
+      const ajusteAtual = unidadesCadastradas[id]?.ajusteExtraUnidade || 0;
       await update(dbRef(db, `unidades/${id}`), {
         nome: nomeFinal,
-        pontosGerais: ptsAtuais
+        ajusteExtraUnidade: ajusteAtual
       });
 
       input.value = "";
@@ -1964,6 +2600,12 @@
     onValue(dbRef(db, "config/criteriosRankingGeral"), (snap) => {
       criteriosRankingGeralObj = snap.exists() ? snap.val() : {};
       renderizarCriteriosRankingGeralNaTela();
+    });
+
+    onValue(dbRef(db, "lancamentosRankingDirecao"), (snap) => {
+      lancamentosDirecaoObj = snap.exists() ? snap.val() : {};
+      recalcularERenderizarTodosRankings();
+      renderizarHistoricoNotasDiretor();
     });
 
     onValue(dbRef(db, "config/logoUrl"), (snap) => {
@@ -2154,7 +2796,11 @@
         }
 
         onValue(userNodeRef, (snap) => {
-          if (!snap.exists()) return;
+          if (!snap.exists()) {
+            // Conta excluída pelo diretor enquanto estava logado
+            logout();
+            return;
+          }
           dadosUsuario = snap.val();
           const status = dadosUsuario.statusCadastro || "aprovado";
           const isDiretor = (dadosUsuario.cargos || []).includes("diretor");
@@ -2173,8 +2819,8 @@
             return;
           }
 
-          if (status === "recusado" && !isDiretor) {
-            alert("Seu cadastro não foi aprovado pela Diretoria. Entre em contato com o Diretor do clube.");
+          if ((status === "recusado" || status === "excluido") && !isDiretor) {
+            alert("Seu acesso foi encerrado ou recusado pela Diretoria.");
             logout();
             return;
           }
@@ -2405,23 +3051,22 @@
       sel.innerHTML = html;
     }
 
-    function atualizarResumoRankingsDesbravador(unidadesArr) {
+    function atualizarResumoRankingsDesbravador(unidadesArr, listaSemUnidade = [], listaInt = [], pontosDirecaoDesbravador = new Map()) {
       const resumoEl = document.getElementById("dbv-resumo-rankings");
       if (!resumoEl || !dadosUsuario) return;
 
       const idxUnidade = unidadesArr.findIndex(u => u.nome === dadosUsuario.unidade);
-      const posUnidade = idxUnidade >= 0 ? `${idxUnidade + 1}º lugar (${unidadesArr[idxUnidade].pontosGerais || 0} pts da unidade)` : "Não ranqueada";
+      const posUnidade = idxUnidade >= 0
+        ? `${idxUnidade + 1}º lugar (${unidadesArr[idxUnidade].pontosGerais} pts — Média Semanal: ${unidadesArr[idxUnidade].mediaSemanal} + Direção: ${unidadesArr[idxUnidade].pontosDirecao})`
+        : "Não ranqueada";
 
-      const unidadeId = unidadeParaId(dadosUsuario.unidade || "");
-      const semObj = unidadesCadastradas[unidadeId]?.rankingSemanal || {};
-      const listaSem = Object.values(semObj).sort((a, b) => b.pontos - a.pontos);
-      const posSemIdx = listaSem.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
+      const posSemIdx = listaSemUnidade.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
       const posSemTexto = posSemIdx >= 0
-        ? `${posSemIdx + 1}º lugar (${listaSem[posSemIdx].pontos} pts semanais)`
+        ? `${posSemIdx + 1}º lugar na unidade (${listaSemUnidade[posSemIdx].pontos} pts)`
         : "Sem apontamento semanal ainda";
 
-      const intObj = unidadesCadastradas[unidadeId]?.rankingInterno || {};
-      const listaInt = Object.values(intObj).sort((a, b) => b.pontos - a.pontos);
+      const ptsDirInd = pontosDirecaoDesbravador.get(usuarioAtual?.uid)?.pontos || 0;
+
       const posIntIdx = listaInt.findIndex(item => (item.nome || "").toLowerCase() === (dadosUsuario.nome || "").toLowerCase());
       const posIntTexto = posIntIdx >= 0
         ? `${posIntIdx + 1}º lugar (${listaInt[posIntIdx].pontos} pts internos)`
@@ -2429,7 +3074,8 @@
 
       resumoEl.innerHTML = `
         <div style="font-size:0.9rem; line-height:1.55;">
-          <div>🏅 <strong>Sua Pontuação Individual:</strong> ${dadosUsuario.pontosIndividuais || 0} pts</div>
+          <div>🏅 <strong>Sua Pontuação Individual (Classes/Esps):</strong> ${dadosUsuario.pontosIndividuais || 0} pts</div>
+          <div>🎖️ <strong>Ranking Direção (Individual):</strong> ${ptsDirInd} pts</div>
           <div>🏕️ <strong>Ranking Geral da Unidade (${dadosUsuario.unidade}):</strong> ${posUnidade}</div>
           <div>📋 <strong>Apontamento Semanal:</strong> ${posSemTexto}</div>
           <div>🎯 <strong>Ranking Interno da Unidade:</strong> ${posIntTexto}</div>
@@ -2557,6 +3203,42 @@
       doc.save(`Autorizacao_Saida_${nomeArquivo}.pdf`);
     };
 
+    // ==================== LISTA DETALHADA E EXCLUSÃO DE MEMBRO PELO DIRETOR ====================
+    window.excluirMembroPorUid = async (uid) => {
+      if (!uid || !todosMembros[uid]) return;
+      if (uid === usuarioAtual?.uid) {
+        return alert("Você não pode excluir o seu próprio usuário enquanto estiver logado.");
+      }
+
+      const membro = todosMembros[uid];
+      if (!confirm(`Tem certeza que deseja EXCLUIR permanentemente o membro "${membro.nome}" (@${membro.usuario || ""}) do clube?`)) {
+        return;
+      }
+
+      // Remove lançamentos individuais vinculados a este membro
+      for (const [lancId, l] of Object.entries(lancamentosDirecaoObj || {})) {
+        if (l.desbravadorUid === uid) {
+          await remove(dbRef(db, `lancamentosRankingDirecao/${lancId}`));
+        }
+      }
+
+      // Remove registros nas tabelas da unidade
+      if (membro.unidade && membro.nome) {
+        const unId = unidadeParaId(membro.unidade);
+        const mId = unidadeParaId(membro.nome);
+        await remove(dbRef(db, `unidades/${unId}/rankingSemanal/${mId}`));
+        await remove(dbRef(db, `unidades/${unId}/rankingInterno/${mId}`));
+      }
+
+      await remove(dbRef(db, `usuarios/${uid}`));
+      alert(`Membro "${membro.nome}" excluído com sucesso!`);
+    };
+
+    window.excluirMembroSelecionadoDiretor = async () => {
+      const uid = document.getElementById("dir-select-membro").value;
+      await excluirMembroPorUid(uid);
+    };
+
     window.renderizarListaDetalhadaMembros = () => {
       const tbody = document.getElementById("dir-tabela-membros-detalhada");
       const badgeTotal = document.getElementById("dir-total-membros");
@@ -2579,7 +3261,7 @@
       if (badgeTotal) badgeTotal.innerText = `${aprovados.length} membro(s)`;
 
       if (aprovados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">Nenhum membro encontrado com o filtro aplicado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b;">Nenhum membro encontrado com o filtro aplicado.</td></tr>`;
         return;
       }
 
@@ -2589,11 +3271,15 @@
         const idade = calcularIdade(m.dataNascimento);
         const nascStr = m.dataNascimento ? `${formatarDataBR(m.dataNascimento)}${idade !== null ? ` (${idade}a)` : ""}` : "-";
         const cargosStr = (m.cargos || []).join(", ") || "-";
-        const isEu = uid === usuarioAtual?.uid ? ` <span class="badge badge-cls">Você</span>` : "";
+        const isEu = uid === usuarioAtual?.uid;
+        const badgeEu = isEu ? ` <span class="badge badge-cls">Você</span>` : "";
+        const btnExcluir = isEu
+          ? `<span style="font-size:0.75rem; color:#64748b;">-</span>`
+          : `<button class="btn-vermelho btn-sm" onclick="excluirMembroPorUid('${uid}')">Excluir</button>`;
 
         return `
           <tr>
-            <td><strong>${m.nome}</strong>${isEu}<br><span style="font-size:0.78rem; color:#64748b;">@${m.usuario || "-"}</span></td>
+            <td><strong>${m.nome}</strong>${badgeEu}<br><span style="font-size:0.78rem; color:#64748b;">@${m.usuario || "-"}</span></td>
             <td><strong>${m.unidade || "-"}</strong></td>
             <td>${nascStr}</td>
             <td style="font-size:0.8rem;">${m.emailContato || "-"}</td>
@@ -2604,6 +3290,7 @@
             </td>
             <td><strong>${m.pontosIndividuais || 0}</strong></td>
             <td style="font-size:0.8rem;">${esps.length > 0 ? esps.join(", ") : "<span style='color:#64748b;'>Nenhuma</span>"}</td>
+            <td>${btnExcluir}</td>
           </tr>`;
       }).join("");
     };
@@ -2790,7 +3477,7 @@
             <td>${it.requisito}</td>
             <td>${it.onde}</td>
             <td>${it.como}</td>
-            <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerItemPlanejamento('${it.id}')">Excluir</button></td>
+            <td><button class="btn-vermelho btn-sm" onclick="removerItemPlanejamento('${it.id}')">Excluir</button></td>
           </tr>`).join("");
       });
 
@@ -2834,57 +3521,15 @@
         divEsps.innerHTML = arrEsps.length > 0
           ? arrEsps.map(e => `<span class="badge badge-esp">🎖️ ${e.nome}</span>`).join("")
           : `<span style="font-size:0.8rem; color:#64748b;">Nenhuma especialidade lançada ainda.</span>`;
+
+        recalcularERenderizarTodosRankings();
       });
 
       onValue(dbRef(db, "unidades"), (snap) => {
         unidadesCadastradas = snap.exists() ? snap.val() : {};
         sincronizarSelectsDeUnidades();
-
-        const tbodyDbv = document.getElementById("tabela-ranking-geral");
-        const tbodyCons = document.getElementById("tabela-ranking-conselheiro");
-        const tbodySemCons = document.getElementById("tabela-ranking-semanal-cons");
-        const tbodySemDbv = document.getElementById("tabela-ranking-semanal-dbv");
-        const tbodyIntCons = document.getElementById("tabela-ranking-interno");
-        const tbodyIntDbv = document.getElementById("tabela-ranking-interno-dbv");
-
-        tbodyDbv.innerHTML = "";
-        tbodyCons.innerHTML = "";
-
-        const mapaRanking = new Map();
-        UNIDADES_PADRAO.forEach(un => mapaRanking.set(un, { nome: un, pontosGerais: 0, rankingSemanal: null, rankingInterno: null }));
-        Object.values(unidadesCadastradas).forEach(u => {
-          if (u?.nome) mapaRanking.set(u.nome, { ...mapaRanking.get(u.nome), ...u });
-        });
-
-        const unidadesArr = Array.from(mapaRanking.values()).sort((a, b) => (b.pontosGerais || 0) - (a.pontosGerais || 0));
-
-        unidadesArr.forEach((data, idx) => {
-          const row = `<tr><td>${idx + 1}º</td><td>${data.nome}</td><td><strong>${data.pontosGerais || 0}</strong></td></tr>`;
-          tbodyDbv.innerHTML += row;
-          tbodyCons.innerHTML += row;
-
-          if (data.nome === dadosUsuario.unidade) {
-            const listaSem = data.rankingSemanal
-              ? Object.values(data.rankingSemanal).sort((a, b) => b.pontos - a.pontos)
-              : [];
-            const htmlSem = listaSem.length > 0
-              ? listaSem.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
-              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum apontamento semanal lançado ainda.</td></tr>`;
-            if (tbodySemCons) tbodySemCons.innerHTML = htmlSem;
-            if (tbodySemDbv) tbodySemDbv.innerHTML = htmlSem;
-
-            const listaInt = data.rankingInterno
-              ? Object.values(data.rankingInterno).sort((a, b) => b.pontos - a.pontos)
-              : [];
-            const htmlInt = listaInt.length > 0
-              ? listaInt.map((item, i) => `<tr><td>${i + 1}º</td><td>${item.nome}</td><td><strong>${item.pontos}</strong></td></tr>`).join("")
-              : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum ponto no ranking interno ainda.</td></tr>`;
-            if (tbodyIntCons) tbodyIntCons.innerHTML = htmlInt;
-            if (tbodyIntDbv) tbodyIntDbv.innerHTML = htmlInt;
-          }
-        });
-
-        atualizarResumoRankingsDesbravador(unidadesArr);
+        recalcularERenderizarTodosRankings();
+        renderizarHistoricoNotasDiretor();
       });
 
       onValue(dbRef(db, "comunicados"), (snap) => {
@@ -2902,6 +3547,7 @@
         const selectConsPerfil = document.getElementById("cons-perfil-select");
         const selectConsSem = document.getElementById("cons-sem-membro");
         const selectConsInt = document.getElementById("cons-int-membro");
+        const selectConsRgAlvo = document.getElementById("cons-rg-alvo");
         const selectInst = document.getElementById("inst-select-dbv");
         const tbodyCons = document.getElementById("tabela-membros-unidade");
         const tbodyInst = document.getElementById("tabela-membros-classe");
@@ -2914,6 +3560,7 @@
         const valConsPerfilAtual = selectConsPerfil.value;
         const valConsSemAtual = selectConsSem.value;
         const valConsIntAtual = selectConsInt.value;
+        const valConsRgAlvoAtual = selectConsRgAlvo.value;
         const valInstAtual = selectInst.value;
 
         selectDir.innerHTML = "";
@@ -2921,6 +3568,7 @@
         selectConsPerfil.innerHTML = "";
         selectConsSem.innerHTML = "";
         selectConsInt.innerHTML = "";
+        selectConsRgAlvo.innerHTML = `<option value="UNIDADE">🏕️ Minha Unidade (${dadosUsuario.unidade})</option>`;
         selectInst.innerHTML = "";
         tbodyCons.innerHTML = "";
         tbodyInst.innerHTML = "";
@@ -2973,7 +3621,7 @@
             return;
           }
 
-          if (status === "recusado") return;
+          if (status === "recusado" || status === "excluido") return;
 
           if (u.unidade && !["Diretoria", "A definir"].includes(u.unidade)) unidadesSet.add(u.unidade);
           const marcacaoEu = uid === usuarioAtual.uid ? " [VOCÊ]" : "";
@@ -2986,6 +3634,7 @@
             tbodyCons.innerHTML += `<tr><td>${u.nome}</td><td>${formatarDataBR(u.dataNascimento)}</td><td>${u.classeAtual || "-"}</td><td>${stats.pctTotal}% (R:${stats.pctRegular}% / A:${stats.pctAvancada}%)</td><td>${u.pontosIndividuais || 0}</td></tr>`;
             selectCons.innerHTML += `<option value="${uid}">${u.nome} - ${u.classeAtual || "Amigo"}</option>`;
             selectConsPerfil.innerHTML += `<option value="${uid}">${u.nome} (${u.classeAtual || "Amigo"})</option>`;
+            selectConsRgAlvo.innerHTML += `<option value="${uid}">👤 Desbravador: ${u.nome}</option>`;
             const optMembro = `<option value="${u.nome.replace(/"/g, '&quot;')}">${u.nome}</option>`;
             selectConsSem.innerHTML += optMembro;
             selectConsInt.innerHTML += optMembro;
@@ -3015,6 +3664,9 @@
         if (valConsPerfilAtual && todosMembros[valConsPerfilAtual]) selectConsPerfil.value = valConsPerfilAtual;
         if (valConsSemAtual) selectConsSem.value = valConsSemAtual;
         if (valConsIntAtual) selectConsInt.value = valConsIntAtual;
+        if (valConsRgAlvoAtual && (valConsRgAlvoAtual === "UNIDADE" || todosMembros[valConsRgAlvoAtual])) {
+          selectConsRgAlvo.value = valConsRgAlvoAtual;
+        }
         if (valInstAtual && todosMembros[valInstAtual]) selectInst.value = valInstAtual;
 
         preencherDadosMembroDiretor();
@@ -3022,6 +3674,8 @@
         carregarChecklistInstrutor();
         renderizarPerfilDesbravadorConselheiro();
         renderizarListaDetalhadaMembros();
+        renderizarCriteriosRankingGeralNaTela();
+        recalcularERenderizarTodosRankings();
         renderizarComunicados();
         verificarAniversariantesDoDia();
       });
@@ -3373,30 +4027,18 @@
       if (res.detalhes.length === 0) return alert("Marque um checkbox ou informe um valor diferente de zero nos requisitos semanais.");
 
       const unidadeId = unidadeParaId(dadosUsuario.unidade);
-      const membroId = unidadeParaId(nome);
-      const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`));
-      const ptsAnteriores = snapAtual.exists() ? (Number(snapAtual.val().pontos) || 0) : 0;
-      const novoTotal = ptsAnteriores + res.somaPontos;
 
       await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
-      await set(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`), {
-        nome,
-        pontos: novoTotal,
-        ultimaSemana: dataRef,
-        ultimoCriterio: res.detalhes.join(", ")
-      });
-
       await push(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais`), {
         membro: nome,
         data: dataRef,
         requisitos: res.detalhes,
         pontos: res.somaPontos,
-        totalAcumulado: novoTotal,
         conselheiro: dadosUsuario.nome
       });
 
       limparControlesConselheiro("cons-req-sem-ctrl");
-      alert(`Apontamento semanal salvo para ${nome}: ${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts (Total semanal: ${novoTotal} pts).`);
+      alert(`Apontamento semanal salvo para ${nome}: ${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts!`);
     };
 
     window.preencherDadosMembroDiretor = () => {
@@ -3474,11 +4116,11 @@
 
     window.salvarRankingUnidade = async () => {
       const nome = document.getElementById("dir-unidade-nome").value.trim();
-      const pontosGerais = Number(document.getElementById("dir-unidade-pts").value);
-      if (!nome || isNaN(pontosGerais)) return;
+      const ajusteExtraUnidade = Number(document.getElementById("dir-unidade-pts").value);
+      if (!nome || isNaN(ajusteExtraUnidade)) return;
       const id = unidadeParaId(nome);
-      await update(dbRef(db, `unidades/${id}`), { nome, pontosGerais });
-      alert("Pontuação geral da unidade salva!");
+      await update(dbRef(db, `unidades/${id}`), { nome, ajusteExtraUnidade });
+      alert("Ajuste extra da unidade salvo e ranking recalculado!");
     };
 
     window.lancarComunicado = async () => {
@@ -3491,7 +4133,7 @@
 
       if (!titulo || !mensagem) return alert("Preencha o título e a mensagem do comunicado.");
       if (tipo === "saida" && (!localSaida || !dataSaida || !horarioSaida)) {
-        return alert("Para comunicado de saída, preencha Local, Data e Horário.");
+        return alert("Para Comunicado de Saída, preencha Local, Data e Horário.");
       }
 
       await push(dbRef(db, "comunicados"), {
@@ -3501,8 +4143,8 @@
         localSaida: tipo === "saida" ? localSaida : "",
         dataSaida: tipo === "saida" ? dataSaida : "",
         horarioSaida: tipo === "saida" ? horarioSaida : "",
-        data: new Date().toISOString(),
-        autor: dadosUsuario.nome
+        autor: dadosUsuario.nome,
+        data: new Date().toISOString()
       });
 
       document.getElementById("dir-com-titulo").value = "";
