@@ -140,10 +140,14 @@
     .criterio-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 8px 10px; background: #ffffff; border: 1px solid #cbd5e1;
-      border-radius: 6px; margin-bottom: 6px; font-size: 0.88rem;
+      border-radius: 6px; margin-bottom: 6px; font-size: 0.88rem; flex-wrap: wrap;
     }
-    .criterio-row label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; flex: 1; }
+    .criterio-row label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; flex: 1; min-width: 160px; }
     .criterio-row input[type="checkbox"] { width: 17px; height: 17px; margin: 0; flex-shrink: 0; }
+    .criterio-num-input {
+      width: 92px !important; margin: 0 !important; padding: 5px 8px !important;
+      font-size: 0.86rem !important; font-weight: 700; text-align: right;
+    }
 
     .bday-banner {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
@@ -558,14 +562,14 @@
         <div class="card">
           <h2>Apontamento Semanal da Unidade (Requisitos do Diretor)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Marque os requisitos lançados pelo diretor que foram cumpridos na semana. A pontuação de cada item é definida pela Diretoria.
+            Preencha os requisitos lançados pelo diretor (em <strong>checkbox</strong> ou <strong>valor numérico</strong> dentro da faixa definida).
           </p>
           <label>Semana / Data de Referência:</label>
           <input type="date" id="cons-sem-data" />
           <label>Desbravador da Unidade:</label>
           <select id="cons-sem-membro"></select>
 
-          <label>Requisitos Semanais Cumpridos:</label>
+          <label>Requisitos Semanais:</label>
           <div id="cons-sem-requisitos-lista" class="sub-box"></div>
 
           <button class="btn-verde" style="width:100%;" onclick="salvarApontamentoSemanal()">Salvar Apontamento Semanal</button>
@@ -581,7 +585,7 @@
         <div class="card destaque-amarelo">
           <h2>Ranking Geral — Lançar Critérios da Minha Unidade</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Selecione o que sua unidade cumpriu nos critérios/eventos cadastrados pelo diretor (ex.: Dia Mundial). Os pontos definidos pelo diretor serão somados ao Ranking Geral de todas as unidades.
+            Lance os critérios/eventos cadastrados pelo diretor para a sua unidade (via <strong>checkbox</strong> ou <strong>valor numérico</strong> no intervalo definido).
           </p>
           <div id="cons-rg-criterios-lista" class="sub-box"></div>
           <button class="btn-amarelo" style="width:100%;" onclick="lancarRankingGeralUnidadeConselheiro()">Lançar Pontos no Ranking Geral</button>
@@ -701,16 +705,37 @@
         <div class="card destaque-amarelo">
           <h2>Requisitos do Apontamento Semanal (Diretor)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Defina os requisitos semanais (ex.: Presença, Uniforme) e quantos pontos cada um vale para os conselheiros apontarem.
+            Escolha se o requisito será avaliado por <strong>Checkbox</strong> (pontuação fixa) ou por <strong>Número / Faixa</strong> (ex.: <code>0</code> a <code>50</code>).
           </p>
           <label>Nome do Requisito Semanal:</label>
-          <input type="text" id="dir-req-sem-nome" placeholder="Ex: Uniforme Completo / Presença" />
-          <label>Pontos do Requisito:</label>
-          <input type="number" id="dir-req-sem-pts" value="10" />
+          <input type="text" id="dir-req-sem-nome" placeholder="Ex: Uniforme Completo / Pontuação de Pontualidade" />
+
+          <label>Tipo de Avaliação:</label>
+          <select id="dir-req-sem-tipo" onchange="alternarCamposTipoItem('req-sem')">
+            <option value="checkbox">Checkbox (Marca e ganha pontos fixos)</option>
+            <option value="numero">Número / Faixa (Ex: 0 a 50 pontos)</option>
+          </select>
+
+          <div id="dir-req-sem-box-chk">
+            <label>Pontos ao Marcar (Checkbox):</label>
+            <input type="number" id="dir-req-sem-pts" value="10" />
+          </div>
+
+          <div id="dir-req-sem-box-num" style="display:none;" class="grid-2" style="gap:10px;">
+            <div>
+              <label>Mínimo (ex: 0):</label>
+              <input type="number" id="dir-req-sem-min" value="0" />
+            </div>
+            <div>
+              <label>Máximo (ex: 50):</label>
+              <input type="number" id="dir-req-sem-max" value="50" />
+            </div>
+          </div>
+
           <button class="btn-verde" style="width:100%;" onclick="adicionarRequisitoSemanalDiretor()">+ Adicionar Requisito Semanal</button>
 
           <table>
-            <thead><tr><th>Requisito</th><th>Pontos</th><th style="width:75px;">Ação</th></tr></thead>
+            <thead><tr><th>Requisito</th><th>Tipo / Pontuação</th><th style="width:75px;">Ação</th></tr></thead>
             <tbody id="dir-tabela-req-semanais"></tbody>
           </table>
         </div>
@@ -718,16 +743,37 @@
         <div class="card destaque-amarelo">
           <h2>Critérios / Eventos do Ranking Geral (Diretor)</h2>
           <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-            Cadastre os eventos ou critérios para todas as unidades (ex.: Dia Mundial) e defina quantos pontos vale cada um.
+            Cadastre os critérios/eventos para todas as unidades como <strong>Checkbox</strong> ou <strong>Número / Faixa</strong> (ex.: <code>0</code> a <code>50</code>).
           </p>
           <label>Nome do Critério / Evento Geral:</label>
-          <input type="text" id="dir-rg-crit-nome" placeholder="Ex: Dia Mundial dos Desbravadores" />
-          <label>Pontuação para Todas as Unidades:</label>
-          <input type="number" id="dir-rg-crit-pts" value="100" />
+          <input type="text" id="dir-rg-crit-nome" placeholder="Ex: Dia Mundial / Avaliação de Ordem Unida" />
+
+          <label>Tipo de Avaliação:</label>
+          <select id="dir-rg-crit-tipo" onchange="alternarCamposTipoItem('rg-crit')">
+            <option value="checkbox">Checkbox (Marca e ganha pontos fixos)</option>
+            <option value="numero">Número / Faixa (Ex: 0 a 50 pontos)</option>
+          </select>
+
+          <div id="dir-rg-crit-box-chk">
+            <label>Pontos ao Marcar (Checkbox):</label>
+            <input type="number" id="dir-rg-crit-pts" value="100" />
+          </div>
+
+          <div id="dir-rg-crit-box-num" style="display:none;" class="grid-2" style="gap:10px;">
+            <div>
+              <label>Mínimo (ex: 0):</label>
+              <input type="number" id="dir-rg-crit-min" value="0" />
+            </div>
+            <div>
+              <label>Máximo (ex: 50):</label>
+              <input type="number" id="dir-rg-crit-max" value="50" />
+            </div>
+          </div>
+
           <button class="btn-amarelo" style="width:100%;" onclick="adicionarCriterioRankingGeralDiretor()">+ Adicionar Critério ao Ranking Geral</button>
 
           <table>
-            <thead><tr><th>Critério / Evento</th><th>Pontos</th><th style="width:75px;">Ação</th></tr></thead>
+            <thead><tr><th>Critério / Evento</th><th>Tipo / Pontuação</th><th style="width:75px;">Ação</th></tr></thead>
             <tbody id="dir-tabela-criterios-rg"></tbody>
           </table>
         </div>
@@ -1467,6 +1513,14 @@
       sel.innerHTML = filtradas.map(esp => `<option value="${esp.replace(/"/g, '&quot;')}">${esp}</option>`).join("");
     };
     window.filtrarEspecialidades();
+
+    window.alternarCamposTipoItem = (prefixo) => {
+      const tipo = document.getElementById(`dir-${prefixo}-tipo`)?.value || "checkbox";
+      const boxChk = document.getElementById(`dir-${prefixo}-box-chk`);
+      const boxNum = document.getElementById(`dir-${prefixo}-box-num`);
+      if (boxChk) boxChk.style.display = tipo === "checkbox" ? "block" : "none";
+      if (boxNum) boxNum.style.display = tipo === "numero" ? "grid" : "none";
+    };
   </script>
 
   <!-- FIREBASE SDK v10 (REALTIME DATABASE + AUTH) -->
@@ -1613,13 +1667,47 @@
     }
     sincronizarSelectsDeUnidades();
 
-    // ==================== REQUISITOS SEMANAIS & CRITÉRIOS DO RANKING GERAL (DIRETOR) ====================
-    window.adicionarRequisitoSemanalDiretor = async () => {
-      const nome = document.getElementById("dir-req-sem-nome").value.trim();
-      const pontos = Number(document.getElementById("dir-req-sem-pts").value);
-      if (!nome || isNaN(pontos)) return alert("Informe o nome e a pontuação do requisito semanal.");
+    // ==================== REQUISITOS SEMANAIS & CRITÉRIOS DO RANKING GERAL (CHECKBOX OU NÚMERO) ====================
+    function montarConfigItemDiretor(prefixo) {
+      const nome = document.getElementById(`dir-${prefixo}-nome`).value.trim();
+      const tipo = document.getElementById(`dir-${prefixo}-tipo`).value;
 
-      await push(dbRef(db, "config/requisitosSemanais"), { nome, pontos });
+      if (!nome) {
+        alert("Informe o nome do item.");
+        return null;
+      }
+
+      if (tipo === "numero") {
+        const min = Number(document.getElementById(`dir-${prefixo}-min`).value);
+        const max = Number(document.getElementById(`dir-${prefixo}-max`).value);
+        if (isNaN(min) || isNaN(max) || min > max) {
+          alert("Informe um intervalo válido onde o mínimo seja menor ou igual ao máximo (ex: 0 a 50).");
+          return null;
+        }
+        return { nome, tipo: "numero", min, max };
+      }
+
+      const pontos = Number(document.getElementById(`dir-${prefixo}-pts`).value);
+      if (isNaN(pontos)) {
+        alert("Informe a pontuação do checkbox.");
+        return null;
+      }
+      return { nome, tipo: "checkbox", pontos };
+    }
+
+    function formatarDescricaoTipoItem(item) {
+      if ((item.tipo || "checkbox") === "numero") {
+        const min = Number(item.min ?? 0);
+        const max = Number(item.max ?? 50);
+        return `🔢 Número (${min} a ${max} pts)`;
+      }
+      return `☑️ Checkbox (+${Number(item.pontos ?? 0)} pts)`;
+    }
+
+    window.adicionarRequisitoSemanalDiretor = async () => {
+      const cfg = montarConfigItemDiretor("req-sem");
+      if (!cfg) return;
+      await push(dbRef(db, "config/requisitosSemanais"), cfg);
       document.getElementById("dir-req-sem-nome").value = "";
       alert("Requisito semanal adicionado!");
     };
@@ -1629,11 +1717,9 @@
     };
 
     window.adicionarCriterioRankingGeralDiretor = async () => {
-      const nome = document.getElementById("dir-rg-crit-nome").value.trim();
-      const pontos = Number(document.getElementById("dir-rg-crit-pts").value);
-      if (!nome || isNaN(pontos)) return alert("Informe o nome do critério/evento e sua pontuação.");
-
-      await push(dbRef(db, "config/criteriosRankingGeral"), { nome, pontos });
+      const cfg = montarConfigItemDiretor("rg-crit");
+      if (!cfg) return;
+      await push(dbRef(db, "config/criteriosRankingGeral"), cfg);
       document.getElementById("dir-rg-crit-nome").value = "";
       alert("Critério adicionado ao Ranking Geral para todas as unidades!");
     };
@@ -1641,6 +1727,108 @@
     window.removerCriterioRankingGeralDiretor = async (id) => {
       await remove(dbRef(db, `config/criteriosRankingGeral/${id}`));
     };
+
+    function renderizarControlesAvaliacaoConselheiro(entradas, classeControle, badgeClass) {
+      if (!entradas.length) {
+        return `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os itens.</p>`;
+      }
+
+      return entradas.map(([id, item]) => {
+        const tipo = item.tipo || "checkbox";
+        const nomeEsc = (item.nome || "").replace(/"/g, "&quot;");
+
+        if (tipo === "numero") {
+          const min = Number(item.min ?? 0);
+          const max = Number(item.max ?? 50);
+          return `
+            <div class="criterio-row">
+              <div style="flex:1; min-width:160px;">
+                <strong>${item.nome}</strong>
+                <div style="font-size:0.76rem; color:#64748b;">Faixa permitida: ${min} a ${max} pts</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input
+                  type="number"
+                  class="${classeControle}"
+                  data-id="${id}"
+                  data-tipo="numero"
+                  data-nome="${nomeEsc}"
+                  data-min="${min}"
+                  data-max="${max}"
+                  min="${min}"
+                  max="${max}"
+                  value="${min}"
+                />
+                <span class="badge ${badgeClass}">${min}–${max}</span>
+              </div>
+            </div>`;
+        }
+
+        const pts = Number(item.pontos ?? 0);
+        return `
+          <div class="criterio-row">
+            <label>
+              <input
+                type="checkbox"
+                class="${classeControle}"
+                data-id="${id}"
+                data-tipo="checkbox"
+                data-nome="${nomeEsc}"
+                data-pts="${pts}"
+              />
+              <span>${item.nome}</span>
+            </label>
+            <span class="badge ${badgeClass}">+${pts} pts</span>
+          </div>`;
+      }).join("");
+    }
+
+    function lerPontuacaoControlesConselheiro(classeControle) {
+      const controles = Array.from(document.querySelectorAll(`.${classeControle}`));
+      let somaPontos = 0;
+      const detalhes = [];
+
+      for (const el of controles) {
+        const tipo = el.dataset.tipo || "checkbox";
+        const nome = el.dataset.nome || "Item";
+
+        if (tipo === "numero") {
+          const min = Number(el.dataset.min ?? 0);
+          const max = Number(el.dataset.max ?? 50);
+          const rawStr = String(el.value ?? "").trim();
+          if (rawStr === "") continue;
+          const val = Number(rawStr);
+          if (isNaN(val)) {
+            return { erro: `Valor inválido em "${nome}".` };
+          }
+          if (val < min || val > max) {
+            return { erro: `Em "${nome}", o valor deve estar entre ${min} e ${max} pontos.` };
+          }
+          if (val !== 0) {
+            somaPontos += val;
+            detalhes.push(`${nome}: ${val} pts`);
+          }
+        } else {
+          if (el.checked) {
+            const pts = Number(el.dataset.pts ?? 0);
+            somaPontos += pts;
+            detalhes.push(`${nome} (+${pts} pts)`);
+          }
+        }
+      }
+
+      return { somaPontos, detalhes };
+    }
+
+    function limparControlesConselheiro(classeControle) {
+      document.querySelectorAll(`.${classeControle}`).forEach((el) => {
+        if ((el.dataset.tipo || "checkbox") === "numero") {
+          el.value = el.dataset.min ?? 0;
+        } else {
+          el.checked = false;
+        }
+      });
+    }
 
     function renderizarRequisitosSemanaisNaTela() {
       const tbodyDir = document.getElementById("dir-tabela-req-semanais");
@@ -1652,23 +1840,14 @@
           ? entradas.map(([id, r]) => `
             <tr>
               <td><strong>${r.nome}</strong></td>
-              <td><strong>${r.pontos} pts</strong></td>
+              <td><span class="badge badge-cls">${formatarDescricaoTipoItem(r)}</span></td>
               <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerRequisitoSemanalDiretor('${id}')">Excluir</button></td>
             </tr>`).join("")
           : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum requisito semanal cadastrado pelo diretor.</td></tr>`;
       }
 
       if (boxCons) {
-        boxCons.innerHTML = entradas.length > 0
-          ? entradas.map(([id, r]) => `
-            <div class="criterio-row">
-              <label>
-                <input type="checkbox" class="cons-req-sem-chk" data-id="${id}" data-nome="${(r.nome || "").replace(/"/g, "&quot;")}" data-pts="${r.pontos}" />
-                <span>${r.nome}</span>
-              </label>
-              <span class="badge badge-cls">+${r.pontos} pts</span>
-            </div>`).join("")
-          : `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os requisitos semanais.</p>`;
+        boxCons.innerHTML = renderizarControlesAvaliacaoConselheiro(entradas, "cons-req-sem-ctrl", "badge-cls");
       }
     }
 
@@ -1682,42 +1861,27 @@
           ? entradas.map(([id, c]) => `
             <tr>
               <td><strong>${c.nome}</strong></td>
-              <td><strong>${c.pontos} pts</strong></td>
+              <td><span class="badge badge-esp">${formatarDescricaoTipoItem(c)}</span></td>
               <td><button class="btn-vermelho" style="padding:4px 8px; font-size:0.75rem;" onclick="removerCriterioRankingGeralDiretor('${id}')">Excluir</button></td>
             </tr>`).join("")
           : `<tr><td colspan="3" style="color:#64748b; text-align:center;">Nenhum critério do Ranking Geral cadastrado pelo diretor.</td></tr>`;
       }
 
       if (boxCons) {
-        boxCons.innerHTML = entradas.length > 0
-          ? entradas.map(([id, c]) => `
-            <div class="criterio-row">
-              <label>
-                <input type="checkbox" class="cons-rg-crit-chk" data-id="${id}" data-nome="${(c.nome || "").replace(/"/g, "&quot;")}" data-pts="${c.pontos}" />
-                <span>${c.nome}</span>
-              </label>
-              <span class="badge badge-esp">+${c.pontos} pts</span>
-            </div>`).join("")
-          : `<p style="font-size:0.84rem; color:#64748b; margin:0;">Aguardando o diretor cadastrar os critérios/eventos do Ranking Geral.</p>`;
+        boxCons.innerHTML = renderizarControlesAvaliacaoConselheiro(entradas, "cons-rg-crit-ctrl", "badge-esp");
       }
     }
 
     window.lancarRankingGeralUnidadeConselheiro = async () => {
-      const marcadas = Array.from(document.querySelectorAll(".cons-rg-crit-chk:checked"));
-      if (marcadas.length === 0) return alert("Selecione pelo menos um critério/evento cumprido pela sua unidade.");
-
-      let somaPontos = 0;
-      const nomesCrit = [];
-      marcadas.forEach(chk => {
-        somaPontos += Number(chk.dataset.pts) || 0;
-        nomesCrit.push(chk.dataset.nome);
-      });
+      const res = lerPontuacaoControlesConselheiro("cons-rg-crit-ctrl");
+      if (res.erro) return alert(res.erro);
+      if (res.detalhes.length === 0) return alert("Marque um checkbox ou informe um valor diferente de zero nos critérios.");
 
       const nomeUnidade = dadosUsuario.unidade;
       const unidadeId = unidadeParaId(nomeUnidade);
       const snapAtual = await get(dbRef(db, `unidades/${unidadeId}`));
       const atualPts = snapAtual.exists() ? (Number(snapAtual.val().pontosGerais) || 0) : 0;
-      const novoTotal = atualPts + somaPontos;
+      const novoTotal = atualPts + res.somaPontos;
 
       await update(dbRef(db, `unidades/${unidadeId}`), {
         nome: nomeUnidade,
@@ -1725,15 +1889,15 @@
       });
 
       await push(dbRef(db, `unidades/${unidadeId}/lancamentosRankingGeral`), {
-        criterios: nomesCrit,
-        pontos: somaPontos,
+        criterios: res.detalhes,
+        pontos: res.somaPontos,
         totalAcumulado: novoTotal,
         conselheiro: dadosUsuario.nome,
         data: new Date().toISOString()
       });
 
-      marcadas.forEach(chk => { chk.checked = false; });
-      alert(`+${somaPontos} pts lançados no Ranking Geral para a unidade ${nomeUnidade} (${nomesCrit.join(", ")})!`);
+      limparControlesConselheiro("cons-rg-crit-ctrl");
+      alert(`${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts lançados no Ranking Geral para a unidade ${nomeUnidade} (${res.detalhes.join(", ")})!`);
     };
 
     // ==================== RANKING INTERNO DA UNIDADE (CONSELHEIRO) ====================
@@ -3201,43 +3365,38 @@
     window.salvarApontamentoSemanal = async () => {
       const nome = document.getElementById("cons-sem-membro").value.trim();
       const dataRef = document.getElementById("cons-sem-data").value || new Date().toISOString().split("T")[0];
-      const marcadas = Array.from(document.querySelectorAll(".cons-req-sem-chk:checked"));
 
       if (!nome) return alert("Selecione um desbravador da sua unidade.");
-      if (marcadas.length === 0) return alert("Selecione pelo menos um requisito semanal cumprido.");
 
-      let pontosAdd = 0;
-      const requisitosCumpridos = [];
-      marcadas.forEach(chk => {
-        pontosAdd += Number(chk.dataset.pts) || 0;
-        requisitosCumpridos.push(chk.dataset.nome);
-      });
+      const res = lerPontuacaoControlesConselheiro("cons-req-sem-ctrl");
+      if (res.erro) return alert(res.erro);
+      if (res.detalhes.length === 0) return alert("Marque um checkbox ou informe um valor diferente de zero nos requisitos semanais.");
 
       const unidadeId = unidadeParaId(dadosUsuario.unidade);
       const membroId = unidadeParaId(nome);
       const snapAtual = await get(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`));
       const ptsAnteriores = snapAtual.exists() ? (Number(snapAtual.val().pontos) || 0) : 0;
-      const novoTotal = ptsAnteriores + pontosAdd;
+      const novoTotal = ptsAnteriores + res.somaPontos;
 
       await update(dbRef(db, `unidades/${unidadeId}`), { nome: dadosUsuario.unidade });
       await set(dbRef(db, `unidades/${unidadeId}/rankingSemanal/${membroId}`), {
         nome,
         pontos: novoTotal,
         ultimaSemana: dataRef,
-        ultimoCriterio: requisitosCumpridos.join(", ")
+        ultimoCriterio: res.detalhes.join(", ")
       });
 
       await push(dbRef(db, `unidades/${unidadeId}/apontamentosSemanais`), {
         membro: nome,
         data: dataRef,
-        requisitos: requisitosCumpridos,
-        pontos: pontosAdd,
+        requisitos: res.detalhes,
+        pontos: res.somaPontos,
         totalAcumulado: novoTotal,
         conselheiro: dadosUsuario.nome
       });
 
-      marcadas.forEach(chk => { chk.checked = false; });
-      alert(`Apontamento semanal salvo para ${nome}: +${pontosAdd} pts (Total semanal: ${novoTotal} pts).`);
+      limparControlesConselheiro("cons-req-sem-ctrl");
+      alert(`Apontamento semanal salvo para ${nome}: ${res.somaPontos >= 0 ? "+" : ""}${res.somaPontos} pts (Total semanal: ${novoTotal} pts).`);
     };
 
     window.preencherDadosMembroDiretor = () => {
